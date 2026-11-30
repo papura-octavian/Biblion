@@ -119,6 +119,7 @@ class ReviewViewModel(private val repo: Repository) : ViewModel() {
             options = opts, answerIndex = 0, greekOptions = !grToRo, fixedOrder = false,
             pairs = emptyList(), greekRight = false, answer = "", alternatives = emptyList(),
             tokens = emptyList(), answers = emptyList(), greekTokens = false, lemma = l.key,
+            meaning = "", feedback = null,
         )
     }
 
@@ -126,11 +127,11 @@ class ReviewViewModel(private val repo: Repository) : ViewModel() {
 }
 
 @Composable
-fun ReviewScreen(vm: ReviewViewModel, audio: AudioPlayer) {
+fun ReviewScreen(vm: ReviewViewModel, audio: AudioPlayer, sounds: Boolean) {
     val s by vm.state.collectAsStateWithLifecycle()
     val boxes by vm.boxes.collectAsStateWithLifecycle()
     when {
-        s.running -> ReviewSession(s, vm, audio)
+        s.running -> ReviewSession(s, vm, audio, sounds)
         else -> ReviewHome(boxes.first, boxes.second, s, vm)
     }
 }
@@ -177,7 +178,7 @@ private fun ReviewHome(boxes: IntArray, due: Int, s: ReviewState, vm: ReviewView
 }
 
 @Composable
-private fun ReviewSession(s: ReviewState, vm: ReviewViewModel, audio: AudioPlayer) {
+private fun ReviewSession(s: ReviewState, vm: ReviewViewModel, audio: AudioPlayer, sounds: Boolean) {
     val item = s.items[s.index]
     val answer = remember(s.index) { AnswerState() }
     val fb = LocalFeedback.current
@@ -202,7 +203,11 @@ private fun ReviewSession(s: ReviewState, vm: ReviewViewModel, audio: AudioPlaye
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Continuă") }
             } else {
-                Button(onClick = { vm.submit(answer.evaluate()) }, enabled = answer.ready, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Button(onClick = {
+                    val ok = answer.evaluate()
+                    if (sounds) audio.answerSound(ok)
+                    vm.submit(ok)
+                }, enabled = answer.ready, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                     Text("Verifică", fontSize = 18.sp, textAlign = TextAlign.Center)
                 }
             }

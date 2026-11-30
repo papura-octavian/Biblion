@@ -35,6 +35,7 @@ data class AppSettings(
     val streak: Int = 0,
     val lastActiveDay: Long = 0,
     val bestStreak: Int = 0,
+    val sounds: Boolean = true,
 )
 
 class SettingsStore(private val context: Context) {
@@ -47,6 +48,7 @@ class SettingsStore(private val context: Context) {
         val streak = intPreferencesKey("streak")
         val lastDay = longPreferencesKey("last_active_day")
         val bestStreak = intPreferencesKey("best_streak")
+        val sounds = booleanPreferencesKey("sounds")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p: Preferences ->
@@ -59,6 +61,7 @@ class SettingsStore(private val context: Context) {
             streak = p[K.streak] ?: 0,
             lastActiveDay = p[K.lastDay] ?: 0,
             bestStreak = p[K.bestStreak] ?: 0,
+            sounds = p[K.sounds] ?: true,
         )
     }
 
@@ -66,6 +69,7 @@ class SettingsStore(private val context: Context) {
     suspend fun setTheme(v: Int) = context.dataStore.edit { it[K.theme] = v }
     suspend fun setStrict(v: Boolean) = context.dataStore.edit { it[K.strict] = v }
     suspend fun setCornilescu(v: Boolean) = context.dataStore.edit { it[K.cornilescu] = v }
+    suspend fun setSounds(v: Boolean) = context.dataStore.edit { it[K.sounds] = v }
 
     /** Adauga XP si actualizeaza seria de zile (streak). */
     suspend fun recordActivity(xp: Int, today: Long) = context.dataStore.edit { p ->

@@ -1,83 +1,118 @@
+# Unitatea 1: alfabetul, in pronuntia erasmica.
+# `letters:` / `combos:` genereaza automat exercitiile pentru literele noi;
+# `practice: N` adauga N cuvinte din NT scrise doar cu ce s-a invatat pana acum
+# (citeste / asculta si alege), fiecare cu sensul in romana.
 id: u01
 title: Alfabetul
-subtitle: Cele 24 de litere, diftongii și pronunția modernă
+subtitle: Cele 24 de litere și diftongii, în pronunția erasmică
 base_level: 1        # marcat ca terminat pentru cine „știe deja alfabetul”
 typing: false
+rounds: 3            # fiecare lecție se face de 3 ori, cu exerciții amestecate
+per_round: 12
 lessons:
-  - id: u01l1
-    title: Litere cunoscute
+  - id: u01l01
+    title: Vocalele
     theory:
       - title: Bine ai venit!
         body: |
           Greaca Noului Testament se numește **greaca koine** („comună”): limba vorbită în tot estul Imperiului Roman în secolul I.
 
-          Alfabetul grecesc are **24 de litere**. Vestea bună: multe seamănă cu literele latine, pentru că alfabetul latin vine din cel grecesc.
+          Alfabetul grecesc are **24 de litere**. Multe seamănă cu cele latine, pentru că alfabetul latin vine din cel grecesc.
 
-          În Biblion folosim **pronunția modernă** (cea folosită azi în bisericile grecești). Audio-ul din aplicație urmează aceleași reguli.
-      - title: Litere care se citesc ca în română
+          În Biblion folosim **pronunția erasmică**: cea predată la facultățile de teologie, inclusiv la ITP București. Audio-ul din aplicație urmează aceleași reguli.
+      - title: Cinci vocale
         body: |
           | literă | nume | se citește |
           | α | álfa | a |
-          | ε | épsilon | e |
-          | ι | ióta | i |
-          | ο | ómikron | o |
-          | ω | oméga | o |
-          | κ | kápa | k |
-          | λ | lámvdha | l |
-          | μ | mi | m |
-          | ν | ni | n |
-          | π | pi | p |
-          | τ | taf | t |
+          | ε | épsilon | e (scurt) |
+          | ι | iṓta | i |
+          | ο | ómikron | o (scurt) |
+          | ω | ōméga | ō (o lung) |
 
-          > Atenție la **ν**: arată ca un v, dar se citește **n**.
-          > ο și ω se citesc amândouă **o**.
+          > ο și ω sunt amândouă **o**: ο e scurt („o mic”), ω e lung („o mare”). În pronunție scriem ω cu **ō**.
       - title: Semnele mici
         body: |
-          Deasupra unor vocale vei vedea semne mici: ά, ὁ, ἀ. Sunt **accentele** și **respirațiile**. Le înveți în unitatea 2.
+          Deasupra unor vocale vei vedea semne mici: ά, ἀ, ᾶ. Sunt **accentele** și **respirațiile**. Le înveți în unitatea 2.
 
-          Pentru acum, reține doar: semnul ´ arată silaba pe care apeși vocea, ca în română: τόπον = **tópon**.
+          Deocamdată reține doar: accentul arată silaba pe care apeși vocea, ca în română. În pronunție îl scriem cu ´: τόπον = **tópon**.
+    letters: [α, ε, ι, ο, ω]
     exercises:
-      - letter: α
-      - letter: ε
+      - mc:
+          q: Care literă e un o lung?
+          options: [ω, ο, α, ε]
+          answer: ω
+          why: ω (ōméga, „o mare”) e un o lung, scris ō în pronunție. ο (ómikron, „o mic”) e un o scurt.
+      - mc:
+          q: Ce înseamnă numele „ómikron”?
+          options: [o mic, o mare, o lung, al doilea o]
+          answer: o mic
+          why: ὄ μικρόν = „o mic” (scurt), iar ὦ μέγα = „o mare” (lung). De aici „micro” și „mega” din română!
+
+  - id: u01l02
+    title: Primele consoane
+    theory:
+      - title: Consoane ca în română
+        body: |
+          | literă | nume | se citește |
+          | κ | káppa | k |
+          | λ | lámbda | l |
+          | μ | mǘ | m |
+          | ν | nǘ | n |
+          | π | pí | p |
+          | τ | táu | t |
+
+          > Atenție la **ν**: arată ca un v, dar se citește **n**.
+
+          Cu acestea și cu vocalele poți citi deja cuvinte din Noul Testament: τόπον = **tópon** („loc”), νόμον = **nómon** („lege”).
+    letters: [κ, λ, μ, ν, π, τ]
+    practice: 8
+
+  - id: u01l03
+    title: Recapitulare 1
+    theory:
+      - title: Ce știi până acum
+        body: |
+          | vocale | consoane |
+          | α ε ι ο ω | κ λ μ ν π τ |
+
+          În această lecție citești doar cuvinte din Noul Testament scrise cu aceste 11 litere. Sub fiecare cuvânt vezi ce înseamnă: așa înveți deja primele cuvinte.
+    practice: 12
+    exercises:
       - letter: ν
       - letter: ω
-      - letter: λ
+      - audio_letter: λ
       - audio_letter: π
-      - audio_letter: κ
-      - letter: τ
-      - letter: μ
-      - match_audio: [α, ε, ι, ο]
-      - read: τόπον
-      - read: νόμον
-      - read: πόλιν
-      - read: λαόν
-      - read: καλόν
 
-  - id: u01l2
-    title: Litere înșelătoare
+  - id: u01l04
+    title: β, γ, δ
+    theory:
+      - title: Trei consoane noi
+        body: |
+          | literă | nume | se citește |
+          | β | bḗta | b |
+          | γ | gámma | g |
+          | δ | délta | d |
+
+          > **γ** se citește mereu **g** (ca în „gară”), chiar și înainte de e și i: γένος = **génos** („neam”).
+
+          Excepție (o înveți în lecția 14): înaintea lui γ, κ, χ, ξ, litera γ se citește **n**: ἄγγελος = **ángelos**.
+    letters: [β, γ, δ]
+    practice: 8
+
+  - id: u01l05
+    title: ζ, θ, ξ, ρ, σ
     allow: [λόγοσ, λόςος]   # greșite intenționat, în exercițiul despre sigma
     theory:
-      - title: Arată familiar, dar...
-        body: |
-          Unele litere grecești seamănă cu litere latine, dar se citesc altfel:
-
-          | literă | nume | se citește |
-          | β | víta | **v** |
-          | ρ | ro | **r** |
-          | ξ | xi | **x** (cs) |
-          | ζ | zíta | z |
-
-          > Truc: β seamănă cu un b, dar e **v**: βίβλος = **vívlos** („carte”).
-      - title: Sunete noi
+      - title: Litere înșelătoare
         body: |
           | literă | nume | se citește |
-          | θ | thíta | **th** ca în englezescul „think” |
-          | δ | dhélta | **dh** ca în englezescul „this” |
-          | γ | gáma | **g** moale; **y** înainte de e, i |
+          | ζ | zḗta | z |
+          | θ | thḗta | th (englezescul „think”) |
+          | ξ | xí | x (cs) |
+          | ρ | rṓ | r |
+          | σ | sígma | s |
 
-          Le scriem în pronunție cu **th** și **dh**: θεός = **theós** („Dumnezeu”), δόξα = **dhóxa** („slavă”).
-
-          γ înainte de e sau i se citește ca „i” din „iarbă”: γῆ = **yí** („pământ”).
+          > **ρ** arată ca un p, dar se citește **r**. **θ** se citește cu vârful limbii între dinți: θεός = **theós** („Dumnezeu”).
       - title: Cele trei sigme
         body: |
           Litera s are **trei forme**:
@@ -87,197 +122,207 @@ lessons:
           | ς | la sfârșitul cuvântului |
           | Σ | majuscula |
 
-          Exemplu: κόσμος („lume”) are σ în mijloc și ς la final.
-
-          > σ înaintea unei consoane sonore (β γ δ λ μ ν ρ) se citește **z**: κόσμος = **kózmos**.
+          Exemplu: κόσμος („lume”) are σ în mijloc și ς la final. În pronunția erasmică σ e mereu **s**: κόσμος = **kósmos**.
+    letters: [ζ, θ, ξ, ρ, σ]
+    practice: 8
     exercises:
-      - letter: β
-      - letter: ρ
-      - letter: θ
-      - letter: δ
-      - letter: ξ
-      - letter: ζ
-      - audio_letter: β
-      - audio_letter: θ
       - mc:
           q: Care formă a lui sigma se scrie la sfârșitul cuvântului?
           options: [ς, σ, Σ]
           answer: ς
+          fixed: true
           why: ς este sigma finală. În interiorul cuvântului se scrie σ, iar majuscula e Σ.
       - mc:
           q: Care e scris corect?
           options: [λόγος, λόγοσ, λόςος]
           answer: λόγος
           why: La sfârșitul cuvântului se folosește sigma finală ς; în interior, σ.
-      - read: θεός
-      - read: λόγος
-      - read: κόσμος
-      - read: δόξα
-      - read: ἄρτος
-      - read: θρόνος
-      - match_audio: [β, θ, δ, ρ]
 
-  - id: u01l3
-    title: Literele care sună i
+  - id: u01l06
+    title: Recapitulare 2
     theory:
-      - title: Trei litere pentru i
+      - title: 16 litere
+        body: |
+          | vocale | consoane |
+          | α ε ι ο ω | κ λ μ ν π τ β γ δ ζ θ ξ ρ σ/ς |
+
+          Mai ai doar 5 litere până la tot alfabetul! Acum exersează cititul cu tot ce știi.
+    practice: 12
+    exercises:
+      - letter: θ
+      - letter: ρ
+      - letter: ξ
+      - audio_letter: δ
+      - audio_letter: ζ
+
+  - id: u01l07
+    title: η și υ
+    theory:
+      - title: Două vocale noi
         body: |
           | literă | nume | se citește |
-          | η | íta | **i** |
-          | ι | ióta | **i** |
-          | υ | ípsilon | **i** |
+          | η | ḗta | ē (e lung) |
+          | υ | ǘpsilon | ü |
 
-          În greaca veche sunau diferit; în pronunția modernă toate trei sunt **i**.
+          > **η** arată ca un n, dar e vocala **ē**, un e lung: ζωή = **zōḗ** („viață”).
 
-          > η arată ca un n și υ ca un u, dar amândouă se citesc **i**: ζωή = **zoí** („viață”).
+          > **υ** se citește **ü**, ca în germană („über”): rotunjești buzele ca pentru u și spui i. κύριος = **kǘrios** („Domn”).
+    letters: [η, υ]
+    practice: 8
+    exercises:
+      - mc:
+          q: Care literă e un e lung?
+          options: [η, ε, ι, υ]
+          answer: η
+          why: η (ḗta) e un e lung, scris ē. ε (épsilon) e un e scurt.
+
+  - id: u01l08
+    title: φ, χ, ψ
+    theory:
       - title: Ultimele litere
         body: |
           | literă | nume | se citește |
-          | φ | fi | **f** |
-          | χ | hi | **h** aspru, ca în „hrană” |
-          | ψ | psi | **ps** |
+          | φ | fí | f |
+          | χ | hí | h aspru, ca în „hrană” |
+          | ψ | psí | ps |
 
-          > χ nu e x! Χριστός = **Hristós**. De aici vine „Hristos” din română.
+          > **χ** nu e x! Χριστός = **Hristós**. De aici vine „Hristos” din română.
 
-          Exemple: φωνή = **foní** („glas”), ψυχή = **psihí** („suflet”).
+          Exemple: φωνή = **fōnḗ** („glas”), ψυχή = **psühḗ** („suflet”).
+    letters: [φ, χ, ψ]
+    practice: 8
+
+  - id: u01l09
+    title: "Recapitulare 3: tot alfabetul"
+    theory:
+      - title: Alfabetul complet
+        body: |
+          | literă | se citește | literă | se citește |
+          | α | a | ν | n |
+          | β | b | ξ | x |
+          | γ | g | ο | o |
+          | δ | d | π | p |
+          | ε | e | ρ | r |
+          | ζ | z | σ ς | s |
+          | η | ē | τ | t |
+          | θ | th | υ | ü |
+          | ι | i | φ | f |
+          | κ | k | χ | h |
+          | λ | l | ψ | ps |
+          | μ | m | ω | ō |
+    practice: 12
     exercises:
       - letter: η
       - letter: υ
       - letter: χ
-      - letter: φ
-      - letter: ψ
-      - audio_letter: η
-      - audio_letter: χ
-      - mc:
-          q: Care litere se citesc toate „i”?
-          options: ["η, ι, υ", "η, ε, υ", "ι, ο, ω", "ν, ι, υ"]
-          answer: "η, ι, υ"
-          why: În pronunția modernă η, ι și υ se citesc toate i.
-      - read: ζωή
-      - read: ψυχή
-      - read: φωνή
-      - read: Χριστός
-      - read: ἀγάπη
-      - read: ἀμήν
-      - read: χαρά
-      - match_audio: [η, φ, χ, ψ]
+      - audio_letter: ψ
+      - audio_letter: φ
+      - match_audio: [η, υ, χ, θ]
 
-  - id: u01l4
-    title: Majusculele
+  - id: u01l10
+    title: Majusculele (1)
     theory:
       - title: Litere mari
         body: |
           În textul Noului Testament majusculele apar mai ales la **nume proprii** și la **începutul unui paragraf**. Propozițiile nu încep neapărat cu majusculă.
 
           | mică | mare | mică | mare |
-          | α | Α | ν | Ν |
-          | β | Β | ξ | Ξ |
-          | γ | Γ | ο | Ο |
-          | δ | Δ | π | Π |
-          | ε | Ε | ρ | Ρ |
-          | ζ | Ζ | σ ς | Σ |
-          | η | Η | τ | Τ |
-          | θ | Θ | υ | Υ |
-          | ι | Ι | φ | Φ |
-          | κ | Κ | χ | Χ |
-          | λ | Λ | ψ | Ψ |
-          | μ | Μ | ω | Ω |
-      - title: Capcane
-        body: |
-          > **Η** e majuscula lui η (se citește i), nu un h.
-          > **Ρ** e majuscula lui ρ (r), nu un p.
-          > **Χ** e majuscula lui χ (h), nu un x.
-          > **Υ** e majuscula lui υ (i), nu un y.
+          | α | Α | η | Η |
+          | β | Β | θ | Θ |
+          | γ | Γ | ι | Ι |
+          | δ | Δ | κ | Κ |
+          | ε | Ε | λ | Λ |
+          | ζ | Ζ | μ | Μ |
 
-          Câteva nume: Πέτρος (**Pétros**), Χριστός (**Hristós**), Μάρκος (**Márkos**).
+          > **Η** e majuscula lui η (se citește ē), nu un h.
+    letters: [Α, Β, Γ, Δ, Ε, Ζ, Η, Θ, Ι, Κ, Λ, Μ]
+
+  - id: u01l11
+    title: Majusculele (2)
+    theory:
+      - title: Restul literelor mari
+        body: |
+          | mică | mare | mică | mare |
+          | ν | Ν | σ ς | Σ |
+          | ξ | Ξ | τ | Τ |
+          | ο | Ο | υ | Υ |
+          | π | Π | φ | Φ |
+          | ρ | Ρ | χ | Χ |
+          | | | ψ | Ψ |
+          | | | ω | Ω |
+
+          > **Ρ** e majuscula lui ρ (r), nu un p. **Χ** e χ (h), nu un x. **Υ** e υ (ü), nu un y.
+
+          Câteva nume: Πέτρος = **Pétros**, Χριστός = **Hristós**, Μάρκος = **Márkos**.
+    letters: [Ν, Ξ, Ο, Π, Ρ, Σ, Τ, Υ, Φ, Χ, Ψ, Ω]
     exercises:
-      - upper: Γ
-      - upper: Δ
-      - upper: Η
-      - upper: Θ
-      - upper: Λ
-      - upper: Ξ
-      - upper: Π
-      - upper: Ρ
-      - upper: Σ
-      - upper: Υ
-      - upper: Φ
-      - upper: Χ
-      - upper: Ψ
-      - upper: Ω
       - read: Πέτρος
       - read: Μάρκος
+      - read: Χριστός
 
-  - id: u01l5
-    title: Diftongii
+  - id: u01l12
+    title: Diftongii cu ι
     theory:
-      - title: Două vocale, un sunet
+      - title: Două vocale într-o silabă
         body: |
-          Unele perechi de vocale se citesc ca **un singur sunet**:
+          Unele perechi de vocale se citesc într-o **singură silabă**:
 
           | scris | se citește | exemplu |
-          | αι | **e** | καί = ke („și”) |
-          | ει | **i** | εἰμί = imí („eu sunt”) |
-          | οι | **i** | οἶκος = íkos („casă”) |
-          | υι | **i** | υἱός = iós („fiu”) |
-          | ου | **u** | οὐρανός = uranós („cer”) |
-      - title: αυ și ευ
+          | αι | ai | καί = kái („și”) |
+          | ει | ei | εἰμί = eimí („eu sunt”) |
+          | οι | oi | οἶκος = óikos („casă”) |
+          | υι | üi | υἱός = hüiós („fiu”) |
+
+          Accentul sau respirația se scriu pe **a doua** vocală (οἶ, εἰ), dar diftongul se citește tot împreună.
+    combos: [αι, ει, οι, υι]
+    practice: 10
+
+  - id: u01l13
+    title: Diftongii cu υ
+    theory:
+      - title: ου, αυ, ευ
         body: |
-          αυ și ευ se citesc **av** și **ev**, dar devin **af** și **ef** înaintea consoanelor surde (θ κ ξ π σ τ φ χ ψ):
+          | scris | se citește | exemplu |
+          | ου | u | οὐρανός = uranós („cer”) |
+          | αυ | au | αὐτός = autós („el”) |
+          | ευ | eu | εὐαγγέλιον = euangélion („evanghelie”) |
 
-          | scris | exemplu |
-          | αυ = av | Παῦλος = **Pávlos** |
-          | αυ = af | αὐτός = **aftós** („el”) |
-          | ευ = ev | εὐαγγέλιον = **evangélion** („evanghelie”) |
+          > Două puncte deasupra (ϊ, ϋ) se numesc **diereză**: vocalele se citesc separat, nu ca diftong.
+    combos: [ου, αυ, ευ]
+    practice: 10
 
-          > Două puncte deasupra (ϊ, ϋ) se numesc **diereză**: vocalele se citesc separat. Ἡσαΐας = **Isaías**.
+  - id: u01l14
+    title: γ care se citește n
+    theory:
+      - title: γγ, γκ, γχ, γξ
+        body: |
+          Înaintea lui γ, κ, χ, ξ, litera **γ se citește n**:
+
+          | scris | se citește | exemplu |
+          | γγ | ng | ἄγγελος = ángelos („înger”) |
+          | γκ | nk | ἀνάγκη = anánkē („nevoie”) |
+          | γχ | nh | ἐλέγχει = elénhei („mustră”) |
+          | γξ | nx | σάλπιγξ = sálpinx („trâmbiță”) |
+
+          > De aici vine și cuvântul românesc „înger”: ἄγγελος = **ángelos**, „sol, vestitor”.
+
+          Consoanele duble se citesc duble: θάλασσα = **thálassa**, ἐκκλησία = **ekklēsía**.
+    combos: [γγ, γκ, γχ, γξ]
+    practice: 6
+
+  - id: u01l15
+    title: "Recapitulare: alfabetul"
+    theory:
+      - title: Acum știi să citești!
+        body: |
+          Știi toate literele, diftongii și grupurile cu γ. În această lecție citești cuvinte din tot Noul Testament.
+
+          Următoarea unitate explică semnele mici de deasupra literelor: respirațiile, accentele și iota subscris.
+    practice: 14
     exercises:
       - letter: αι
       - letter: ει
-      - letter: οι
       - letter: ου
-      - letter: αυ
-      - letter: ευ
-      - read: καί
-      - read: οὐρανός
-      - read: εἰμί
-      - read: οἶκος
-      - read: υἱός
-      - read: αὐτός
-      - read: Παῦλος
-      - read: λέγει
-
-  - id: u01l6
-    title: Grupuri de consoane
-    theory:
-      - title: Combinații speciale
-        body: |
-          | scris | se citește | exemplu |
-          | γγ | **ng** | ἄγγελος = ángelos („înger”) |
-          | γκ | **ng** (la început g) | ἀνάγκη = anángi („nevoie”) |
-          | γχ | **nh** | ἐλέγχει = elénhi („mustră”) |
-          | μπ | **mb** (la început b) | πέμπω = pémbo („trimit”) |
-          | ντ | **nd** (la început d) | ἀντί = andí („în loc de”) |
-
-          > De aici vine și cuvântul românesc „înger”: ἄγγελος = **ángelos**, „sol, vestitor”.
-      - title: Consoane duble și σ = z
-        body: |
-          Consoanele dublate se citesc **o singură dată**: θάλασσα = **thálasa** („mare”), ἐκκλησία = **eklisía** („biserică”).
-
-          Și reține de data trecută: σ înaintea unei consoane sonore se citește **z**: κόσμος = **kózmos**.
-
-          Acum știi tot alfabetul! Următoarea unitate explică semnele mici de deasupra literelor.
-    exercises:
       - letter: γγ
-      - letter: γκ
-      - letter: μπ
-      - letter: ντ
-      - read: ἄγγελος
-      - read: εὐαγγέλιον
-      - read: πέμπω
-      - read: ἀντί
-      - read: ἀνάγκη
-      - read: θάλασσα
-      - read: ἐκκλησία
-      - read: κόσμος
-      - read: Ἰησοῦς
+      - letter: η
+      - letter: υ

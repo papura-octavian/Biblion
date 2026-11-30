@@ -64,7 +64,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             // continutul (7 MB) se copiaza din APK la prima pornire: pe un fir de fundal
             val repo by produceState<Repository?>(null) {
-                value = withContext(Dispatchers.IO) { app.repository.also { it.units; it.lessons } }
+                value = withContext(Dispatchers.IO) {
+                    app.audio.preloadEffects()
+                    app.repository.also { it.units; it.lessons }
+                }
             }
             val settings by (repo?.settings?.settings ?: kotlinx.coroutines.flow.flowOf(null)).collectAsState(initial = null)
             BiblionTheme(settings?.theme ?: 0) {
@@ -126,7 +129,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             onLesson = { nav.navigate("lesson/$it") },
                             onLocked = { Toast.makeText(ctx, "Termină întâi lecțiile de dinainte.", Toast.LENGTH_SHORT).show() },
                         )
-                        Tab.REVIEW -> ReviewScreen(viewModel { ReviewViewModel(repo) }, app.audio)
+                        Tab.REVIEW -> ReviewScreen(viewModel { ReviewViewModel(repo) }, app.audio, s.sounds)
                         Tab.READ -> ReaderScreen(readerVm, app.audio, s.showCornilescu) { v -> scope.launch { repo.settings.setCornilescu(v) } }
                         Tab.GRAMMAR -> GrammarScreen(repo) { nav.navigate("theory/$it") }
                         Tab.SETTINGS -> SettingsScreen(
@@ -134,6 +137,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             onTheme = { v -> scope.launch { repo.settings.setTheme(v) } },
                             onStrict = { v -> scope.launch { repo.settings.setStrict(v) } },
                             onCornilescu = { v -> scope.launch { repo.settings.setCornilescu(v) } },
+                            onSounds = { v -> scope.launch { repo.settings.setSounds(v) } },
                             onReset = {
                                 scope.launch {
                                     repo.resetAll()

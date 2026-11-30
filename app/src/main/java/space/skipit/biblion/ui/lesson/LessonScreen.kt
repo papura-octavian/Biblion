@@ -55,7 +55,16 @@ fun LessonScreen(vm: LessonViewModel, audio: AudioPlayer, onClose: () -> Unit, o
             }
             when (s.phase) {
                 Phase.EXERCISES -> LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.weight(1f).padding(end = 16.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant)
-                else -> Text(s.lesson?.title ?: "", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                else -> Column(Modifier.weight(1f)) {
+                    Text(s.lesson?.title ?: "", style = MaterialTheme.typography.titleMedium)
+                    if (s.rounds > 1 && s.phase != Phase.LOADING) {
+                        Text(
+                            if (s.replay) "Repetare" else "Runda ${s.round + 1} din ${s.rounds}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
             }
         }
         when (s.phase) {
@@ -143,6 +152,7 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
                 if (!s.lastCorrect && answer.correctText.isNotEmpty() && ex.type != "match") {
                     Text("Răspuns corect: ${answer.correctText}", fontFamily = Gentium, fontSize = 19.sp)
                 }
+                ex.feedback?.let { f -> FeedbackRow(f, audio) }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (ex.why.isNotEmpty()) {
                         OutlinedButton(onClick = { showWhy = true }) { Text("De ce?") }
@@ -155,7 +165,11 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
                 }
             } else {
                 Button(
-                    onClick = { vm.submit(answer.evaluate()) },
+                    onClick = {
+                        val ok = answer.evaluate()
+                        if (s.sounds) audio.answerSound(ok)
+                        vm.submit(ok)
+                    },
                     enabled = answer.ready,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text("Verifică", fontSize = 18.sp) }
@@ -178,15 +192,33 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
 
 @Composable
 private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) -> Unit) {
-    val total = s.lesson?.exercises?.size ?: 0
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("Lecție terminată!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        val last = s.replay || s.round + 1 >= s.rounds
+        Text(
+            when {
+                s.rounds <= 1 || s.replay -> "Lecție terminată!"
+                last -> "Ai terminat toate rundele!"
+                else -> "Runda ${s.round + 1} din ${s.rounds} gata!"
+            },
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        if (!last) {
+            Text(
+                "Mai fă lecția de încă ${s.rounds - s.round - 1} ori, cu alte exerciții, ca să rămână în minte. " +
+                    "Lecția următoare se deschide după ultima rundă.",
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
         Spacer(Modifier.height(16.dp))
-        Text("Corecte din prima: ${s.firstTryCorrect} din $total", style = MaterialTheme.typography.titleMedium)
+        Text("Corecte din prima: ${s.firstTryCorrect} din ${s.roundSize}", style = MaterialTheme.typography.titleMedium)
         Text("+${s.xpEarned} XP", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(8.dp))
         if (!s.lesson?.vocab.isNullOrEmpty()) {
@@ -202,5 +234,26 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
             Spacer(Modifier.height(8.dp))
         }
         OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Continuă") }
+    }
+}
+
+/** „ἀγάπη (agápē) = dragoste 🔊”: dupa fiecare raspuns, corect sau gresit. */
+@Composable
+fun FeedbackRow(f: space.skipit.biblion.data.FeedbackLine, audio: AudioPlayer) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                buildString {
+                    append(f.greek)
+                    if (f.pron.isNotEmpty()) append("  (").append(f.pron).append(")")
+                },
+                fontFamily = Gentium, fontSize = 21.sp,
+            )
+            if (f.meaning.isNotEmpty()) {
+                val plain = f.meaning.startsWith("se citește") || f.meaning.startsWith("ca în")
+                Text(if (plain) f.meaning else "= ${f.meaning}", fontFamily = Gentium, fontSize = 18.sp)
+            }
+        }
+        SpeakerButton(audio, f.audio, size = 44)
     }
 }

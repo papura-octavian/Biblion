@@ -48,6 +48,7 @@ fun SettingsScreen(
     onTheme: (Int) -> Unit,
     onStrict: (Boolean) -> Unit,
     onCornilescu: (Boolean) -> Unit,
+    onSounds: (Boolean) -> Unit,
     onReset: () -> Unit,
     onAbout: () -> Unit,
 ) {
@@ -64,6 +65,7 @@ fun SettingsScreen(
         HorizontalDivider()
         SwitchRow("Verificare strictă", "La tastare, accentele și respirațiile trebuie scrise corect.", s.strictTyping, onStrict)
         SwitchRow("Cornilescu în Citire", "Afișează traducerea sub fiecare verset grecesc.", s.showCornilescu, onCornilescu)
+        SwitchRow("Sunete la răspuns", "Un sunet scurt la răspuns corect sau greșit.", s.sounds, onSounds)
         HorizontalDivider()
         OutlinedButton(onClick = onAbout, modifier = Modifier.fillMaxWidth()) { Text("Despre Biblion și surse") }
         OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) { Text("Șterge progresul") }
@@ -105,7 +107,7 @@ Biblion este o aplicație gratuită și open-source (licență MIT) pentru înv�
 
 **Font**: Gentium Plus, SIL International, SIL Open Font License 1.1.
 
-**Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0.
+**Pronunția**: erasmică (cea predată la ITP București). **Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0; textul e rescris ca vocea să pronunțe erasmic. Sunetele de răspuns sunt create de autorul Biblion.
 
 Datele au fost pregătite în proiectul Verset-Finder al aceluiași autor.
 

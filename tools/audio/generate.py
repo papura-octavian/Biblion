@@ -35,7 +35,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
-from greek import bare, pronounce  # noqa: E402
+from greek import bare, pronounce_modern  # noqa: E402
 
 LIST = os.path.join(ROOT, "tools", "out", "audio_list.json")
 CHECK = os.path.join(ROOT, "tools", "out", "audio_check.json")
@@ -60,10 +60,8 @@ CARRIERS = [
     "Λέμε, {w}, και συνεχίζουμε.",
     "Είπε, {w}, και έφυγε.",
     "Διαβάζω, {w}, αργά.",
-    "Η λέξη, {w}, είναι σωστή.",
-    "Είπε, {w}, και έφυγε.",
 ]
-GOOD = 0.9      # scor de la care nu mai incercam alt candidat
+GOOD = 0.85     # scor de la care nu mai incercam alt candidat
 WARN = 0.75     # sub acest scor fisierul e marcat pentru verificare manuala
 SENTENCE_SPEED = 1.1
 SR_OUT = 16000
@@ -139,21 +137,27 @@ class Judge:
         from faster_whisper import WhisperModel
         self.m = WhisperModel("medium", device="cpu", compute_type="int8")
 
-    def score(self, clip, sr, expected):
+    def score(self, clip, sr, expected, original=""):
         x = np.linspace(0, len(clip) - 1, int(len(clip) * 16000 / sr))
         c = np.interp(x, np.arange(len(clip)), clip).astype(np.float32)
         gap = np.zeros(int(16000 * 0.6), dtype=np.float32)
         # repetat de 3 ori: Whisper recunoaste prost clipurile foarte scurte
         segs, _ = self.m.transcribe(np.concatenate([c, gap, c, gap, c]), language="el", beam_size=5)
         heard = " ".join(s.text for s in segs).strip()
-        target = bare(pronounce(expected)).replace(" ", "")
+        # Whisper aude greaca moderna: comparam in pronuntia moderna textul rescris (tts)
+        target = bare(pronounce_modern(expected)).replace(" ", "")
+        # Whisper „corecteaza” spre cuvinte reale (αγκάπε -> αγάπη): daca recunoaste cuvantul
+        # original, clipul e clar, chiar daca vocalele sunt erasmice
+        target2 = bare(pronounce_modern(original)).replace(" ", "") if original else target
         toks = re.sub(r"[«»,.!;:·?\-]", " ", heard).split()
         if not toks:
             return 0.0, heard
         letter = bare(expected)[0] if len(bare(expected)) > 2 else None
         sims = []
         for tok in toks:
-            sim = difflib.SequenceMatcher(None, bare(pronounce(tok)), target).ratio()
+            heard_p = bare(pronounce_modern(tok))
+            sim = max(difflib.SequenceMatcher(None, heard_p, target).ratio(),
+                      difflib.SequenceMatcher(None, heard_p, target2).ratio())
             if letter and bare(tok) == letter:
                 sim = max(sim, 0.8)  # litera izolata transcrisa ca simbol (άλφα -> α)
             sims.append(sim)
@@ -175,12 +179,12 @@ def write_opus(ffmpeg, clip, sr, out):
                         "-b:a", "24k", "-application", "voip", out], check=True)
 
 
-def make_clip(synth, judge, text):
+def make_clip(synth, judge, text, original=""):
     """Intoarce (semnal, scor, ce s-a auzit). Scor None = neverificat."""
     if not is_short(text) or synth.cfg["engine"] != "piper":
         clip = synth.raw(text, SENTENCE_SPEED)
         if judge and is_short(text):
-            s, h = judge.score(clip, synth.sr, text)
+            s, h = judge.score(clip, synth.sr, text, original)
             return clip, s, h
         return clip, None, ""
     best = (None, -1.0, "")
@@ -191,7 +195,7 @@ def make_clip(synth, judge, text):
             continue
         if not judge:
             return clip, None, ""
-        s, h = judge.score(clip, synth.sr, text)
+        s, h = judge.score(clip, synth.sr, text, original)
         if s > best[1]:
             best = (clip, s, h)
         if s >= GOOD:
@@ -207,7 +211,7 @@ def generate(items, synth, out_dir, ffmpeg, judge, force=False):
         out = os.path.join(out_dir, it["file"])
         if os.path.exists(out) and not force:
             continue
-        clip, score, heard = make_clip(synth, judge, it["tts"])
+        clip, score, heard = make_clip(synth, judge, it["tts"], it["text"])
         if clip is None:
             print("  NU am reusit:", it["file"], it["text"])
             continue

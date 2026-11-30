@@ -4,7 +4,9 @@
 greaca koine a Noului Testament, de la alfabet până la citirea directă a textului.
 
 - Lecții scurte, gamificate (XP, serie de zile), complet în română.
-- 13 unități, 54 de lecții, ~650 de exerciții de 11 tipuri, cu buton „De ce?” la fiecare.
+- 13 unități, 65 de lecții, ~850 de exerciții de 11 tipuri, cu buton „De ce?” la fiecare. Fiecare lecție se face în mai multe runde (3 la alfabet și accente, 2 în rest), cu alte exerciții la fiecare rundă.
+- **Pronunția erasmică** (cea predată la ITP București), în lecții și în audio.
+- După fiecare răspuns: un sunet scurt, cuvântul cu pronunția, sensul și audio-ul lui.
 - Vocabular: cele mai frecvente 150 de leme din NT + toate lemele din Ioan 1:1-5 (162 de leme), cu recapitulare prin repetiție spațiată (Leitner).
 - Citire asistată: tot Noul Testamentul (Nestle 1904); atingi un cuvânt și vezi lema, sensul, analiza gramaticală în română și audio. Opțional, Cornilescu sub fiecare verset.
 - **Complet offline**: fără cont, server, reclame sau urmărire. Aplicația nu cere nicio permisiune (nici măcar acces la internet).
@@ -123,7 +125,7 @@ Raportul complet apare în `tools\out\report.md` (dimensiuni, tipuri de exerciț
 |---|---|
 | `tools/vfdata.py` | citește `original.json`, `original-words.json`, `lexicon.json`, `rccv.json` din Verset-Finder; păstrează doar NT |
 | `tools/morph.py` | coduri morfologice (Robinson) → română: `N-GSM` → „substantiv, masculin, genitiv, singular” |
-| `tools/greek.py` | pronunția modernă (λόγος → lógos), conversia politonic → monotonic pentru TTS |
+| `tools/greek.py` | pronunția erasmică (ἀγάπη → agápē) și rescrierea textului pentru vocea TTS |
 | `tools/lessons.py` | compilează lecțiile YAML în exerciții concrete, cu explicațiile „De ce?” |
 | `tools/build_content.py` | scrie `content.db`, lista pentru audio și raportul; validează |
 
@@ -203,7 +205,9 @@ tools\.venv\Scripts\python tools\audio\listen_page.py
 
 Deschide `tools\out\listen.html`: fiecare text are pronunția scrisă (cea din lecții) lângă audio, plus căutare.
 
-**Pronunția** e modernă (reuchliniană), aceeași în lecții și în audio: β = v, η/ι/υ/ει/οι = i, αι = e, ου = u, γγ = ng, μπ = mb, ντ = nd, δ = dh, θ = th, χ = h, σ înainte de consoană sonoră = z, spiritul aspru nu se pronunță.
+**Pronunția** e **erasmică**, aceeași în lecții și în audio: β = b, γ = g (γγ = ng, γκ = nk, γχ = nh, γξ = nx), δ = d, η = ē, θ = th, υ = ü, χ = h, ω = ō; αι = ai, ει = ei, οι = oi, υι = üi, ου = u, αυ = au, ευ = eu; spiritul aspru = h; iota subscris nu se citește. Toate regulile sunt într-un singur loc, în `tools/greek.py`.
+
+**Cum vorbește o voce greacă modernă erasmic**: vocile TTS vorbesc greaca de azi (η = i, β = v). De aceea textul e rescris înainte de sinteză cu litere pe care vocea modernă le citește ca în pronunția erasmică: η → ε, β → μπ, δ → ντ, αι → αϊ, ει → εϊ, υ → ιου, spiritul aspru → χ, γ înainte de e/i → γκ. Exemplu: ἀγάπη → «αγάπε», ἡμέρα → «χεμέρα», βασιλεία → «μπασιλέια». Rescrierea e în `tts_respell()` și apare în câmpul `tts` din `tools/out/audio_list.json`. Limită: vocea nu are sunetul ü, așa că υ sună aproximativ „iu”.
 
 ---
 
@@ -285,10 +289,19 @@ lessons:
       - sentence: {gr: "ἐν τῷ κόσμῳ ἦν", ref: jo 1:10, ro: ["era în lume"], extra: [cer]}
 ```
 
+Câmpuri utile la nivel de lecție (sau de unitate, pentru toate lecțiile ei):
+
+| câmp | rol |
+|---|---|
+| `rounds`, `per_round` | de câte ori se face lecția și câte exerciții are o rundă (fiecare rundă ia alte exerciții) |
+| `letters: [κ, λ]`, `combos: [αι]` | litere/diftongi noi: generează automat exercițiile (sunet, audio, potrivire, majuscule) |
+| `practice: 10` | adaugă 10 cuvinte din NT scrise **doar cu ce s-a învățat până atunci**, cu sensul lor (citește / ascultă și alege) |
+| `teaches_rough`, `teaches_iota` | de la această lecție, cuvintele de exersare pot avea spirit aspru / iota subscris |
+
 | Tip | Ce face | „De ce?” |
 |---|---|---|
 | `letter`, `audio_letter`, `upper`, `match_audio` | alfabet: literă → sunet, audio → literă, majuscule | automat |
-| `read` | cum se citește un cuvânt | automat, literă cu literă |
+| `read`, `hear` | cum se citește un cuvânt / ascultă și alege cuvântul | automat, literă cu literă, cu regulile speciale |
 | `gr_ro`, `ro_gr`, `match` | vocabular | automat |
 | `article` | articolul (lema → ὁ/ἡ/τό; `{form: ...}` → articolul pe caz) | automat, din gen + tiparul terminației |
 | `parse` | caz / gen / număr (`ask: case, gender, number, cgn`) | automat, din codul Nestle1904 |

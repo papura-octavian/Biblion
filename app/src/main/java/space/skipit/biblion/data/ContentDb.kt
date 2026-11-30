@@ -42,8 +42,8 @@ class ContentDb(context: Context) {
     }
 
     fun lessons(): List<LessonMeta> =
-        query("SELECT id, unit, ord, gord, title, base_level FROM lesson ORDER BY gord") {
-            LessonMeta(it.getString(0), it.getString(1), it.getInt(2), it.getInt(3), it.getString(4), it.getInt(5))
+        query("SELECT id, unit, ord, gord, title, base_level, rounds FROM lesson ORDER BY gord") {
+            LessonMeta(it.getString(0), it.getString(1), it.getInt(2), it.getInt(3), it.getString(4), it.getInt(5), it.getInt(6))
         }
 
     fun lesson(id: String): Lesson? =

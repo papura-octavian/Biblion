@@ -3,110 +3,127 @@ title: Accente, respirații, punctuație
 subtitle: Semnele mici de deasupra literelor și semnul întrebării „;”
 base_level: 2        # marcat ca terminat pentru cine „știe alfabetul și accentele”
 typing: false
+rounds: 3
+per_round: 12
 lessons:
   - id: u02l1
     title: Respirațiile
+    teaches_rough: true
     theory:
       - title: Spiritul lin și spiritul aspru
         body: |
           Orice cuvânt care **începe cu o vocală** are deasupra ei o „respirație”:
 
-          | semn | nume | exemplu |
-          | ᾿ | spirit lin (spiritus lenis) | ἐν = **en** („în”) |
-          | ῾ | spirit aspru (spiritus asper) | ὁ = **o** („-ul”, articol) |
+          | semn | nume | se citește | exemplu |
+          | ᾿ | spirit lin | nimic | ἐν = **en** („în”) |
+          | ῾ | spirit aspru | **h** | ὁ = **ho** („-ul”, articolul) |
 
-          În greaca veche spiritul aspru însemna un **h** la început. În pronunția modernă **nu se mai pronunță**: ἡμέρα = **iméra** („zi”).
-      - title: De ce contează totuși?
+          În pronunția erasmică spiritul aspru se citește ca un **h** înaintea vocalei: ἡμέρα = **hēméra** („zi”), ἁμαρτία = **hamartía** („păcat”).
+      - title: Unde stă respirația
         body: |
-          Respirația face parte din scriere și uneori deosebește cuvinte:
+          La diftongi, semnul stă pe **a doua** vocală, dar h-ul se citește la început: οὗτος = **hútos** („acesta”), υἱός = **hüiós** („fiu”).
 
-          | cuvânt | înseamnă |
-          | ἐν | în |
-          | ἕν | unu (neutru) |
-          | ὅ | care (neutru) |
+          Cuvintele care încep cu **υ** au întotdeauna spirit aspru: ὑπό = **hüpó** („sub, de către”).
 
-          La diftongi, semnul stă pe **a doua** vocală: οὐρανός, αὐτός, υἱός.
-
-          > Și ρ de la începutul cuvântului are spirit aspru: ῥῆμα = **ríma** („cuvânt, vorbă”).
+          > Și ρ de la începutul cuvântului are spirit aspru (ῥῆμα, „cuvânt”), dar se citește simplu **r**: ῥῆμα = **rḗma**.
 
           > Când tastezi în aplicație, respirațiile și accentele **nu sunt obligatorii** (dacă nu activezi „verificare strictă” în Setări).
     exercises:
       - mc:
           q: Cum se citește ὁ (articolul „-ul”)?
-          options: [o, ho, he, u]
-          answer: o
-          why: Spiritul aspru (῾) nu se pronunță în pronunția modernă, deci ὁ = o.
+          options: [ho, o, hu, u]
+          answer: ho
+          why: ὁ are spirit aspru (῾), care în pronunția erasmică se citește h. Deci ὁ = ho.
       - mc:
-          q: Cum se citește ἡμέρα („zi”)?
-          options: [iméra, heméra, eméra, himéra]
-          answer: iméra
-          why: Spiritul aspru nu se pronunță, iar η se citește i, deci ἡμέρα = iméra.
+          q: Cum se citește ἐν („în”)?
+          options: [en, hen, in, ēn]
+          answer: en
+          why: ἐν are spirit lin (᾿), care nu se citește. Deci ἐν = en.
       - mc:
           q: Ce semn este pe ὁ?
           options: [spirit aspru, spirit lin, accent ascuțit, accent grav]
           answer: spirit aspru
-          why: Semnul ῾ (deschis spre dreapta, ca un c întors) este spiritul aspru. Spiritul lin ᾿ arată ca un apostrof.
-      - mc:
-          q: Pe ce literă stă respirația în οὐρανός?
-          options: [υ, ο, ρ]
-          answer: υ
-          fixed: true
-          why: La diftongi (ου, αι, ει, αυ...) respirația și accentul se scriu pe a doua vocală.
+          why: Semnul ῾ (deschis spre dreapta, ca un c întors) este spiritul aspru și se citește h. Spiritul lin ᾿ arată ca un apostrof.
       - read: ἡμέρα
-      - read: ἐν
       - read: ἁμαρτία
       - read: ὁδός
-      - read: ῥῆμα
       - read: υἱός
+      - read: οὗτος
+      - read: ὅτι
+      - read: ἅγιος
+      - read: ὑπό
+      - read: ἐν
+      - read: ἀγάπη
+      - read: ῥῆμα
 
   - id: u02l2
-    title: Accentele și iota subscris
+    title: Accentele
     theory:
-      - title: Trei accente, un singur efect
+      - title: Trei accente
         body: |
           | semn | nume | exemplu |
           | ά | accent ascuțit (acut) | λόγος |
           | ὰ | accent grav | θεὸς (în frază) |
           | ᾶ | accent circumflex | φῶς |
 
-          În pronunția modernă **toate trei** arată același lucru: **silaba accentuată**, adică pe care apeși vocea. φῶς = **fós** („lumină”).
+          La citire, toate trei arată **silaba accentuată**, pe care apeși vocea: φῶς = **fṓs** („lumină”).
 
           > Accentul ascuțit de pe ultima silabă devine **grav** când urmează alt cuvânt: θεός, dar ὁ θεὸς ἀγάπη. Același cuvânt, altă grafie.
-      - title: Iota subscris
+      - title: Accentul poate schimba sensul
         body: |
-          Uneori un ι mic se scrie **sub** α, η sau ω: ᾳ, ῃ, ῳ. Se numește **iota subscris** și **nu se pronunță**.
+          Accentul te ajută să deosebești cuvinte scrise la fel:
 
-          | scris | se citește |
-          | ἀρχῇ | arhí („la început”) |
-          | λόγῳ | lógo („cuvântului”) |
-          | ἡμέρᾳ | iméra („în ziua”) |
-
-          Iota subscris apare des în **dativ** (cazul pe care îl înveți în unitatea 4).
+          | cuvânt | înseamnă |
+          | τίς | cine? |
+          | τις | cineva |
+    practice: 8
     exercises:
       - mc:
           q: Cum se citește φῶς?
-          options: [fós, fos-os, fóos, pós]
-          answer: fós
-          why: Circumflexul (ῶ) arată doar silaba accentuată, ca accentul ascuțit. φ = f, ω = o, ς = s.
-      - mc:
-          q: Cum se citește λόγῳ?
-          options: [lógo, lógoi, logí, lógi]
-          answer: lógo
-          why: Iota subscris (ῳ) nu se pronunță, deci λόγῳ se citește lógo.
+          options: [fṓs, fós, fóos, pṓs]
+          answer: fṓs
+          why: Circumflexul (ῶ) arată silaba accentuată, ca accentul ascuțit. φ = f, ω = ō, ς = s.
       - mc:
           q: θεός și θεὸς sunt...
           options: [același cuvânt, cuvinte diferite]
           answer: același cuvânt
           fixed: true
           why: Accentul ascuțit de pe ultima silabă devine grav când urmează alt cuvânt în frază. Cuvântul e același.
-      - read: ἀρχῇ
-      - read: φῶς
-      - read: λόγῳ
-      - read: Ἰησοῦς
       - read: πνεῦμα
-      - read: ἡμέρᾳ
+      - read: Ἰησοῦς
+      - read: φῶς
 
   - id: u02l3
+    title: Iota subscris
+    teaches_iota: true
+    theory:
+      - title: Un ι scris dedesubt
+        body: |
+          Uneori un ι mic se scrie **sub** α, η sau ω: ᾳ, ῃ, ῳ. Se numește **iota subscris** și **nu se citește**.
+
+          | scris | se citește |
+          | ἀρχῇ | arhḗ („la început”) |
+          | λόγῳ | lógō („cuvântului”) |
+          | ἡμέρᾳ | hēméra („în ziua”) |
+          | τῷ | tṓ („-ului”) |
+
+          Iota subscris apare des în **dativ** (cazul pe care îl înveți în unitatea 4).
+    exercises:
+      - mc:
+          q: Cum se citește λόγῳ?
+          options: [lógō, lógoi, logí, lógōi]
+          answer: lógō
+          why: Iota subscris (ῳ) nu se citește, deci λόγῳ se citește lógō.
+      - read: ἀρχῇ
+      - read: λόγῳ
+      - read: ἡμέρᾳ
+      - read: τῷ
+      - read: τῇ
+      - read: κόσμῳ
+      - read: καρδίᾳ
+      - read: ζωῇ
+
+  - id: u02l4
     title: Punctuația
     theory:
       - title: Semnele de punctuație
@@ -125,7 +142,7 @@ lessons:
 
           Ἐν ἀρχῇ ἦν ὁ Λόγος, καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν, καὶ Θεὸς ἦν ὁ Λόγος.
 
-          Se citește: **En arhí ín o Lógos, ke o Lógos ín pros ton Theón, ke Theós ín o Lógos.**
+          Se citește: **En arhḗ ēn ho Lógos, kai ho Lógos ēn pros ton Theón, kai Theós ēn ho Lógos.**
 
           „La început era Cuvântul, și Cuvântul era cu Dumnezeu, și Cuvântul era Dumnezeu.” (Ioan 1:1)
     exercises:
@@ -138,10 +155,9 @@ lessons:
           q: Ce înseamnă „·” (punctul de sus)?
           options: [punct și virgulă / două puncte, semnul întrebării, sfârșit de capitol, punct]
           answer: punct și virgulă / două puncte
-          why: Punctul de sus (ano teleia) are rolul lui „;” sau „:” din română.
+          why: Punctul de sus are rolul lui „;” sau „:” din română.
       - mc:
           q: Care propoziție este o întrebare?
-          gr: ""
           options: ["τίς ἐστιν;", "οὗτός ἐστιν·", "ἐστιν."]
           answer: "τίς ἐστιν;"
           why: Propoziția care se termină cu „;” este o întrebare. τίς ἐστιν; = „cine este?”
@@ -149,3 +165,13 @@ lessons:
       - read: Θεόν
       - read: πρὸς
       - read: ἦν
+
+  - id: u02l5
+    title: "Recapitulare: citire"
+    theory:
+      - title: Citești ca un grec din secolul I
+        body: |
+          Acum știi literele, diftongii, respirațiile, accentele și iota subscris. În această lecție citești cuvinte din tot Noul Testament, fiecare cu sensul lui.
+
+          Din unitatea următoare începi să înveți cuvinte: întâi nume și cuvinte ușor de recunoscut.
+    practice: 14

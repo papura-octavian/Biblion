@@ -29,41 +29,43 @@ import zlib
 import yaml
 
 import morph as M
-from greek import bare, nfc, pronounce_word, pron_breakdown, is_greek_word, strip_punct, split_words
+from greek import bare, nfc, pronounce_word, pron_breakdown, pron_rules, is_greek_word, strip_punct, split_words
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
 
 # --------------------------------------------------------------- alfabetul
-# litera mica, majuscula, nume (grafie moderna, pentru audio), nume citit, sunet, nota
+# litera mica, majuscula, numele grecesc (politonic, pentru audio), sunetul erasmic, nota.
+# Numele citit (ex. „álfa”) se calculeaza din numele grecesc cu pronuntia erasmica.
 LETTERS = [
-    ("α", "Α", "άλφα", "álfa", "a", ""),
-    ("β", "Β", "βήτα", "víta", "v", "Arată ca un b, dar se citește v."),
-    ("γ", "Γ", "γάμμα", "gáma", "g / y", "Înainte de a, o, u e un g moale (din gât); înainte de e, i se citește y (ca „i” din „iarbă”)."),
-    ("δ", "Δ", "δέλτα", "dhélta", "dh", "Ca „th” din englezescul „this”: limba între dinți, cu voce."),
-    ("ε", "Ε", "έψιλον", "épsilon", "e", "„E” scurt."),
-    ("ζ", "Ζ", "ζήτα", "zíta", "z", ""),
-    ("η", "Η", "ήτα", "íta", "i", "Arată ca un n, dar se citește i."),
-    ("θ", "Θ", "θήτα", "thíta", "th", "Ca „th” din englezescul „think”: limba între dinți, fără voce."),
-    ("ι", "Ι", "γιώτα", "ióta", "i", ""),
-    ("κ", "Κ", "κάππα", "kápa", "k", ""),
-    ("λ", "Λ", "λάμβδα", "lámvdha", "l", ""),
-    ("μ", "Μ", "μι", "mi", "m", ""),
-    ("ν", "Ν", "νι", "ni", "n", "Arată ca un v, dar se citește n."),
-    ("ξ", "Ξ", "ξι", "xi", "x", "Ca x din „taxi” (cs)."),
-    ("ο", "Ο", "όμικρον", "ómikron", "o", "„O” scurt."),
-    ("π", "Π", "πι", "pi", "p", ""),
-    ("ρ", "Ρ", "ρο", "ro", "r", "Arată ca un p, dar se citește r."),
-    ("σ", "Σ", "σίγμα", "sígma", "s", "Are trei forme: σ în interiorul cuvântului, ς la sfârșit, Σ majusculă."),
-    ("τ", "Τ", "ταυ", "taf", "t", ""),
-    ("υ", "Υ", "ύψιλον", "ípsilon", "i", "Arată ca un u sau un y, dar singur se citește i."),
-    ("φ", "Φ", "φι", "fi", "f", ""),
-    ("χ", "Χ", "χι", "hi", "h", "Un h aspru, ca în „hrană”. Arată ca un x, dar nu e x!"),
-    ("ψ", "Ψ", "ψι", "psi", "ps", ""),
-    ("ω", "Ω", "ωμέγα", "oméga", "o", "„O” lung în greaca veche; azi se citește tot o."),
+    ("α", "Α", "ἄλφα", "a", "Ca a din română."),
+    ("β", "Β", "βῆτα", "b", "Ca b din română."),
+    ("γ", "Γ", "γάμμα", "g", "Mereu g, ca în „gară”, și înainte de e, i: γῆ = gḗ. Înainte de γ, κ, χ, ξ se citește n: ἄγγελος = ángelos."),
+    ("δ", "Δ", "δέλτα", "d", "Ca d din română."),
+    ("ε", "Ε", "ἔψιλον", "e", "Un e scurt."),
+    ("ζ", "Ζ", "ζῆτα", "z", "Ca z din română."),
+    ("η", "Η", "ἦτα", "ē", "Arată ca un n, dar e vocala ē: un e lung."),
+    ("θ", "Θ", "θῆτα", "th", "Ca „th” din englezescul „think”: vârful limbii între dinți, fără voce."),
+    ("ι", "Ι", "ἰῶτα", "i", "Ca i din română."),
+    ("κ", "Κ", "κάππα", "k", "Ca k (c din „cal”)."),
+    ("λ", "Λ", "λάμβδα", "l", "Ca l din română."),
+    ("μ", "Μ", "μῦ", "m", "Ca m din română."),
+    ("ν", "Ν", "νῦ", "n", "Arată ca un v, dar se citește n."),
+    ("ξ", "Ξ", "ξῖ", "x", "Ca x din „taxi” (cs)."),
+    ("ο", "Ο", "ὄμικρον", "o", "Un o scurt (numele înseamnă „o mic”)."),
+    ("π", "Π", "πῖ", "p", "Ca p din română."),
+    ("ρ", "Ρ", "ῥῶ", "r", "Arată ca un p, dar se citește r."),
+    ("σ", "Σ", "σίγμα", "s", "Mereu s. Are trei forme: σ în interiorul cuvântului, ς la sfârșit, Σ majusculă."),
+    ("τ", "Τ", "ταῦ", "t", "Ca t din română."),
+    ("υ", "Υ", "ὔψιλον", "ü", "Arată ca un u sau un y, dar se citește ü, ca în germană („über”): buzele rotunde ca la u, limba ca la i."),
+    ("φ", "Φ", "φῖ", "f", "Ca f din română."),
+    ("χ", "Χ", "χῖ", "h", "Un h aspru, ca în „hrană”. Arată ca un x, dar nu e x!"),
+    ("ψ", "Ψ", "ψῖ", "ps", "Două sunete într-o literă: ps."),
+    ("ω", "Ω", "ὠμέγα", "ō", "Arată ca un w, dar e vocala ō: un o lung (numele înseamnă „o mare”)."),
 ]
+LETTERS = [(lo, up, name, pronounce_word(name), snd, note) for lo, up, name, snd, note in LETTERS]
 LETTER = {l[0]: l for l in LETTERS}
-LETTER["ς"] = ("ς", "Σ", "σίγμα", "sígma (finală)", "s", "Forma lui σ la sfârșit de cuvânt.")
+LETTER["ς"] = ("ς", "Σ", "σίγμα", "sígma", "s", "Forma lui σ la sfârșit de cuvânt.")
 UPPER = {l[1]: l for l in LETTERS}
 LETTER_LATIN = {
     "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ζ": "zeta", "η": "eta",
@@ -71,20 +73,19 @@ LETTER_LATIN = {
     "ο": "omicron", "π": "pi", "ρ": "rho", "σ": "sigma", "ς": "sigma", "τ": "tau", "υ": "upsilon",
     "φ": "phi", "χ": "chi", "ψ": "psi", "ω": "omega",
 }
-# combinatii (diftongi, grupuri): text -> (sunet, nota)
+# combinatii (diftongi, grupuri): text -> (sunet, nota, cuvant-exemplu pentru audio)
 COMBOS = {
-    "αι": ("e", "αι se citește e: καί = ke.", "καί"),
-    "ει": ("i", "ει se citește i: εἰμί = imí.", "εἰμί"),
-    "οι": ("i", "οι se citește i: οἶκος = íkos.", "οἶκος"),
-    "υι": ("i", "υι se citește i: υἱός = iós.", "υἱός"),
-    "ου": ("u", "ου se citește u: οὐρανός = uranós.", "οὐρανός"),
-    "αυ": ("av / af", "αυ = av înainte de vocale și consoane sonore, af înainte de consoane surde (θ κ ξ π σ τ φ χ ψ): Παῦλος = Pávlos, αὐτός = aftós.", "Παῦλος"),
-    "ευ": ("ev / ef", "ευ = ev sau ef, după aceeași regulă ca αυ: εὐαγγέλιον = evangélion.", "εὐαγγέλιον"),
-    "γγ": ("ng", "γγ se citește ng: ἄγγελος = ángelos.", "ἄγγελος"),
-    "γκ": ("ng / g", "γκ = ng în interiorul cuvântului (ἀνάγκη = anángi), g la început.", "ἀνάγκη"),
-    "γχ": ("nh", "γχ se citește nh: ἐλέγχω = elénho.", "ἐλέγχει"),
-    "μπ": ("mb / b", "μπ = mb în interiorul cuvântului (πέμπω = pémbo), b la început.", "πέμπω"),
-    "ντ": ("nd / d", "ντ = nd în interiorul cuvântului (ἀντί = andí), d la început.", "ἀντί"),
+    "αι": ("ai", "αι e diftong: se citește ai, într-o singură silabă. καί = kái („și”).", "καί"),
+    "ει": ("ei", "ει se citește ei: εἰμί = eimí („eu sunt”).", "εἰμί"),
+    "οι": ("oi", "οι se citește oi: οἶκος = óikos („casă”).", "οἶκος"),
+    "υι": ("üi", "υι se citește üi: υἱός = hüiós („fiu”).", "υἱός"),
+    "ου": ("u", "ου se citește u: οὐρανός = uranós („cer”).", "οὐρανός"),
+    "αυ": ("au", "αυ se citește au: αὐτός = autós („el”).", "αὐτός"),
+    "ευ": ("eu", "ευ se citește eu: εὐαγγέλιον = euangélion („evanghelie”).", "εὐαγγέλιον"),
+    "γγ": ("ng", "γγ se citește ng: ἄγγελος = ángelos („înger”).", "ἄγγελος"),
+    "γκ": ("nk", "γκ se citește nk: ἀνάγκη = anánkē („nevoie”).", "ἀνάγκη"),
+    "γχ": ("nh", "γχ se citește nh: ἐλέγχει = elénhei („mustră”).", "ἐλέγχει"),
+    "γξ": ("nx", "γξ se citește nx: σάλπιγξ = sálpinx („trâmbiță”).", "σάλπιγξ"),
 }
 LETTER_AUDIO = {l[0]: f"letter_{LETTER_LATIN[l[0]]}.ogg" for l in LETTERS}
 
@@ -161,6 +162,13 @@ class Course:
         self.overrides = {}
         self.notes = {}
         self.words_used = []     # (lectie, forma) pentru validare
+        # ce stie utilizatorul pana la lectia curenta (pentru alegerea cuvintelor de exersare)
+        self.learned_letters = set()
+        self.learned_combos = set()
+        self.learned_rough = False
+        self.learned_iota = False
+        self.practice_used = set()
+        self._form_freq = None
         ov = os.path.join(CONTENT, "glosses.yaml")
         if os.path.exists(ov):
             self.overrides = {nfc(k): v for k, v in (yaml.safe_load(open(ov, encoding="utf-8")) or {}).items()}
@@ -357,6 +365,16 @@ class Course:
             theory.append({"title": "Cuvinte noi", "body": "| cuvânt | se citește | înseamnă |\n" + rows,
                            "vocab": True})
         ex = []
+        # ce se invata in aceasta lectie (alfabet)
+        new_letters = [nfc(str(x)) for x in l.get("letters", []) or []]
+        new_combos = [nfc(str(x)) for x in l.get("combos", []) or []]
+        self.learned_letters |= {x.lower() for x in new_letters if x.lower() in LETTER}
+        if "σ" in self.learned_letters:
+            self.learned_letters.add("ς")
+        self.learned_combos |= set(new_combos)
+        self.learned_rough = self.learned_rough or bool(l.get("teaches_rough"))
+        self.learned_iota = self.learned_iota or bool(l.get("teaches_iota"))
+        ex += self.alphabet_exercises(where, new_letters, new_combos, l, u)
         if vocab and l.get("auto_vocab", True):
             ex += self.vocab_exercises(where, vocab, u)
         for i, spec in enumerate(l.get("exercises", []) or []):
@@ -381,10 +399,17 @@ class Course:
                 if spec.get("why"):
                     it["why"] = spec["why"].strip()
             ex += items
+        if l.get("practice"):
+            ex += self.practice_exercises(where, int(l["practice"]), new_letters, new_combos, l)
         if not ex and not l.get("reader"):
             self.err(where, "lecția nu are exerciții")
+        for it in ex:
+            self.enrich(it)
+        rounds = int(l.get("rounds", u.get("rounds", 2)))
+        per_round = min(int(l.get("per_round", u.get("per_round", 12))), len(ex))
         out = {"id": l["id"], "unit": u["id"], "ord": li + 1, "title": l["title"],
-               "base_level": u.get("base_level", 0), "theory": theory, "vocab": vocab, "exercises": ex}
+               "base_level": u.get("base_level", 0), "theory": theory, "vocab": vocab, "exercises": ex,
+               "rounds": rounds, "perRound": per_round}
         if l.get("reader"):
             out["reader"] = l["reader"]
         return out
@@ -404,6 +429,174 @@ class Course:
             out.append(self.ex_listen(where, self.lemma_text(r.choice(typing)), set(), None, u))
             out.append(self.ex_type(where, self.lemma_text(r.choice(typing)), set(), None, u))
         return out
+
+    # ------------------------------------------------------------ alfabet: generare automata
+    def alphabet_exercises(self, where, letters, combos, l, u):
+        out = []
+        for x in letters:
+            if x in UPPER and x not in LETTER:
+                out.append(self.ex_upper(where + f" {x}", x, set(), l, u))
+                continue
+            out.append(self.ex_letter(where + f" {x}", x, set(), l, u))
+            if x in LETTER_AUDIO:
+                out.append(self.ex_audio_letter(where + f" {x}", x, set(), l, u))
+                out.append(self.ex_letter(where + f" {x} b", x, set(), l, u))
+        small = [x for x in letters if x in LETTER_AUDIO]
+        for chunk in [small[i:i + 4] for i in range(0, len(small), 4)]:
+            if len(chunk) >= 3:
+                out.append(self.ex_match_audio(where + " m", chunk, set(), l, u))
+        for c in combos:
+            out.append(self.ex_letter(where + f" {c}", c, set(), l, u))
+            out.append(self.ex_letter(where + f" {c} b", c, set(), l, u))
+        return out
+
+    def _form_list(self):
+        if self._form_freq is None:
+            from collections import Counter
+            fr = Counter()
+            for f, c in self.d.forms.items():
+                fr[f] += sum(c.values())
+            self._form_freq = [f for f, _ in fr.most_common()]
+        return self._form_freq
+
+    def _readable(self, form):
+        """Cuvantul foloseste doar ce s-a invatat pana acum?"""
+        import unicodedata
+        from greek import erasmian_units
+        if form != form.lower():
+            return False
+        d = unicodedata.normalize("NFD", form)
+        if "\u0314" in d and not self.learned_rough:
+            return False
+        if "\u0345" in d and not self.learned_iota:
+            return False
+        if not set(bare(form)) <= self.learned_letters:
+            return False
+        units, _ = erasmian_units(form)
+        for g, _, _ in units:
+            if len(g) == 2 and g not in self.learned_combos:
+                return False
+        return True
+
+    @staticmethod
+    def _crasis(f):
+        """O respiratie dupa primele doua litere (κἀγώ) inseamna crasis."""
+        import unicodedata
+        n, first = 0, ""
+        for ch in unicodedata.normalize("NFD", f):
+            if not unicodedata.combining(ch):
+                n += 1
+                first = first or ch
+            elif ch in "̓̔" and (n > 2 or first not in "αεηιουω"):
+                return True
+        return False
+
+    def practice_words(self, where, n, must_letters, must_combos):
+        """Cuvinte frecvente din NT, scrise doar cu ce s-a invatat, cu sens cunoscut."""
+        from greek import erasmian_units
+        must = {x.lower() for x in must_letters if x.lower() in LETTER}
+        import unicodedata
+        cands, seen = [], set()
+        for f0 in self._form_list():
+            # cuvant izolat: accentul grav devine ascutit (ἀπὸ -> ἀπό)
+            f = grave_to_acute(f0)
+            if f in seen or len(bare(f)) < 3 or len(bare(f)) > 9 or not self._readable(f):
+                continue
+            key = self.d.attested(f0)[0][0]
+            if not self.gloss(key) or self.d.lex(key)["name"]:
+                continue
+            lem = bare(self.lemma_text(key))
+            if lem != bare(f) and lem.startswith(bare(f)) and len(lem) == len(bare(f)) + 1:
+                continue  # forma eliziata (μετ’, δι’)
+            if self._crasis(f):
+                continue  # crasis (κἀγώ)
+            seen.add(f)
+            if must_combos:
+                units, _ = erasmian_units(f)
+                if not any(g in must_combos for g, _, _ in units):
+                    continue
+            elif must and not (set(bare(f)) & must):
+                continue
+            cands.append(f)
+            if len(cands) >= 6 * n:
+                break
+        fresh = [f for f in cands if f not in self.practice_used] or cands
+        r = self.rng(where, "practice")
+        pick = fresh[:max(n, 1) * 2]
+        r.shuffle(pick)
+        pick = pick[:n]
+        self.practice_used |= set(pick)
+        if len(pick) < n:
+            self.warnings.append(f"{where}: doar {len(pick)} cuvinte de exersare (cerute {n})")
+        return pick, cands
+
+    def practice_exercises(self, where, n, letters, combos, l):
+        words, pool = self.practice_words(where, n, letters, combos)
+        out = []
+        fake_lesson = {"exercises": [{"read": x} for x in pool]}
+        for i, w in enumerate(words):
+            if i % 2 == 0:
+                out.append(self.ex_read(f"{where} p{i}", w, set(), fake_lesson, None))
+            else:
+                out.append(self.ex_hear(f"{where} p{i}", w, pool))
+        return out
+
+    def ex_hear(self, where, word, pool):
+        word = nfc(word)
+        r = self.rng(where)
+        near = [x for x in pool if x != word and abs(len(x) - len(word)) <= 2]
+        opts = [word] + self.pick(r, near if len(near) >= 3 else pool, {word}, 3)
+        return {"k": "hear", "t": "mc", "q": "Ascultă și alege cuvântul", "audio": self.word_audio(word),
+                "opts": opts, "greekOpts": True, "ans": 0, "form": word,
+                "why": f"Ai auzit „{pronounce_word(word)}”, adică {word}: {pron_breakdown(word)}."}
+
+    # ------------------------------------------------------------ sens + linie de feedback
+    def meaning(self, form):
+        att = self.d.attested(strip_punct(form))
+        key = att[0][0] if att else self.d.resolve(form)
+        if not key or not self.gloss(key):
+            return "", key
+        lem = self.lemma_text(key)
+        g = self.gloss(key)
+        return (g if bare(lem) == bare(form) else f"{g} (formă de la {lem})"), key
+
+    # tipurile la care sensul nu dezvaluie raspunsul: se arata inainte de raspuns
+    SHOW_MEANING = {"read", "parse", "verb", "article", "ending"}
+
+    def enrich(self, it):
+        k = it["k"]
+        if k in ("match", "match_audio", "sentence", "mc"):
+            return
+        if k in ("letter", "audio_letter", "upper"):
+            g = it.get("gr") or it["opts"][it["ans"]]
+            info = LETTER.get(g.lower()) or UPPER.get(g)
+            if g in COMBOS:
+                snd, _, ex_word = COMBOS[g]
+                it["fb"] = {"gr": g, "pron": snd, "mean": f"ca în {ex_word} = {pronounce_word(ex_word)}",
+                            "audio": combo_audio(g)}
+            elif info:
+                it["fb"] = {"gr": f"{info[0]} {info[1]}", "pron": info[3], "mean": f"se citește „{info[4]}”",
+                            "audio": LETTER_AUDIO.get(info[0])}
+            if k == "letter":
+                it["audio"] = None  # sunetul ar dezvalui raspunsul; il auzi dupa verificare
+            return
+        if k == "ro_gr":
+            w = it["opts"][it["ans"]]
+        elif k in ("type", "listen"):
+            w = it["ans"]
+        else:
+            w = it.get("form") or it.get("gr", "")
+        w = nfc(w.replace("___", "").strip())
+        if not w or " " in w or not is_greek_word(w):
+            return
+        mean, key = self.meaning(w)
+        audio = it.get("audio")
+        if not audio and key and self.lemma_text(key) == w:
+            audio = self.lemma_audio(key)
+        audio = audio or self.word_audio(w)
+        it["fb"] = {"gr": w, "pron": pronounce_word(w), "mean": mean, "audio": audio}
+        if k in self.SHOW_MEANING and mean:
+            it["mean"] = mean
 
     # ------------------------------------------------------------ tipuri
     def ex_letter(self, where, letter, allow, l, u):
@@ -468,7 +661,9 @@ class Course:
         near = [x for x in pool if abs(len(x) - len(p)) <= 2]
         opts = [p] + self.pick(r, near if len(set(near)) > 4 else pool, {p}, 3)
         return {"k": "read", "t": "mc", "q": "Cum se citește?", "gr": word, "audio": self.word_audio(word),
-                "opts": opts, "ans": 0, "why": f"{word} se citește „{p}”: {pron_breakdown(word)}."}
+                "opts": opts, "ans": 0,
+                "why": f"{word} se citește „{p}”: {pron_breakdown(word)}." +
+                       ("" if not pron_rules(word) else " Reguli: " + "; ".join(pron_rules(word)) + ".")}
 
     def ex_gr_ro(self, where, word, allow, l, u):
         key = self.need_lemma(where, str(word))

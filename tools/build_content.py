@@ -14,7 +14,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from greek import pronounce_word, nfc, to_monotonic, strip_punct  # noqa: E402
+from greek import pronounce_word, nfc, tts_respell, strip_punct  # noqa: E402
 import morph as M  # noqa: E402
 from vfdata import Data  # noqa: E402
 from lessons import Course, LETTERS, LETTER_AUDIO, COMBOS, combo_audio, audio_lemma, audio_word, ROOT  # noqa: E402
@@ -40,7 +40,8 @@ CREATE TABLE note(key TEXT PRIMARY KEY, text TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE unit(id TEXT PRIMARY KEY, ord INTEGER NOT NULL, title TEXT NOT NULL, subtitle TEXT NOT NULL,
                   base_level INTEGER NOT NULL) WITHOUT ROWID;
 CREATE TABLE lesson(id TEXT PRIMARY KEY, unit TEXT NOT NULL, ord INTEGER NOT NULL, gord INTEGER NOT NULL,
-                    title TEXT NOT NULL, base_level INTEGER NOT NULL, json TEXT NOT NULL) WITHOUT ROWID;
+                    title TEXT NOT NULL, base_level INTEGER NOT NULL, rounds INTEGER NOT NULL,
+                    json TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE vocab(key TEXT PRIMARY KEY, lesson TEXT NOT NULL, ord INTEGER NOT NULL) WITHOUT ROWID;
 """
 
@@ -83,7 +84,7 @@ def main(check_audio=False):
         course.add_audio(f"verse_{ab}_{c}_{v}.ogg", text)
         for f, _, _ in ws:
             course.word_audio(f)
-    audio_list = [{"file": f, "text": t, "tts": to_monotonic(t)} for f, t in sorted(course.audio.items())]
+    audio_list = [{"file": f, "text": t, "tts": tts_respell(t)} for f, t in sorted(course.audio.items())]
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "audio_list.json"), "w", encoding="utf-8") as fo:
         json.dump(audio_list, fo, ensure_ascii=False, indent=1)
@@ -141,8 +142,9 @@ def main(check_audio=False):
         db.execute("INSERT INTO unit VALUES(?,?,?,?,?)", (u["id"], u["ord"], u["title"], u["subtitle"], u["base_level"]))
         for l in u["lessons"]:
             g += 1
-            db.execute("INSERT INTO lesson VALUES(?,?,?,?,?,?,?)",
-                       (l["id"], u["id"], l["ord"], g, l["title"], l["base_level"], json.dumps(l, ensure_ascii=False)))
+            db.execute("INSERT INTO lesson VALUES(?,?,?,?,?,?,?,?)",
+                       (l["id"], u["id"], l["ord"], g, l["title"], l["base_level"], l["rounds"],
+                        json.dumps(l, ensure_ascii=False)))
     for i, (k, lid) in enumerate(course.vocab_order):
         db.execute("INSERT OR IGNORE INTO vocab VALUES(?,?,?)", (k, lid, i))
     total_ex = sum(len(l["exercises"]) for u in course.units for l in u["lessons"])

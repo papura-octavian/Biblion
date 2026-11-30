@@ -86,6 +86,13 @@ fun ExerciseHeader(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
         if (ex.sub.isNotEmpty()) {
             Text(ex.sub, fontFamily = Gentium, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (ex.meaning.isNotEmpty()) {
+            Text(
+                "„${ex.meaning}”",
+                fontFamily = Gentium, fontSize = 18.sp, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
 

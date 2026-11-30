@@ -69,7 +69,12 @@ README, secțiunea „Audio”.
 - Motorul Piper (`piper-tts`, GPL-3.0) e folosit doar pe PC-ul autorului și nu e inclus
   în aplicație.
 
-## 7. Biblioteci Android
+## 7. Sunetele de răspuns
+
+`app/src/main/assets/sfx/correct.ogg` și `wrong.ogg` sunt create de autorul Biblion
+(sursele: `tools/audio/sfx-src/`) și se distribuie sub aceeași licență ca proiectul (MIT).
+
+## 8. Biblioteci Android
 
 AndroidX (Jetpack Compose, Room, DataStore, Navigation, Lifecycle, Media3 ExoPlayer),
 licență **Apache 2.0**.

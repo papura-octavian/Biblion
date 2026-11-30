@@ -44,15 +44,16 @@ import space.skipit.biblion.data.Repository
 import space.skipit.biblion.data.currentStreak
 import space.skipit.biblion.data.today
 
-data class LessonRow(val meta: LessonMeta, val done: Boolean, val unlocked: Boolean, val current: Boolean)
+data class LessonRow(val meta: LessonMeta, val done: Boolean, val unlocked: Boolean, val current: Boolean, val roundsDone: Int = 0)
 
 @Composable
 fun HomeScreen(repo: Repository, settings: AppSettings, onLesson: (String) -> Unit, onLocked: () -> Unit) {
-    val progressFlow: Flow<Set<String>> = remember(repo) {
-        repo.progress.map { l -> l.filter { it.completed }.map { it.lessonId }.toSet() }
+    val progressFlow: Flow<Map<String, space.skipit.biblion.data.LessonProgress>> = remember(repo) {
+        repo.progress.map { l -> l.associateBy { it.lessonId } }
     }
-    val done by progressFlow.collectAsStateWithLifecycle(initialValue = emptySet())
-    val rows = buildRows(repo.lessons, done)
+    val progress by progressFlow.collectAsStateWithLifecycle(initialValue = emptyMap())
+    val done = progress.values.filter { it.completed }.map { it.lessonId }.toSet()
+    val rows = buildRows(repo.lessons, done).map { it.copy(roundsDone = progress[it.meta.id]?.roundsDone ?: 0) }
     val firstOpen = rows.indexOfFirst { it.current }
     val listState = rememberLazyListState()
     val byUnit = rows.groupBy { it.meta.unit }
@@ -150,8 +151,15 @@ private fun LessonItem(r: LessonRow, onLesson: (String) -> Unit, onLocked: () ->
             Column(Modifier.weight(1f)) {
                 Text("Lecția ${r.meta.ord}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(r.meta.title, style = MaterialTheme.typography.titleMedium)
+                if (!r.done && r.roundsDone in 1 until r.meta.rounds) {
+                    Text(
+                        "Runda ${r.roundsDone + 1} din ${r.meta.rounds}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
-            if (r.current) Text("Începe", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            if (r.current) Text(if (r.roundsDone > 0) "Continuă" else "Începe", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         }
     }
 }

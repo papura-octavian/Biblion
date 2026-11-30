@@ -5,7 +5,10 @@ import org.json.JSONObject
 
 data class UnitInfo(val id: String, val ord: Int, val title: String, val subtitle: String, val baseLevel: Int)
 
-data class LessonMeta(val id: String, val unit: String, val ord: Int, val gord: Int, val title: String, val baseLevel: Int)
+data class LessonMeta(
+    val id: String, val unit: String, val ord: Int, val gord: Int, val title: String, val baseLevel: Int,
+    val rounds: Int,
+)
 
 data class Book(val id: Int, val abbrev: String, val name: String, val chapters: Int)
 
@@ -25,6 +28,9 @@ data class FormInfo(val form: String, val pron: String, val audio: String?)
 data class TheoryCard(val title: String, val body: String, val isVocab: Boolean)
 
 data class MatchPair(val left: String?, val leftAudio: String?, val right: String)
+
+/** Linia afisata dupa verificare: cuvantul, pronuntia, sensul si audio-ul lui. */
+data class FeedbackLine(val greek: String, val pron: String, val meaning: String, val audio: String?)
 
 /**
  * Un exercitiu compilat de pipeline. `type` alege interfata:
@@ -51,6 +57,9 @@ data class Exercise(
     val answers: List<List<String>>,
     val greekTokens: Boolean,
     val lemma: String?,
+    /** Sensul cuvantului, afisat sub el cand nu dezvaluie raspunsul. */
+    val meaning: String,
+    val feedback: FeedbackLine?,
 ) {
     companion object {
         fun fromJson(o: JSONObject) = Exercise(
@@ -79,6 +88,10 @@ data class Exercise(
                 ?: emptyList(),
             greekTokens = o.optBoolean("greekTokens"),
             lemma = o.optStringOrNull("lemma"),
+            meaning = o.optString("mean"),
+            feedback = o.optJSONObject("fb")?.let {
+                FeedbackLine(it.optString("gr"), it.optString("pron"), it.optString("mean"), it.optStringOrNull("audio"))
+            },
         )
     }
 }
@@ -92,6 +105,8 @@ data class Lesson(
     val vocab: List<String>,
     val exercises: List<Exercise>,
     val reader: String?,
+    val rounds: Int,
+    val perRound: Int,
 ) {
     companion object {
         fun fromJson(s: String): Lesson {
@@ -112,6 +127,8 @@ data class Lesson(
                 vocab = o.optJSONArray("vocab").strings(),
                 exercises = ex?.let { a -> (0 until a.length()).map { Exercise.fromJson(a.getJSONObject(it)) } } ?: emptyList(),
                 reader = o.optStringOrNull("reader"),
+                rounds = o.optInt("rounds", 1),
+                perRound = o.optInt("perRound", 12),
             )
         }
     }

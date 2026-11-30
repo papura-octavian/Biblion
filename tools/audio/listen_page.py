@@ -48,7 +48,7 @@ def main():
             rows.append(f"<tr>{row_text(by_file[f]['text'])}{cells}</tr>")
         body = (f"<h1>Biblion: comparația vocilor</h1><p>Ascultă aceleași texte cu fiecare voce. "
                 f"Licențele sunt descrise în README (secțiunea Audio).</p>"
-                f"<table><tr><th>text</th><th>pronunția Biblion</th>{head}</tr>{''.join(rows)}</table>")
+                f"<table><tr><th>text</th><th>pronunția erasmică</th>{head}</tr>{''.join(rows)}</table>")
         out = os.path.join(OUT, "listen_compare.html")
     else:
         cp = os.path.join(OUT, "audio_check.json")
@@ -68,7 +68,7 @@ def main():
         body = (f"<h1>Biblion: audio din aplicație ({len(items)} fișiere)</h1>"
                 "<input id=q placeholder='caută (greacă sau pronunție)' oninput=\"for(const r of document.querySelectorAll('tbody tr'))"
                 "r.style.display=r.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none'\">"
-                f"<p>Scorul vine din verificarea automată (Whisper): roșu = de ascultat cu atenție. Fișierele cu scor mic sunt primele.</p><table><thead><tr><th>text</th><th>pronunția Biblion</th><th>audio</th><th>verificare</th><th>fișier</th></tr></thead>"
+                f"<p>Scorul vine din verificarea automată (Whisper): roșu = de ascultat cu atenție. Fișierele cu scor mic sunt primele.</p><table><thead><tr><th>text</th><th>pronunția erasmică</th><th>audio</th><th>verificare</th><th>fișier</th></tr></thead>"
                 f"<tbody>{''.join(rows)}</tbody></table>")
         out = os.path.join(OUT, "listen.html")
     with open(out, "w", encoding="utf-8") as f:

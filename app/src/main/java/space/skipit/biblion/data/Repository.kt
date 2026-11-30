@@ -22,23 +22,29 @@ class Repository(
     val progress: Flow<List<LessonProgress>> = user.progress().all()
     val cards: Flow<List<SrsCard>> = user.srs().all()
 
+    suspend fun progressOf(id: String): LessonProgress? = user.progress().get(id)
+
     /**
-     * Termina o lectie: salveaza scorul, adauga XP, actualizeaza seria si pune
-     * cuvintele noi in repetitia spatiata. Intoarce XP-ul castigat.
+     * Termina o runda dintr-o lectie: salveaza scorul, adauga XP, actualizeaza seria si
+     * (dupa prima runda) pune cuvintele noi in repetitia spatiata. Lectia devine
+     * „terminata” cand s-au facut toate rundele. Intoarce XP-ul castigat.
      */
-    suspend fun completeLesson(lesson: Lesson, correct: Int, total: Int): Int {
+    suspend fun completeRound(lesson: Lesson, correct: Int, total: Int): Int {
         val old = user.progress().get(lesson.id)
+        val rounds = (old?.roundsDone ?: 0) + 1
+        val nowCompleted = rounds >= lesson.rounds
+        val firstCompletion = nowCompleted && old?.completed != true
         user.progress().upsert(
             LessonProgress(
                 lessonId = lesson.id,
-                completed = true,
+                completed = nowCompleted || old?.completed == true,
                 bestCorrect = maxOf(correct, old?.bestCorrect ?: 0),
                 total = total,
                 completedAt = System.currentTimeMillis(),
+                roundsDone = rounds,
             ),
         )
-        val firstTime = old?.completed != true || old.total == 0
-        val xp = correct * XP_PER_CORRECT + if (firstTime) XP_LESSON_BONUS else 0
+        val xp = correct * XP_PER_CORRECT + if (firstCompletion) XP_LESSON_BONUS else 0
         settings.recordActivity(xp, today())
         val t = today()
         for (k in lesson.vocab) {
@@ -55,7 +61,7 @@ class Repository(
         settings.setLevel(level)
         if (level <= Level.BEGINNER) return
         val done = lessons.filter { it.baseLevel in 1..level }
-        user.progress().upsertAll(done.map { LessonProgress(it.id, completed = true, bestCorrect = 0, total = 0, completedAt = 0) })
+        user.progress().upsertAll(done.map { LessonProgress(it.id, completed = true, bestCorrect = 0, total = 0, completedAt = 0, roundsDone = 99) })
     }
 
     suspend fun dueCards(): List<SrsCard> = user.srs().due(today())

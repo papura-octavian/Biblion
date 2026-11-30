@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import space.skipit.biblion.data.Exercise
 import space.skipit.biblion.data.Lesson
 import space.skipit.biblion.data.Repository
+import kotlin.random.Random
 
 enum class Phase { LOADING, THEORY, EXERCISES, DONE }
 
@@ -30,6 +31,13 @@ data class LessonState(
     val strict: Boolean = false,
     /** Cheie care se schimba la fiecare exercitiu nou (reseteaza starea UI). */
     val attempt: Int = 0,
+    /** Runda curenta (0 = prima) si cate runde are lectia. */
+    val round: Int = 0,
+    val rounds: Int = 1,
+    /** Lectia era deja terminata: runda e doar repetare. */
+    val replay: Boolean = false,
+    val roundSize: Int = 0,
+    val sounds: Boolean = true,
 ) {
     val current: Exercise? get() = lesson?.exercises?.getOrNull(queue.getOrNull(position) ?: -1)
     val progress: Float get() = if (queue.isEmpty()) 0f else position.toFloat() / queue.size
@@ -42,17 +50,42 @@ class LessonViewModel(private val repo: Repository, private val lessonId: String
     init {
         viewModelScope.launch {
             val lesson = withContext(Dispatchers.IO) { repo.content.lesson(lessonId) }
-            val strict = repo.currentSettings().strictTyping
+            val settings = repo.currentSettings()
             if (lesson == null) return@launch
-            val hasTheory = lesson.theory.isNotEmpty() && !startWithExercises
+            val progress = repo.progressOf(lessonId)
+            val done = progress?.roundsDone ?: 0
+            val replay = progress?.completed == true
+            val round = done % maxOf(lesson.rounds, 1)
+            // teoria se arata doar prima data; in rundele urmatoare se poate reciti din Gramatica
+            val hasTheory = lesson.theory.isNotEmpty() && !startWithExercises && done == 0
+            val queue = roundExercises(lesson, done)
             _state.value = LessonState(
                 phase = if (hasTheory) Phase.THEORY else Phase.EXERCISES,
                 lesson = lesson,
-                queue = lesson.exercises.indices.toList(),
-                strict = strict,
+                queue = queue,
+                strict = settings.strictTyping,
+                sounds = settings.sounds,
+                round = round,
+                rounds = lesson.rounds,
+                replay = replay,
+                roundSize = queue.size,
             )
             if (lesson.exercises.isEmpty() && !hasTheory) finish()
         }
+    }
+
+    /**
+     * Exercitiile unei runde: o felie diferita din lectie la fiecare runda (in total,
+     * dupa toate rundele, fiecare exercitiu apare cel putin o data), in ordine amestecata.
+     */
+    private fun roundExercises(lesson: Lesson, roundsDone: Int): List<Int> {
+        val n = lesson.exercises.size
+        if (n == 0) return emptyList()
+        val per = lesson.perRound.coerceIn(1, n)
+        val order = lesson.exercises.indices.shuffled(Random(lesson.id.hashCode()))
+        val start = (roundsDone * per) % n
+        val pick = (0 until per).map { order[(start + it) % n] }.distinct()
+        return pick.shuffled(Random(lesson.id.hashCode() * 31 + roundsDone))
     }
 
     fun nextTheory() = _state.update {
@@ -90,7 +123,7 @@ class LessonViewModel(private val repo: Repository, private val lessonId: String
         val s = _state.value
         val lesson = s.lesson ?: return
         viewModelScope.launch {
-            val xp = repo.completeLesson(lesson, s.firstTryCorrect, lesson.exercises.size)
+            val xp = repo.completeRound(lesson, s.firstTryCorrect, s.roundSize)
             _state.update { it.copy(phase = Phase.DONE, xpEarned = xp) }
         }
     }
