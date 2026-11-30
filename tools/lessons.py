@@ -328,7 +328,7 @@ class Course:
             self.notes = yaml.safe_load(open(notes, encoding="utf-8")) or {}
         for ui, u in enumerate(raw):
             unit = {"id": u["id"], "ord": ui + 1, "title": u["title"], "subtitle": u.get("subtitle", ""),
-                    "base_level": u.get("base_level", 0), "lessons": []}
+                    "tag": u.get("tag", ""), "base_level": u.get("base_level", 0), "lessons": []}
             for li, l in enumerate(u["lessons"]):
                 where = l["id"]
                 try:

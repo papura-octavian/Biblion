@@ -1,6 +1,7 @@
 id: u07
 title: Declinarea 1
 subtitle: γραφή, ἡμέρα, δόξα, προφήτης
+tag: Substantive și adjective        # eticheta afișată deasupra titlului
 lessons:
   - id: u07l1
     title: γραφή

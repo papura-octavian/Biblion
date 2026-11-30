@@ -75,7 +75,9 @@ fun HomeScreen(repo: Repository, settings: AppSettings, onLesson: (String) -> Un
             val ls = byUnit[u.id] ?: continue
             item(key = "u_" + u.id) {
                 Column(Modifier.padding(top = 18.dp, bottom = 4.dp)) {
-                    Text("Unitatea ${u.ord}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    if (u.tag.isNotEmpty()) {
+                        Text(u.tag, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    }
                     Text(u.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     if (u.subtitle.isNotEmpty()) Text(u.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val d = ls.count { it.done }

@@ -1,6 +1,7 @@
 id: u04
 title: Substantivul
 subtitle: Gen, număr și caz
+tag: Substantive și adjective        # eticheta afișată deasupra titlului
 lessons:
   - id: u04l1
     title: Genul și numărul
@@ -25,7 +26,7 @@ lessons:
           | ὁδός | feminin | cale |
           | τέκνον | neutru | copil |
 
-          De aceea, în dicționar fiecare substantiv vine cu **articolul** lui, care arată genul: ὁ λόγος, ἡ ὁδός, τὸ τέκνον. Despre asta e unitatea 5.
+          De aceea, în dicționar fiecare substantiv vine cu **articolul** lui, care arată genul: ὁ λόγος, ἡ ὁδός, τὸ τέκνον. Despre asta sunt lecțiile despre articol.
     vocab: [υἱός, ἄγγελος, νόμος, λαός, ὄχλος, δοῦλος]
     exercises:
       - parse: {form: ἀδελφοί, ask: number}

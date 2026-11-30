@@ -1,6 +1,7 @@
 id: u09
 title: Verbul „a fi”
 subtitle: εἰμί la prezent
+tag: Verbe        # eticheta afișată deasupra titlului
 lessons:
   - id: u09l1
     title: εἰμί

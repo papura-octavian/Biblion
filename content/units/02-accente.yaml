@@ -1,6 +1,7 @@
 id: u02
 title: Accente, respirații, punctuație
 subtitle: Semnele mici de deasupra literelor și semnul întrebării „;”
+tag: Citirea        # eticheta afișată deasupra titlului
 base_level: 2        # marcat ca terminat pentru cine „știe alfabetul și accentele”
 typing: false
 rounds: 3
@@ -107,7 +108,7 @@ lessons:
           | ἡμέρᾳ | hēméra („în ziua”) |
           | τῷ | tṓ („-ului”) |
 
-          Iota subscris apare des în **dativ** (cazul pe care îl înveți în unitatea 4).
+          Iota subscris apare des în **dativ** (cazul pe care îl înveți la substantiv).
     exercises:
       - mc:
           q: Cum se citește λόγῳ?
@@ -173,5 +174,5 @@ lessons:
         body: |
           Acum știi literele, diftongii, respirațiile, accentele și iota subscris. În această lecție citești cuvinte din tot Noul Testament, fiecare cu sensul lui.
 
-          Din unitatea următoare începi să înveți cuvinte: întâi nume și cuvinte ușor de recunoscut.
+          Urmează primele cuvinte: întâi nume și cuvinte ușor de recunoscut.
     practice: 14

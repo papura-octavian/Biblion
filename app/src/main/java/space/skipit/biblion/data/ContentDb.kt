@@ -37,8 +37,8 @@ class ContentDb(context: Context) {
             out
         }
 
-    fun units(): List<UnitInfo> = query("SELECT id, ord, title, subtitle, base_level FROM unit ORDER BY ord") {
-        UnitInfo(it.getString(0), it.getInt(1), it.getString(2), it.getString(3), it.getInt(4))
+    fun units(): List<UnitInfo> = query("SELECT id, ord, title, subtitle, base_level, tag FROM unit ORDER BY ord") {
+        UnitInfo(it.getString(0), it.getInt(1), it.getString(2), it.getString(3), it.getInt(4), it.getString(5))
     }
 
     fun lessons(): List<LessonMeta> =

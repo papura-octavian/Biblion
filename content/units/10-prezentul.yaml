@@ -1,6 +1,7 @@
 id: u10
 title: Prezentul
 subtitle: λύω, prezent activ indicativ
+tag: Verbe        # eticheta afișată deasupra titlului
 lessons:
   - id: u10l1
     title: Terminațiile prezentului

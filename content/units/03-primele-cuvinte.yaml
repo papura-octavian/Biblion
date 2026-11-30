@@ -1,6 +1,7 @@
 id: u03
 title: Primele cuvinte
 subtitle: Nume și cuvinte pe care le recunoști imediat
+tag: Vocabular        # eticheta afișată deasupra titlului
 lessons:
   - id: u03l1
     title: Nume din Noul Testament
@@ -83,7 +84,7 @@ lessons:
 
           Se citește: **ho theós agápē estín**. Cuvânt cu cuvânt: ὁ θεὸς = „Dumnezeu”, ἀγάπη = „dragoste”, ἐστίν = „este”.
 
-          „Dumnezeu este dragoste.” Verbul ἐστίν („este”) îl vei învăța în unitatea 9.
+          „Dumnezeu este dragoste.” Verbul ἐστίν („este”) îl vei învăța la verbul „a fi”.
     vocab: [οὐρανός, γῆ, κόσμος, ζωή, ἀγάπη, ἀδελφός]
     exercises:
       - sentence:

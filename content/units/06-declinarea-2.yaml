@@ -1,6 +1,7 @@
 id: u06
 title: Declinarea a 2-a
 subtitle: λόγος și ἔργον
+tag: Substantive și adjective        # eticheta afișată deasupra titlului
 lessons:
   - id: u06l1
     title: λόγος la singular

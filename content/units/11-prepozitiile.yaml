@@ -1,6 +1,7 @@
 id: u11
 title: Prepozițiile
 subtitle: Fiecare prepoziție cere un caz
+tag: Cuvinte de legătură        # eticheta afișată deasupra titlului
 lessons:
   - id: u11l1
     title: ἐν și εἰς

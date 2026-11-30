@@ -38,7 +38,7 @@ CREATE TABLE morph(code TEXT PRIMARY KEY, ro TEXT NOT NULL, taught INTEGER NOT N
 CREATE TABLE form(form TEXT PRIMARY KEY, pron TEXT NOT NULL, audio TEXT) WITHOUT ROWID;
 CREATE TABLE note(key TEXT PRIMARY KEY, text TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE unit(id TEXT PRIMARY KEY, ord INTEGER NOT NULL, title TEXT NOT NULL, subtitle TEXT NOT NULL,
-                  base_level INTEGER NOT NULL) WITHOUT ROWID;
+                  base_level INTEGER NOT NULL, tag TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE lesson(id TEXT PRIMARY KEY, unit TEXT NOT NULL, ord INTEGER NOT NULL, gord INTEGER NOT NULL,
                     title TEXT NOT NULL, base_level INTEGER NOT NULL, rounds INTEGER NOT NULL,
                     json TEXT NOT NULL) WITHOUT ROWID;
@@ -139,7 +139,8 @@ def main(check_audio=False):
         db.execute("INSERT INTO note VALUES(?,?)", (nfc(str(key)), str(text).strip()))
     g = 0
     for u in course.units:
-        db.execute("INSERT INTO unit VALUES(?,?,?,?,?)", (u["id"], u["ord"], u["title"], u["subtitle"], u["base_level"]))
+        db.execute("INSERT INTO unit VALUES(?,?,?,?,?,?)",
+                   (u["id"], u["ord"], u["title"], u["subtitle"], u["base_level"], u["tag"]))
         for l in u["lessons"]:
             g += 1
             db.execute("INSERT INTO lesson VALUES(?,?,?,?,?,?,?,?)",

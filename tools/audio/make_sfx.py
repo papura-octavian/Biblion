@@ -74,15 +74,23 @@ def duration(ffmpeg, path):
     return float(out.strip())
 
 
+TRIM = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02"
+
+
 def convert(ffmpeg, name):
-    """MP3-ul autorului -> Opus mono, cu fade in / fade out si volumul normalizat
-    (ca sa nu acopere vocea)."""
+    """MP3-ul autorului -> Opus mono: liniste taiata la capete (inregistrarile OBS au
+    secunde de liniste), fade in / fade out si volumul normalizat (ca sa nu acopere vocea)."""
     src = os.path.join(SRC, name + ".mp3")
-    d = duration(ffmpeg, src)
-    fades = f"afade=t=in:st=0:d={FADE_IN},afade=t=out:st={max(0.0, d - FADE_OUT):.3f}:d={FADE_OUT}"
-    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", src,
-                    "-af", f"{fades},loudnorm=I=-18:TP=-2", "-ac", "1", "-ar", "48000",
-                    "-c:a", "libopus", "-b:a", "64k", os.path.join(OUT, name + ".ogg")], check=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        trimmed = os.path.join(tmp, "t.wav")
+        # liniste taiata la inceput, apoi (pe semnalul intors) la sfarsit
+        subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", src,
+                        "-af", f"{TRIM},areverse,{TRIM},areverse", "-ac", "1", "-ar", "48000", trimmed], check=True)
+        d = duration(ffmpeg, trimmed)
+        fades = f"afade=t=in:st=0:d={FADE_IN},afade=t=out:st={max(0.0, d - FADE_OUT):.3f}:d={FADE_OUT}"
+        subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", trimmed,
+                        "-af", f"{fades},loudnorm=I=-18:TP=-2", "-ac", "1", "-ar", "48000",
+                        "-c:a", "libopus", "-b:a", "64k", os.path.join(OUT, name + ".ogg")], check=True)
 
 
 def main():

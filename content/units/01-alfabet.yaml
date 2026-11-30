@@ -1,10 +1,11 @@
-# Unitatea 1: alfabetul, in pronuntia erasmica.
+# Alfabetul, in pronuntia erasmica.
 # `letters:` / `combos:` genereaza automat exercitiile pentru literele noi;
 # `practice: N` adauga N cuvinte din NT scrise doar cu ce s-a invatat pana acum
 # (citeste / asculta si alege), fiecare cu sensul in romana.
 id: u01
 title: Alfabetul
 subtitle: Cele 24 de litere și diftongii, în pronunția erasmică
+tag: Citirea        # eticheta afișată deasupra titlului
 base_level: 1        # marcat ca terminat pentru cine „știe deja alfabetul”
 typing: false
 rounds: 3            # fiecare lecție se face de 3 ori, cu exerciții amestecate
@@ -32,7 +33,7 @@ lessons:
           > ο și ω sunt amândouă **o**: ο e scurt („o mic”), ω e lung („o mare”). În pronunție scriem ω cu **ō**.
       - title: Semnele mici
         body: |
-          Deasupra unor vocale vei vedea semne mici: ά, ἀ, ᾶ. Sunt **accentele** și **respirațiile**. Le înveți în unitatea 2.
+          Deasupra unor vocale vei vedea semne mici: ά, ἀ, ᾶ. Sunt **accentele** și **respirațiile**. Le înveți după alfabet, în lecțiile despre accente.
 
           Deocamdată reține doar: accentul arată silaba pe care apeși vocea, ca în română. În pronunție îl scriem cu ´: τόπον = **tópon**.
     letters: [α, ε, ι, ο, ω]
@@ -317,7 +318,7 @@ lessons:
         body: |
           Știi toate literele, diftongii și grupurile cu γ. În această lecție citești cuvinte din tot Noul Testament.
 
-          Următoarea unitate explică semnele mici de deasupra literelor: respirațiile, accentele și iota subscris.
+          Urmează semnele mici de deasupra literelor: respirațiile, accentele și iota subscris.
     practice: 14
     exercises:
       - letter: αι

@@ -3,7 +3,8 @@ package space.skipit.biblion.data
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class UnitInfo(val id: String, val ord: Int, val title: String, val subtitle: String, val baseLevel: Int)
+/** `tag`: partea cursului din care face parte unitatea (ex. „Citirea”), afisata deasupra titlului. */
+data class UnitInfo(val id: String, val ord: Int, val title: String, val subtitle: String, val baseLevel: Int, val tag: String)
 
 data class LessonMeta(
     val id: String, val unit: String, val ord: Int, val gord: Int, val title: String, val baseLevel: Int,

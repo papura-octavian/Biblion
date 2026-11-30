@@ -1,6 +1,7 @@
 id: u12
 title: Pronumele
 subtitle: ἐγώ, σύ, αὐτός și altele
+tag: Cuvinte de legătură        # eticheta afișată deasupra titlului
 lessons:
   - id: u12l1
     title: Eu și tu
