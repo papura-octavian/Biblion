@@ -1,0 +1,13 @@
+# Sensuri in romana care lipsesc sau trebuie scurtate fata de lexiconul din
+# Verset-Finder. Cheia: lema greaca sau numarul Strong. Valoarea: sensul afisat.
+# (Raportul tools/out/report.md arata lemele din v1 care nu aveau sens RO.)
+
+# lipsesc in Verset-Finder (nume proprii / etnonim)
+G4074: Petru
+G2491: Ioan
+G2453: iudeu, iudaic
+# scurtate sau precizate pentru exercitii
+G2424: Isus
+G3708: a vedea (cu ochii)
+G1492: a ști; a vedea
+G3588: articolul hotărât (-ul, -a)

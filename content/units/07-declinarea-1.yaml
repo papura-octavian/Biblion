@@ -1,0 +1,172 @@
+id: u07
+title: Declinarea 1
+subtitle: γραφή, ἡμέρα, δόξα, προφήτης
+lessons:
+  - id: u07l1
+    title: γραφή
+    theory:
+      - title: Modelul γραφή
+        body: |
+          Cele mai multe substantive din declinarea 1 sunt **feminine**. Cele în **-η** se declină ca γραφή („scriere, Scriptură”):
+
+          | caz | singular | plural |
+          | N | ἡ γραφή | αἱ γραφαί |
+          | G | τῆς γραφῆς | τῶν γραφῶν |
+          | D | τῇ γραφῇ | ταῖς γραφαῖς |
+          | A | τὴν γραφήν | τὰς γραφάς |
+
+          > Pluralul e la fel la **toată** declinarea 1: -αι, -ων, -αις, -ας.
+      - title: Articolul și terminația merg împreună
+        body: |
+          Observă cum articolul și terminația au aceleași vocale:
+
+          τ**ῆς** γραφ**ῆς**, τ**ῇ** γραφ**ῇ**, τ**ὴν** γραφ**ήν**, τ**αῖς** γραφ**αῖς**.
+
+          Exemple: ἡ ζωή, ἡ ἀρχή, ἡ ψυχή, ἡ φωνή, ἡ ἀγάπη se declină toate ca γραφή.
+    allow: [γραφαί]
+    exercises:
+      - ending: {form: γραφῆς, stem: γραφ, options: [ή, ῇ, ήν]}
+      - ending: {form: γραφήν, stem: γραφ, options: [ῆς, ή, αί]}
+      - ending: {form: ζωῇ, stem: ζω, options: [ῆς, ήν, ή]}
+      - ending: {form: ψυχάς, stem: ψυχ, options: [αί, ῶν, ήν]}
+      - parse: {form: γραφαῖς}
+      - parse: {form: ἀρχῆς}
+      - parse: {form: φωνήν}
+      - parse: {form: ψυχῶν}
+      - parse: {form: ἀγάπῃ}
+
+  - id: u07l2
+    title: ἡμέρα
+    theory:
+      - title: α după ε, ι, ρ
+        body: |
+          Dacă înaintea terminației stă **ε, ι sau ρ**, substantivul păstrează **α** la tot singularul. Model: ἡμέρα („zi”):
+
+          | caz | singular | plural |
+          | N | ἡ ἡμέρα | αἱ ἡμέραι |
+          | G | τῆς ἡμέρας | τῶν ἡμερῶν |
+          | D | τῇ ἡμέρᾳ | ταῖς ἡμέραις |
+          | A | τὴν ἡμέραν | τὰς ἡμέρας |
+
+          Așa se declină: καρδία, ἁμαρτία, ἐκκλησία, βασιλεία, ἀλήθεια, ἐξουσία, ὥρα.
+      - title: Capcana -ας
+        body: |
+          ἡμέρας poate fi **genitiv singular** (τῆς ἡμέρας, „a zilei”) sau **acuzativ plural** (τὰς ἡμέρας, „zilele”).
+
+          > Uită-te la articol: **τῆς** = genitiv singular, **τάς** = acuzativ plural.
+    exercises:
+      - ending: {form: ἡμέρᾳ, stem: ἡμέρ, options: [α, αν, ας]}
+      - ending: {form: ἡμέραν, stem: ἡμέρ, options: [ᾳ, α, αι]}
+      - ending: {form: καρδίας, stem: καρδί, code: N-GSF, options: [ᾳ, αν, αι]}
+      - parse: {form: ἁμαρτίας, code: N-GSF, context: "τῆς ἁμαρτίας"}
+      - parse: {form: ἁμαρτίας, code: N-APF, context: "τὰς ἁμαρτίας"}
+      - parse: {form: ἐκκλησίᾳ}
+      - parse: {form: ἡμερῶν}
+      - parse: {form: βασιλείαν}
+      - sentence:
+          gr: ἡ βασιλεία τοῦ θεοῦ
+          ref: lk 17:20
+          ro: ["împărăția lui Dumnezeu"]
+          extra: [cerurilor, Domnului]
+
+  - id: u07l3
+    title: δόξα
+    theory:
+      - title: α care devine η
+        body: |
+          Dacă înaintea lui α **nu** stă ε, ι sau ρ, la genitiv și dativ singular α devine **η**. Model: δόξα („slavă”):
+
+          | caz | singular | plural |
+          | N | ἡ δόξα | αἱ δόξαι |
+          | G | τῆς δόξης | τῶν δοξῶν |
+          | D | τῇ δόξῃ | ταῖς δόξαις |
+          | A | τὴν δόξαν | τὰς δόξας |
+
+          Așa se declină și θάλασσα („mare”): τῆς θαλάσσης.
+      - title: Cele trei feminine pe scurt
+        body: |
+          | caz | γραφή | ἡμέρα | δόξα |
+          | N sg. | -η | -α | -α |
+          | G sg. | -ης | -ας | -ης |
+          | D sg. | -ῃ | -ᾳ | -ῃ |
+          | A sg. | -ην | -αν | -αν |
+
+          Pluralul e identic la toate trei: -αι, -ων, -αις, -ας.
+    allow: [δόξαι, δοξῶν, δόξαις]
+    exercises:
+      - ending: {form: δόξης, stem: δόξ, options: [ας, α, αν]}
+      - ending: {form: δόξῃ, stem: δόξ, options: [ᾳ, α, ης]}
+      - ending: {form: δόξαν, stem: δόξ, options: [ην, ης, α]}
+      - parse: {form: δόξης}
+      - parse: {form: θαλάσσης}
+      - parse: {form: δόξαν}
+      - sentence:
+          gr: Δόξα ἐν ὑψίστοις θεῷ
+          ref: lk 2:14
+          ro: ["Slavă lui Dumnezeu în locurile prea înalte", "Slavă lui Dumnezeu în cele de sus"]
+          extra: [pământ, pace]
+          why: Δόξα = „slavă” (nominativ), ἐν ὑψίστοις = „în cele prea înalte” (ἐν + dativ plural), θεῷ = „lui Dumnezeu” (dativ singular, de la θεός).
+
+  - id: u07l4
+    title: προφήτης
+    allow: [προφῆτα]
+    theory:
+      - title: Masculine în declinarea 1
+        body: |
+          Câteva substantive din declinarea 1 sunt **masculine** și se termină în **-ης**. Model: προφήτης („proroc”):
+
+          | caz | singular | plural |
+          | N | ὁ προφήτης | οἱ προφῆται |
+          | G | τοῦ προφήτου | τῶν προφητῶν |
+          | D | τῷ προφήτῃ | τοῖς προφήταις |
+          | A | τὸν προφήτην | τοὺς προφήτας |
+          | V | προφῆτα | |
+
+          > Genitivul singular are **-ου**, ca la λόγος (împrumutat de la masculine). Restul e ca la γραφή.
+
+          Așa se declină μαθητής („ucenic”): τοῦ μαθητοῦ, οἱ μαθηταί.
+    exercises:
+      - ending: {form: προφήτου, stem: προφήτ, options: [ης, ῃ, ην]}
+      - ending: {form: προφήτην, stem: προφήτ, options: [ου, ης, ῃ]}
+      - parse: {form: προφῆται}
+      - parse: {form: προφητῶν}
+      - parse: {form: μαθηταῖς}
+      - parse: {form: μαθητάς}
+      - article: {form: προφήτου}
+      - article: {form: μαθηταί}
+
+  - id: u07l5
+    title: Alte substantive frecvente
+    theory:
+      - title: Cuvinte de declinarea a 3-a
+        body: |
+          Încă opt substantive foarte frecvente. Ele aparțin **declinării a 3-a**, pe care o vei învăța după v1; deocamdată învață-le sensul și articolul.
+
+          | cuvânt | genitiv | înseamnă |
+          | ὁ ἀνήρ | ἀνδρός | bărbat |
+          | ἡ γυνή | γυναικός | femeie |
+          | ἡ χείρ | χειρός | mână |
+          | ἡ πόλις | πόλεως | cetate |
+          | τὸ ἔθνος | ἔθνους | neam |
+          | ὁ αἰών | αἰῶνος | veac |
+          | ὁ βασιλεύς | βασιλέως | împărat |
+          | ἡ δύναμις | δυνάμεως | putere |
+
+          > γυνή arată ca γραφή, dar nu se declină ca ea: τῆς **γυναικός**. Genitivul din dicționar te avertizează.
+      - title: Expresia „în veci”
+        body: |
+          εἰς τὸν αἰῶνα — literal „în veac”, adică „pentru totdeauna”.
+
+          εἰς τοὺς αἰῶνας τῶν αἰώνων — „în vecii vecilor”. De aici vine expresia din română!
+    vocab: [ἀνήρ, γυνή, χείρ, πόλις, ἔθνος, αἰών, βασιλεύς, δύναμις]
+    exercises:
+      - article: ἀνήρ
+      - article: γυνή
+      - article: ἔθνος
+      - article: δύναμις
+      - sentence:
+          gr: εἰς τοὺς αἰῶνας τῶν αἰώνων
+          ref: gl 1:5
+          ro: ["în vecii vecilor"]
+          extra: [lumii, cerul]
+          why: 'εἰς τοὺς αἰῶνας = „în veacurile” (εἰς + acuzativ plural), τῶν αἰώνων = „ale veacurilor” (genitiv plural). Româna a păstrat expresia: „în vecii vecilor”.'

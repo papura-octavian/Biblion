@@ -1,0 +1,133 @@
+id: u12
+title: Pronumele
+subtitle: ἐγώ, σύ, αὐτός și altele
+lessons:
+  - id: u12l1
+    title: Eu și tu
+    theory:
+      - title: ἐγώ și σύ
+        body: |
+          | caz | eu | tu | noi | voi |
+          | N | ἐγώ | σύ | ἡμεῖς | ὑμεῖς |
+          | G | ἐμοῦ / μου | σοῦ / σου | ἡμῶν | ὑμῶν |
+          | D | ἐμοί / μοι | σοί / σοι | ἡμῖν | ὑμῖν |
+          | A | ἐμέ / με | σέ / σε | ἡμᾶς | ὑμᾶς |
+
+          Formele scurte (μου, μοι, με) sunt neaccentuate. Formele lungi (ἐμοῦ, ἐμοί, ἐμέ) pun accent pe persoană.
+      - title: Genitivul = posesia
+        body: |
+          În greacă, „al meu” se spune cu genitivul pronumelui, pus **după** substantiv:
+
+          | greacă | română |
+          | ὁ λόγος μου | cuvântul meu |
+          | ὁ πατήρ σου | tatăl tău |
+          | ὁ πατὴρ ἡμῶν | tatăl nostru |
+
+          Πάτερ ἡμῶν — „Tatăl nostru” (Matei 6:9).
+    vocab: [ἐγώ, σύ]
+    exercises:
+      - parse: {form: μου, ask: case}
+      - parse: {form: σοι, ask: case}
+      - parse: {form: ἡμῶν, ask: case}
+      - parse: {form: ὑμᾶς, ask: case}
+      - sentence:
+          gr: Πάτερ ἡμῶν
+          ref: mt 6:9
+          ro: ["Tatăl nostru"]
+          extra: [vostru, Domnul]
+          why: 'Πάτερ = „Tată” (vocativ de la πατήρ: chemare), ἡμῶν = „al nostru” (genitiv plural de la ἐγώ). În română spunem „Tatăl nostru”.'
+      - mc:
+          q: Cum se spune „cuvântul meu”?
+          options: [ὁ λόγος μου, ὁ λόγος με, ὁ λόγος ἐγώ, ὁ λόγος μοι]
+          answer: ὁ λόγος μου
+          why: 'Posesia se arată prin genitiv: μου („al meu”) după substantiv.'
+
+  - id: u12l2
+    title: αὐτός
+    theory:
+      - title: El, ea, ea (neutru)
+        body: |
+          αὐτός servește ca pronume de persoana a 3-a („el, ea”). Se declină ca ἀγαθός:
+
+          | caz | m. sg. | f. sg. | n. sg. | pl. (m.) |
+          | N | αὐτός | αὐτή | αὐτό | αὐτοί |
+          | G | αὐτοῦ | αὐτῆς | αὐτοῦ | αὐτῶν |
+          | D | αὐτῷ | αὐτῇ | αὐτῷ | αὐτοῖς |
+          | A | αὐτόν | αὐτήν | αὐτό | αὐτούς |
+
+          αὐτοῦ = „al lui”, „de el”: πάντα δι’ αὐτοῦ ἐγένετο, „toate s-au făcut prin el”.
+      - title: Alte sensuri
+        body: |
+          | construcție | înseamnă | exemplu |
+          | fără articol, singur | el, ea | αὐτὸς λέγει, „el zice” |
+          | lângă substantiv, fără articol în fața lui | însuși | αὐτὸς ὁ θεός, „Dumnezeu însuși” |
+          | ὁ αὐτός | același | τὸ αὐτὸ πνεῦμα, „același Duh” |
+
+          > Ioan 1:4: ἐν αὐτῷ ζωὴ ἦν — „în el era viața” (αὐτῷ: dativ după ἐν).
+    vocab: [αὐτός]
+    exercises:
+      - parse: {form: αὐτοῦ, ask: cgn, code: P-GSM}
+      - parse: {form: αὐτῷ, ask: case, code: P-DSM}
+      - parse: {form: αὐτήν, ask: cgn}
+      - parse: {form: αὐτοῖς, ask: case, code: P-DPM}
+      - sentence:
+          gr: ἐν αὐτῷ ζωὴ ἦν
+          ref: jo 1:4
+          ro: ["în el era viață", "în el era viața"]
+          extra: [lumina, lume]
+
+  - id: u12l3
+    title: Acesta, acela, care
+    theory:
+      - title: Demonstrative și relativ
+        body: |
+          | cuvânt | înseamnă | exemplu |
+          | οὗτος, αὕτη, τοῦτο | acesta, aceasta | οὗτος ἦν ἐν ἀρχῇ, „acesta era la început” |
+          | ἐκεῖνος, ἐκείνη, ἐκεῖνο | acela, aceea | |
+          | ὅς, ἥ, ὅ | care | ὃ γέγονεν, „ce s-a făcut” |
+
+          > Atenție: ὅ („care”, neutru, cu accent) față de ὁ („-ul”, articol, fără accent).
+      - title: Ioan 1:2
+        body: |
+          Οὗτος ἦν ἐν ἀρχῇ πρὸς τὸν Θεόν — „El (acesta) era la început cu Dumnezeu.”
+
+          οὗτος se referă la Λόγος din versetul 1: „acesta”, adică Cuvântul.
+    vocab: [οὗτος, ἐκεῖνος, ὅς]
+    exercises:
+      - parse: {form: τοῦτο, ask: cgn, code: D-NSN}
+      - parse: {form: Οὗτος, ask: cgn}
+      - sentence:
+          gr: Οὗτος ἦν ἐν ἀρχῇ πρὸς τὸν Θεόν
+          ref: jo 1:2
+          ro: ["El era la început cu Dumnezeu", "Acesta era la început cu Dumnezeu"]
+          extra: [lume, după]
+
+  - id: u12l4
+    title: Cine? Cineva. Însuși.
+    theory:
+      - title: Întrebări și pronume
+        body: |
+          | cuvânt | înseamnă |
+          | τίς; τί; | cine? ce? (cu accent) |
+          | τις, τι | cineva, ceva (fără accent) |
+          | πῶς; | cum? |
+          | ὅστις | oricine; care |
+          | ὅσος | cât, câți |
+          | ἑαυτοῦ | (pe) sine însuși |
+          | ἀλλήλων | unii pe alții |
+
+          τίς ἐστιν; = „cine este?”; τις = „cineva”. Accentul face diferența!
+    vocab: [τίς, τις, πῶς, ὅστις, ὅσος, ἑαυτοῦ]
+    exercises:
+      - mc:
+          q: Ce înseamnă Τίς εἶ; (Ioan 1:19)
+          gr: Σὺ τίς εἶ;
+          options: ["Tu cine ești?", "Tu ești cineva.", "Unde ești tu?", "Cum ești tu?"]
+          answer: Tu cine ești?
+          why: τίς (cu accent) = „cine?”, εἶ = „ești” (εἰμί, persoana a 2-a singular), iar „;” e semnul întrebării.
+      - sentence:
+          gr: ἀγαπᾶτε ἀλλήλους
+          ref: jo 13:34
+          ro: ["iubiți-vă unii pe alții"]
+          extra: [noi, el]
+          why: ἀγαπᾶτε = „iubiți” (de la ἀγαπάω, persoana a 2-a plural; aici are sens de poruncă), ἀλλήλους = „unii pe alții” (acuzativ).

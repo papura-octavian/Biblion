@@ -1,0 +1,747 @@
+"""Compileaza lectiile din content/units/*.yaml in exercitii concrete.
+
+Fiecare exercitiu din YAML e un dictionar cu o singura cheie (tipul), de ex.
+    - letter: β              # litera -> sunet
+    - audio_letter: β        # asculti -> alegi litera
+    - read: θεός             # cum se citeste cuvantul (alegere multipla)
+    - gr_ro: λόγος           # cuvant grec -> sens romanesc
+    - ro_gr: λόγος           # sens romanesc -> cuvant grec
+    - match: [λόγος, θεός]   # potrivire perechi grec - roman
+    - match_audio: [α, β]    # potrivire audio - litera/cuvant
+    - article: λόγος         # articolul la nominativ (sau {form: λόγου})
+    - parse: λόγου           # caz + numar (sau {form, ask: case|gender|number|cgn})
+    - ending: {form: λόγου, stem: λόγ, options: [ος, ου, ῳ, ον]}
+    - verb: λέγει            # persoana + numarul
+    - type: λόγος            # tastare in greaca dupa sens
+    - listen: λόγος          # asculta si scrie
+    - sentence: {gr: ..., ref: jo 1:1, ro: [...], extra: [...]}   # banca de cuvinte
+    - mc: {q: ..., options: [...], answer: ..., why: ...}          # intrebare libera
+Orice exercitiu accepta `why:` (explicatie scrisa de mana pentru "De ce?").
+Explicatiile automate se construiesc din codurile morfologice Nestle1904.
+"""
+import glob
+import hashlib
+import os
+import random
+import re
+import zlib
+
+import yaml
+
+import morph as M
+from greek import bare, nfc, pronounce_word, pron_breakdown, is_greek_word, strip_punct, split_words
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONTENT = os.path.join(ROOT, "content")
+
+# --------------------------------------------------------------- alfabetul
+# litera mica, majuscula, nume (grafie moderna, pentru audio), nume citit, sunet, nota
+LETTERS = [
+    ("α", "Α", "άλφα", "álfa", "a", ""),
+    ("β", "Β", "βήτα", "víta", "v", "Arată ca un b, dar se citește v."),
+    ("γ", "Γ", "γάμμα", "gáma", "g / y", "Înainte de a, o, u e un g moale (din gât); înainte de e, i se citește y (ca „i” din „iarbă”)."),
+    ("δ", "Δ", "δέλτα", "dhélta", "dh", "Ca „th” din englezescul „this”: limba între dinți, cu voce."),
+    ("ε", "Ε", "έψιλον", "épsilon", "e", "„E” scurt."),
+    ("ζ", "Ζ", "ζήτα", "zíta", "z", ""),
+    ("η", "Η", "ήτα", "íta", "i", "Arată ca un n, dar se citește i."),
+    ("θ", "Θ", "θήτα", "thíta", "th", "Ca „th” din englezescul „think”: limba între dinți, fără voce."),
+    ("ι", "Ι", "γιώτα", "ióta", "i", ""),
+    ("κ", "Κ", "κάππα", "kápa", "k", ""),
+    ("λ", "Λ", "λάμβδα", "lámvdha", "l", ""),
+    ("μ", "Μ", "μι", "mi", "m", ""),
+    ("ν", "Ν", "νι", "ni", "n", "Arată ca un v, dar se citește n."),
+    ("ξ", "Ξ", "ξι", "xi", "x", "Ca x din „taxi” (cs)."),
+    ("ο", "Ο", "όμικρον", "ómikron", "o", "„O” scurt."),
+    ("π", "Π", "πι", "pi", "p", ""),
+    ("ρ", "Ρ", "ρο", "ro", "r", "Arată ca un p, dar se citește r."),
+    ("σ", "Σ", "σίγμα", "sígma", "s", "Are trei forme: σ în interiorul cuvântului, ς la sfârșit, Σ majusculă."),
+    ("τ", "Τ", "ταυ", "taf", "t", ""),
+    ("υ", "Υ", "ύψιλον", "ípsilon", "i", "Arată ca un u sau un y, dar singur se citește i."),
+    ("φ", "Φ", "φι", "fi", "f", ""),
+    ("χ", "Χ", "χι", "hi", "h", "Un h aspru, ca în „hrană”. Arată ca un x, dar nu e x!"),
+    ("ψ", "Ψ", "ψι", "psi", "ps", ""),
+    ("ω", "Ω", "ωμέγα", "oméga", "o", "„O” lung în greaca veche; azi se citește tot o."),
+]
+LETTER = {l[0]: l for l in LETTERS}
+LETTER["ς"] = ("ς", "Σ", "σίγμα", "sígma (finală)", "s", "Forma lui σ la sfârșit de cuvânt.")
+UPPER = {l[1]: l for l in LETTERS}
+LETTER_LATIN = {
+    "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ζ": "zeta", "η": "eta",
+    "θ": "theta", "ι": "iota", "κ": "kappa", "λ": "lambda", "μ": "mu", "ν": "nu", "ξ": "xi",
+    "ο": "omicron", "π": "pi", "ρ": "rho", "σ": "sigma", "ς": "sigma", "τ": "tau", "υ": "upsilon",
+    "φ": "phi", "χ": "chi", "ψ": "psi", "ω": "omega",
+}
+# combinatii (diftongi, grupuri): text -> (sunet, nota)
+COMBOS = {
+    "αι": ("e", "αι se citește e: καί = ke.", "καί"),
+    "ει": ("i", "ει se citește i: εἰμί = imí.", "εἰμί"),
+    "οι": ("i", "οι se citește i: οἶκος = íkos.", "οἶκος"),
+    "υι": ("i", "υι se citește i: υἱός = iós.", "υἱός"),
+    "ου": ("u", "ου se citește u: οὐρανός = uranós.", "οὐρανός"),
+    "αυ": ("av / af", "αυ = av înainte de vocale și consoane sonore, af înainte de consoane surde (θ κ ξ π σ τ φ χ ψ): Παῦλος = Pávlos, αὐτός = aftós.", "Παῦλος"),
+    "ευ": ("ev / ef", "ευ = ev sau ef, după aceeași regulă ca αυ: εὐαγγέλιον = evangélion.", "εὐαγγέλιον"),
+    "γγ": ("ng", "γγ se citește ng: ἄγγελος = ángelos.", "ἄγγελος"),
+    "γκ": ("ng / g", "γκ = ng în interiorul cuvântului (ἀνάγκη = anángi), g la început.", "ἀνάγκη"),
+    "γχ": ("nh", "γχ se citește nh: ἐλέγχω = elénho.", "ἐλέγχει"),
+    "μπ": ("mb / b", "μπ = mb în interiorul cuvântului (πέμπω = pémbo), b la început.", "πέμπω"),
+    "ντ": ("nd / d", "ντ = nd în interiorul cuvântului (ἀντί = andí), d la început.", "ἀντί"),
+}
+LETTER_AUDIO = {l[0]: f"letter_{LETTER_LATIN[l[0]]}.ogg" for l in LETTERS}
+
+
+def combo_audio(c):
+    return "combo_" + "".join(LETTER_LATIN[x][:2] for x in c) + ".ogg"
+
+
+GEN_RO = {"M": "masculin", "F": "feminin", "N": "neutru"}
+CASES = ["N", "G", "D", "A"]
+PRON_RO = {("1", "S"): "eu", ("2", "S"): "tu", ("3", "S"): "el / ea", ("1", "P"): "noi",
+           ("2", "P"): "voi", ("3", "P"): "ei / ele"}
+PERS_RO = {"1": "persoana 1", "2": "persoana a 2-a", "3": "persoana a 3-a"}
+
+# terminatiile declinarilor 1 si 2 (pentru indiciile din "De ce?")
+DECL = {
+    "2": {("N", "S"): "ος", ("G", "S"): "ου", ("D", "S"): "ῳ", ("A", "S"): "ον", ("V", "S"): "ε",
+          ("N", "P"): "οι", ("G", "P"): "ων", ("D", "P"): "οις", ("A", "P"): "ους"},
+    "2n": {("N", "S"): "ον", ("G", "S"): "ου", ("D", "S"): "ῳ", ("A", "S"): "ον",
+           ("N", "P"): "α", ("G", "P"): "ων", ("D", "P"): "οις", ("A", "P"): "α"},
+    "1h": {("N", "S"): "η", ("G", "S"): "ης", ("D", "S"): "ῃ", ("A", "S"): "ην",
+           ("N", "P"): "αι", ("G", "P"): "ων", ("D", "P"): "αις", ("A", "P"): "ας"},
+    "1a": {("N", "S"): "α", ("G", "S"): "ας", ("D", "S"): "ᾳ", ("A", "S"): "αν",
+           ("N", "P"): "αι", ("G", "P"): "ων", ("D", "P"): "αις", ("A", "P"): "ας"},
+    "1ai": {("N", "S"): "α", ("G", "S"): "ης", ("D", "S"): "ῃ", ("A", "S"): "αν",
+            ("N", "P"): "αι", ("G", "P"): "ων", ("D", "P"): "αις", ("A", "P"): "ας"},
+    "1m": {("N", "S"): "ης", ("G", "S"): "ου", ("D", "S"): "ῃ", ("A", "S"): "ην", ("V", "S"): "α",
+           ("N", "P"): "αι", ("G", "P"): "ων", ("D", "P"): "αις", ("A", "P"): "ας"},
+}
+DECL_NAME = {"2": "declinarea a 2-a, ca λόγος", "2n": "declinarea a 2-a neutră, ca ἔργον",
+             "1h": "declinarea 1, ca γραφή", "1a": "declinarea 1, ca ἡμέρα",
+             "1ai": "declinarea 1, ca δόξα", "1m": "declinarea 1 masculină, ca προφήτης"}
+THIRD_DECL = {"G1135"}  # γυνή arata ca decl. 1, dar e decl. a 3-a (γυναικός)
+VERB_END = [("ουσιν", "3", "P"), ("ουσι", "3", "P"), ("ομεν", "1", "P"), ("ετε", "2", "P"),
+            ("εις", "2", "S"), ("ει", "3", "S"), ("ω", "1", "S")]
+CASE_USE = {"N": "nominativul arată subiectul („cine?”)",
+            "G": "genitivul arată posesia („al cui?”), ca „al cuvântului”",
+            "D": "dativul arată cui i se dă ceva sau locul/mijlocul („cui?”, „în ce?”)",
+            "A": "acuzativul arată complementul direct („pe cine?”) și direcția după unele prepoziții",
+            "V": "vocativul e cazul chemării („Doamne!”)"}
+
+
+def audio_word(form):
+    return "form_" + hashlib.sha1(nfc(form).encode("utf-8")).hexdigest()[:10] + ".ogg"
+
+
+def audio_lemma(key):
+    return f"lemma_{key}.ogg"
+
+
+def bare_f(s):
+    """bare() dar cu sigma finala pastrata (pentru comparatii de terminatii)."""
+    b = bare(s)
+    return b[:-1] + "ς" if b.endswith("σ") else b
+
+
+def grave_to_acute(s):
+    import unicodedata
+    return nfc(unicodedata.normalize("NFD", s).replace("̀", "́"))
+
+
+class CompileError(Exception):
+    pass
+
+
+class Course:
+    def __init__(self, data):
+        self.d = data
+        self.units = []
+        self.errors = []
+        self.warnings = []
+        self.audio = {}          # fisier -> text grecesc (pentru pipeline-ul audio)
+        self.vocab_order = []    # (cheie, lectie)
+        self.overrides = {}
+        self.notes = {}
+        self.words_used = []     # (lectie, forma) pentru validare
+        ov = os.path.join(CONTENT, "glosses.yaml")
+        if os.path.exists(ov):
+            self.overrides = {nfc(k): v for k, v in (yaml.safe_load(open(ov, encoding="utf-8")) or {}).items()}
+
+    # ------------------------------------------------------------ utilitare
+    def err(self, where, msg):
+        self.errors.append(f"{where}: {msg}")
+
+    def gloss(self, key):
+        e = self.d.lex(key)
+        if key in self.overrides:
+            return self.overrides[key]
+        if e and e["lemma"] in self.overrides:
+            return self.overrides[e["lemma"]]
+        return (e["ro"] if e else "") or ""
+
+    def lemma_text(self, key):
+        return self.d.lex(key)["lemma"]
+
+    def need_lemma(self, where, word):
+        key = self.d.resolve(word)
+        if not key:
+            raise CompileError(f"{where}: lema „{word}” nu există în lexicon")
+        if not self.gloss(key):
+            self.err(where, f"lema {key} {word} nu are sens în română (adaugă în content/glosses.yaml)")
+        return key
+
+    def add_audio(self, fname, text):
+        # vocea nu poate pronunta curat o vocala singura (ὁ, ἡ, ἤ, ὃ): fara audio
+        if len(bare(text)) <= 1:
+            return None
+        self.audio.setdefault(fname, text)
+        return fname
+
+    def word_audio(self, form):
+        return self.add_audio(audio_word(form), form)
+
+    def lemma_audio(self, key):
+        return self.add_audio(audio_lemma(key), self.lemma_text(key))
+
+    def check_word(self, where, form, allow):
+        """Fiecare cuvant grecesc din lectii trebuie sa existe in date."""
+        if form.strip().startswith("-"):
+            return  # terminatie
+        w = strip_punct(form)
+        if not w or not is_greek_word(w):
+            return
+        if w in allow or bare(w) in {bare(a) for a in allow}:
+            return
+        if self.d.attested(w) or self.d.lemma_by_text.get(w) or self.d.attested(w.lower()):
+            return
+        if not hasattr(self, "_acute"):
+            self._acute = {grave_to_acute(f).lower() for f in self.d.forms}
+        if grave_to_acute(w).lower() in self._acute:
+            return
+        if w in LETTER or w in UPPER or w in COMBOS or len(bare(w)) <= 2:
+            return
+        self.err(where, f"cuvântul „{w}” nu apare în NT (Nestle1904) și nici ca lemă în lexicon; "
+                        f"dacă e o formă de paradigmă, adaug-o la `allow:`")
+
+    def dict_entry(self, key):
+        """ex. 'λόγος, -ου, ὁ' (genitivul din formele atestate)."""
+        lem = self.lemma_text(key)
+        g = self.d.gender(key)
+        art = M.ARTICLE.get(("N", "S", g), "")
+        gen = None
+        for gg in ("M", "F", "N"):
+            gen = gen or self.d.find_form(key, f"N-GS{gg}")
+        if not gen:
+            return f"{lem}, {art}".strip(", ")
+        b = bare_f(gen)
+        end = next((e for e in ["εως", "ους", "ου", "ης", "ας", "ος", "ως"] if b.endswith(e)), b[-2:])
+        return f"{lem}, -{end}, {art}"
+
+    def decl_type(self, key):
+        if key in THIRD_DECL:
+            return "3"
+        b = bare_f(self.lemma_text(key))
+        g = self.d.gender(key)
+        if b.endswith("ος") and g in ("M", "F"):
+            return "2"
+        if b.endswith("ον") and g == "N":
+            return "2n"
+        if b.endswith("η") and g == "F":
+            return "1h"
+        if b.endswith("α") and g == "F":
+            return "1a" if b[-2:-1] in ("ε", "ι", "ρ") else "1ai"
+        if b.endswith("ης") and g == "M":
+            return "1m"
+        return "3"
+
+    def ending_hint(self, key, d):
+        dt = self.decl_type(key)
+        c, n = d.get("case"), d.get("number")
+        if dt == "3":
+            return ("Este un substantiv de declinarea a 3-a (o vei învăța mai târziu): "
+                    "aici te ajută articolul din fața lui.")
+        end = DECL[dt].get((c, n))
+        if not end:
+            return ""
+        txt = f"Terminația -{end} la {DECL_NAME[dt]} = {M.CASE[c]} {M.NUM[n]}."
+        if dt == "2n" and c in ("N", "A"):
+            txt += " La neutru, nominativul și acuzativul arată la fel; rolul din propoziție decide."
+        if (c, n) in (("G", "S"), ("A", "P")) and dt in ("1h", "1a", "1ai"):
+            txt += " Atenție: aceeași terminație poate fi genitiv singular sau acuzativ plural; articolul (τῆς / τάς) lămurește."
+        return txt
+
+    def rng(self, *seed):
+        return random.Random(zlib.crc32("|".join(map(str, seed)).encode("utf-8")))
+
+    @staticmethod
+    def _gwords(g):
+        return {w for w in re.split(r"[;,()\s/]+", g.lower()) if len(w) >= 3 and w not in ("care", "din", "pentru")}
+
+    def pick_gloss(self, r, pool, answer, k):
+        aw = self._gwords(answer)
+        pool = [p for p in pool if not (self._gwords(p) & aw)]
+        return self.pick(r, pool, {answer}, k)
+
+    def pick(self, r, pool, exclude, k):
+        pool = [p for p in dict.fromkeys(pool) if p not in exclude and p]
+        r.shuffle(pool)
+        return pool[:k]
+
+    def morph_of(self, where, form, lemma_hint=None, code=None, finite=False):
+        """(lema, cod) pentru o forma; verifica ca forma exista in NT cu acel cod."""
+        form = strip_punct(form)
+        key = self.d.resolve(lemma_hint) if lemma_hint else None
+        att = self.d.attested(form, key)
+        if code:
+            code = M.clean(code)
+            att = [a for a in att if a[1] == code]
+        if not att:
+            raise CompileError(f"{where}: forma „{form}”" + (f" cu codul {code}" if code else "") +
+                               " nu apare în Nestle1904")
+        # vocativul doar daca e cerut explicit (nu are articol)
+        non_voc = [a for a in att if M.parse(a[1]).get("case") != "V"]
+        att = non_voc or att
+        if finite:
+            att = [a for a in att if "person" in M.parse(a[1])] or att
+        return att[0]
+
+    # ------------------------------------------------------------ incarcare
+    def load(self):
+        files = sorted(glob.glob(os.path.join(CONTENT, "units", "*.yaml")))
+        raw = [yaml.safe_load(open(f, encoding="utf-8")) for f in files]
+        # vocabularul intregului curs (pentru distractori)
+        self.all_vocab = []
+        for u in raw:
+            for l in u["lessons"]:
+                for w in l.get("vocab", []) or []:
+                    k = self.d.resolve(str(w))
+                    if k:
+                        self.all_vocab.append(k)
+        notes = os.path.join(CONTENT, "reader-notes.yaml")
+        if os.path.exists(notes):
+            self.notes = yaml.safe_load(open(notes, encoding="utf-8")) or {}
+        for ui, u in enumerate(raw):
+            unit = {"id": u["id"], "ord": ui + 1, "title": u["title"], "subtitle": u.get("subtitle", ""),
+                    "base_level": u.get("base_level", 0), "lessons": []}
+            for li, l in enumerate(u["lessons"]):
+                where = l["id"]
+                try:
+                    unit["lessons"].append(self.compile_lesson(u, l, li))
+                except CompileError as e:
+                    self.errors.append(str(e))
+            self.units.append(unit)
+        return self
+
+    # ------------------------------------------------------------ lectie
+    def compile_lesson(self, u, l, li):
+        where = l["id"]
+        allow = {nfc(a) for a in (l.get("allow") or []) + (u.get("allow") or [])}
+        theory = []
+        for card in l.get("theory", []) or []:
+            body = card.get("body", "")
+            scan = body.replace("**", "")
+            for m in re.finditer(r"[Ͱ-Ͽἀ-῿̀-ͯ’ʼ]+", scan):
+                before = scan[m.start() - 1:m.start()]
+                after = scan[m.end():m.end() + 1]
+                if before == "-" or after in ("-", "_"):
+                    continue  # terminatie (-ους) sau tema (λογ-)
+                self.check_word(where + " (teorie)", m.group(0), allow)
+            theory.append({"title": card.get("title", ""), "body": body.strip()})
+        vocab = []
+        for w in l.get("vocab", []) or []:
+            k = self.need_lemma(where, str(w))
+            vocab.append(k)
+            self.vocab_order.append((k, l["id"]))
+            self.lemma_audio(k)
+        if vocab:
+            rows = "\n".join(f"| {self.lemma_text(k)} | {pronounce_word(self.lemma_text(k))} | {self.gloss(k)} |"
+                             for k in vocab)
+            theory.append({"title": "Cuvinte noi", "body": "| cuvânt | se citește | înseamnă |\n" + rows,
+                           "vocab": True})
+        ex = []
+        if vocab and l.get("auto_vocab", True):
+            ex += self.vocab_exercises(where, vocab, u)
+        for i, spec in enumerate(l.get("exercises", []) or []):
+            if not isinstance(spec, dict) or len([k for k in spec if k != "why"]) != 1:
+                raise CompileError(f"{where} ex {i+1}: exercițiu invalid {spec}")
+            kind = next(k for k in spec if k != "why")
+            arg = spec[kind]
+            fn = getattr(self, "ex_" + kind, None)
+            if not fn:
+                raise CompileError(f"{where} ex {i+1}: tip necunoscut „{kind}”")
+            try:
+                items = fn(f"{where} ex {i+1}", arg, allow, l, u)
+            except CompileError as e:
+                self.errors.append(str(e))
+                continue
+            except Exception as e:  # noqa: BLE001
+                self.errors.append(f"{where} ex {i+1} ({kind}: {arg}): {type(e).__name__} {e}")
+                continue
+            if not isinstance(items, list):
+                items = [items]
+            for it in items:
+                if spec.get("why"):
+                    it["why"] = spec["why"].strip()
+            ex += items
+        if not ex and not l.get("reader"):
+            self.err(where, "lecția nu are exerciții")
+        out = {"id": l["id"], "unit": u["id"], "ord": li + 1, "title": l["title"],
+               "base_level": u.get("base_level", 0), "theory": theory, "vocab": vocab, "exercises": ex}
+        if l.get("reader"):
+            out["reader"] = l["reader"]
+        return out
+
+    def vocab_exercises(self, where, vocab, u):
+        r = self.rng(where, "vocab")
+        out = []
+        for i, k in enumerate(vocab):
+            w = self.lemma_text(k)
+            out.append(self.ex_gr_ro(where, w, set(), None, u) if i % 2 == 0 else self.ex_ro_gr(where, w, set(), None, u))
+        if len(vocab) >= 3:
+            for chunk in [vocab[i:i + 5] for i in range(0, len(vocab), 5)]:
+                if len(chunk) >= 3:
+                    out.append(self.ex_match(where, [self.lemma_text(k) for k in chunk], set(), None, u))
+        typing = [k for k in vocab if not self.d.lex(k)["name"]] or vocab
+        if u.get("typing", True) and typing:
+            out.append(self.ex_listen(where, self.lemma_text(r.choice(typing)), set(), None, u))
+            out.append(self.ex_type(where, self.lemma_text(r.choice(typing)), set(), None, u))
+        return out
+
+    # ------------------------------------------------------------ tipuri
+    def ex_letter(self, where, letter, allow, l, u):
+        letter = nfc(str(letter))
+        if letter in COMBOS:
+            sound, note, example = COMBOS[letter]
+            pool = [c[0] for c in COMBOS.values()] + ["a", "o", "e", "i", "u"]
+            r = self.rng(where)
+            opts = [sound] + self.pick(r, pool, {sound}, 3)
+            return {"k": "letter", "t": "mc", "q": "Cum se citește combinația?", "gr": letter,
+                    "audio": self.add_audio(combo_audio(letter), example), "opts": opts, "ans": 0,
+                    "why": f"{letter} se citește „{sound}”. {note}".strip()}
+        info = LETTER.get(letter.lower()) or UPPER.get(letter)
+        if not info:
+            raise CompileError(f"{where}: „{letter}” nu e o literă grecească")
+        sound = info[4]
+        r = self.rng(where)
+        pool = sorted({x[4] for x in LETTERS})
+        opts = [sound] + self.pick(r, pool, {sound}, 3)
+        return {"k": "letter", "t": "mc", "q": "Ce sunet are litera?", "gr": letter,
+                "audio": LETTER_AUDIO.get(info[0]) if info[0] in LETTER_AUDIO else None,
+                "opts": opts, "ans": 0,
+                "why": f"{info[0]} / {info[1]} se numește {info[3]} și se citește „{sound}”. {info[5]}".strip()}
+
+    def ex_audio_letter(self, where, letter, allow, l, u):
+        letter = nfc(str(letter))
+        info = LETTER[letter]
+        r = self.rng(where)
+        pool = [x[0] for x in LETTERS]
+        opts = [letter] + self.pick(r, pool, {letter}, 3)
+        self.add_audio(LETTER_AUDIO[letter], info[2])
+        return {"k": "audio_letter", "t": "mc", "q": "Ascultă și alege litera", "audio": LETTER_AUDIO[letter],
+                "opts": opts, "greekOpts": True, "ans": 0,
+                "why": f"Ai auzit numele literei {letter}: „{info[3]}”. Se citește „{info[4]}”."}
+
+    def ex_upper(self, where, letter, allow, l, u):
+        letter = nfc(str(letter))
+        info = UPPER.get(letter)
+        if not info:
+            raise CompileError(f"{where}: „{letter}” nu e majusculă grecească")
+        r = self.rng(where)
+        opts = [info[0]] + self.pick(r, [x[0] for x in LETTERS], {info[0]}, 3)
+        return {"k": "upper", "t": "mc", "q": "Care e litera mică pentru această majusculă?", "gr": letter,
+                "opts": opts, "greekOpts": True, "ans": 0,
+                "why": f"{info[1]} este majuscula lui {info[0]} ({info[3]}). {info[5]}".strip()}
+
+    def _pool_words(self, l, u):
+        words = []
+        for spec in (l or {}).get("exercises", []) or []:
+            for k in ("read", "type", "listen"):
+                if k in spec and isinstance(spec[k], str):
+                    words.append(nfc(spec[k]))
+        words += [self.lemma_text(k) for k in self.all_vocab]
+        return words
+
+    def ex_read(self, where, word, allow, l, u):
+        word = nfc(str(word))
+        self.check_word(where, word, allow)
+        p = pronounce_word(word)
+        r = self.rng(where)
+        pool = [pronounce_word(w) for w in self._pool_words(l, u)]
+        near = [x for x in pool if abs(len(x) - len(p)) <= 2]
+        opts = [p] + self.pick(r, near if len(set(near)) > 4 else pool, {p}, 3)
+        return {"k": "read", "t": "mc", "q": "Cum se citește?", "gr": word, "audio": self.word_audio(word),
+                "opts": opts, "ans": 0, "why": f"{word} se citește „{p}”: {pron_breakdown(word)}."}
+
+    def ex_gr_ro(self, where, word, allow, l, u):
+        key = self.need_lemma(where, str(word))
+        w = self.lemma_text(key)
+        g = self.gloss(key)
+        r = self.rng(where, w, "gr_ro")
+        pos = self.d.pos(key)
+        same = [self.gloss(k) for k in self.all_vocab if self.d.pos(k) == pos and k != key]
+        other = [self.gloss(k) for k in self.all_vocab if k != key]
+        opts = [g] + self.pick_gloss(r, same if len(set(same)) >= 6 else other, g, 3)
+        e = self.d.lex(key)
+        why = f"{w} (se citește „{pronounce_word(w)}”) înseamnă „{g}”. Apare de {self.d.freq[key]} ori în Noul Testament."
+        return {"k": "gr_ro", "t": "mc", "q": "Ce înseamnă?", "gr": w, "audio": self.lemma_audio(key),
+                "opts": opts, "ans": 0, "why": why, "lemma": key}
+
+    def ex_ro_gr(self, where, word, allow, l, u):
+        key = self.need_lemma(where, str(word))
+        w = self.lemma_text(key)
+        r = self.rng(where, w, "ro_gr")
+        pos = self.d.pos(key)
+        aw = self._gwords(self.gloss(key))
+        ok = [k for k in self.all_vocab if k != key and not (self._gwords(self.gloss(k)) & aw)]
+        same = [self.lemma_text(k) for k in ok if self.d.pos(k) == pos]
+        other = [self.lemma_text(k) for k in ok]
+        opts = [w] + self.pick(r, same if len(set(same)) >= 6 else other, {w}, 3)
+        return {"k": "ro_gr", "t": "mc", "q": f"Cum se spune în greacă „{self.gloss(key)}”?", "opts": opts,
+                "greekOpts": True, "ans": 0, "lemma": key,
+                "why": f"„{self.gloss(key)}” = {w} (se citește „{pronounce_word(w)}”)."}
+
+    def ex_match(self, where, words, allow, l, u):
+        pairs = []
+        for w in words:
+            key = self.need_lemma(where, str(w))
+            pairs.append({"l": self.lemma_text(key), "r": self.gloss(key)})
+        return {"k": "match", "t": "match", "q": "Potrivește perechile", "pairs": pairs,
+                "why": "; ".join(f"{p['l']} = {p['r']}" for p in pairs)}
+
+    def ex_match_audio(self, where, items, allow, l, u):
+        pairs = []
+        for it in items:
+            it = nfc(str(it))
+            if it in LETTER_AUDIO:
+                pairs.append({"la": LETTER_AUDIO[it], "r": it})
+                self.add_audio(LETTER_AUDIO[it], LETTER[it][2])
+            else:
+                self.check_word(where, it, allow)
+                pairs.append({"la": self.word_audio(it), "r": it})
+        return {"k": "match_audio", "t": "match", "q": "Ascultă și potrivește", "pairs": pairs, "greekRight": True,
+                "why": "; ".join(f"{p['r']} se citește „{LETTER[p['r']][3] if p['r'] in LETTER else pronounce_word(p['r'])}”" for p in pairs)}
+
+    def ex_article(self, where, arg, allow, l, u):
+        if isinstance(arg, dict):
+            form = nfc(arg["form"])
+            key, code = self.morph_of(where, form, arg.get("lemma"), arg.get("code"))
+            d = M.parse(code)
+            if d["pos"] != "N":
+                raise CompileError(f"{where}: {form} nu e substantiv ({code})")
+            art = M.ARTICLE[(d["case"], d["number"], d["gender"])]
+            same_g = sorted({v for (c, n, g), v in M.ARTICLE.items() if g == d["gender"]})
+            r = self.rng(where)
+            opts = [art] + self.pick(r, same_g, {art}, 3)
+            why = (f"{form} este {M.CASE[d['case']]} {M.NUM[d['number']]}, iar {self.lemma_text(key)} e "
+                   f"{GEN_RO[d['gender']]}, deci articolul e {art}. {self.ending_hint(key, d)}")
+            return {"k": "article", "t": "mc", "q": "Alege articolul potrivit", "gr": "___ " + form,
+                    "opts": opts, "greekOpts": True, "ans": 0, "why": why, "code": code, "form": form, "lemma": key}
+        key = self.need_lemma(where, str(arg))
+        lem = self.lemma_text(key)
+        g = self.d.gender(key)
+        if not g:
+            raise CompileError(f"{where}: {lem} nu apare ca substantiv în NT")
+        art = M.ARTICLE[("N", "S", g)]
+        b = bare_f(lem)
+        entry = self.dict_entry(key)
+        why = f"{lem} are articolul {art} pentru că este {GEN_RO[g]}. În dicționar apare „{entry}”: articolul din dicționar îți spune genul. "
+        if b.endswith("ος") and g == "M":
+            why += "Se potrivește și tiparul obișnuit: -ος → masculin (ὁ)."
+        elif b.endswith("ος") and g == "F":
+            why += "Atenție, excepție: se termină în -ος, dar e feminin. Decide articolul din dicționar (ἡ), nu terminația."
+        elif b.endswith(("η", "α")) and g == "F":
+            why += "Se potrivește tiparul obișnuit: -η / -α → feminin (ἡ)."
+        elif b.endswith("ον") and g == "N":
+            why += "Se potrivește tiparul obișnuit: -ον → neutru (τό)."
+        elif b.endswith("ης") and g == "M":
+            why += "Atenție: deși are -η-, cuvintele în -ης de felul acesta sunt masculine (ca ὁ προφήτης)."
+        else:
+            why += "Terminația nu te ajută aici: memorează articolul împreună cu cuvântul."
+        return {"k": "article", "t": "mc", "q": "Ce articol are substantivul?", "gr": "___ " + lem,
+                "sub": self.gloss(key), "opts": ["ὁ", "ἡ", "τό"], "greekOpts": True, "ans": ["ὁ", "ἡ", "τό"].index(art),
+                "fixedOrder": True, "why": why, "lemma": key}
+
+    def ex_parse(self, where, arg, allow, l, u):
+        if isinstance(arg, str):
+            arg = {"form": arg}
+        form = nfc(arg["form"])
+        ask = arg.get("ask", "cn")
+        key, code = self.morph_of(where, form, arg.get("lemma"), arg.get("code"))
+        d = M.parse(code)
+        if "case" not in d:
+            raise CompileError(f"{where}: {form} ({code}) nu are caz")
+        r = self.rng(where)
+        if ask == "case":
+            ans = M.CASE[d["case"]]
+            opts = [ans] + self.pick(r, [M.CASE[c] for c in CASES], {ans}, 3)
+            q = "În ce caz este?"
+        elif ask == "gender":
+            ans = M.GEN[d["gender"]]
+            opts = ["masculin", "feminin", "neutru"]
+            q = "Ce gen are?"
+        elif ask == "number":
+            ans = M.NUM[d["number"]]
+            opts = ["singular", "plural"]
+            q = "Ce număr are?"
+        elif ask == "cgn":
+            ans = f"{M.CASE[d['case']]} {M.NUM[d['number']]} {M.GEN[d.get('gender', 'M')]}"
+            pool = [f"{M.CASE[c]} {M.NUM[n]} {M.GEN[g]}" for c in CASES for n in "SP" for g in "MFN"]
+            near = [p for p in pool if p.split()[2] == ans.split()[2] or p.split()[0] == ans.split()[0]]
+            opts = [ans] + self.pick(r, near, {ans}, 3)
+            q = "Caz, număr și gen?"
+        else:
+            ans = f"{M.CASE[d['case']]} {M.NUM[d['number']]}"
+            pool = [f"{M.CASE[c]} {M.NUM[n]}" for c in CASES for n in "SP"]
+            opts = [ans] + self.pick(r, pool, {ans}, 3)
+            q = "Ce caz și ce număr?"
+        if ans not in opts:
+            opts = [ans] + opts
+        hint = self.ending_hint(key, d) if d["pos"] == "N" else ""
+        why = (f"{form} = {M.describe(code)} (cod Nestle1904: {code}), de la {self.lemma_text(key)} „{self.gloss(key)}”. "
+               f"{hint} Amintește-ți: {CASE_USE[d['case']]}.")
+        ctx = arg.get("context")
+        return {"k": "parse", "t": "mc", "q": q, "gr": form, "sub": ctx or "", "audio": self.word_audio(form),
+                "opts": opts, "ans": opts.index(ans), "why": why.strip(), "code": code, "form": form, "lemma": key,
+                "fixedOrder": ask in ("gender", "number")}
+
+    def ex_ending(self, where, arg, allow, l, u):
+        form = nfc(arg["form"])
+        stem = nfc(arg["stem"])
+        if not form.startswith(stem):
+            raise CompileError(f"{where}: {form} nu începe cu {stem}")
+        end = form[len(stem):]
+        if form in allow:
+            key = self.need_lemma(where, arg["lemma"])
+            code = M.clean(arg["code"])
+        else:
+            key, code = self.morph_of(where, form, arg.get("lemma"), arg.get("code"), finite=True)
+        d = M.parse(code)
+        opts = [end] + [nfc(o) for o in arg.get("options", []) if nfc(o) != end]
+        if len(opts) < 3:
+            raise CompileError(f"{where}: dă cel puțin 2 opțiuni greșite")
+        if d["pos"] == "V":
+            label = f"{PERS_RO[d['person']]} {M.NUM[d['number']]}: {PRON_RO[(d['person'], d['number'])]}"
+            shown = f"{stem}___"
+            hint = f"Terminația -{end} = {PERS_RO[d['person']]} {M.NUM[d['number']]}."
+        else:
+            label = f"{M.CASE[d['case']]} {M.NUM[d['number']]}"
+            art = M.ARTICLE.get((d["case"], d["number"], d.get("gender")), "") if d["pos"] in ("N", "A") else ""
+            shown = (art + " " if art and arg.get("article", True) else "") + stem + "___"
+            hint = self.ending_hint(key, d) if d["pos"] == "N" else f"Adjectivul se acordă: {M.describe(code)}."
+        return {"k": "ending", "t": "mc", "q": f"Completează terminația ({label})", "gr": shown,
+                "opts": opts, "greekOpts": True, "ans": 0, "code": code, "form": form, "lemma": key,
+                "why": f"Forma corectă e {form} ({M.describe(code)}). {hint}".strip()}
+
+    def ex_verb(self, where, arg, allow, l, u):
+        if isinstance(arg, str):
+            arg = {"form": arg}
+        form = nfc(arg["form"])
+        if form in allow:
+            key = self.need_lemma(where, arg["lemma"])
+            code = M.clean(arg["code"])
+        else:
+            key, code = self.morph_of(where, form, arg.get("lemma"), arg.get("code"), finite=True)
+        d = M.parse(code)
+        if "person" not in d:
+            raise CompileError(f"{where}: {form} ({code}) nu are persoană")
+        ans = f"{PERS_RO[d['person']]} {M.NUM[d['number']]}"
+        opts = [f"{PERS_RO[p]} {M.NUM[n]}" for n in "SP" for p in "123"]
+        b = bare_f(form)
+        hint = ""
+        lem = self.lemma_text(key)
+        if lem == "εἰμί":
+            hint = "Formele lui εἰμί la prezent: εἰμί, εἶ, ἐστί(ν), ἐσμέν, ἐστέ, εἰσί(ν)."
+        else:
+            for e, p, n in VERB_END:
+                if b.endswith(e):
+                    if (p, n) != (d["person"], d["number"]):
+                        self.err(where, f"terminația -{e} din {form} nu se potrivește cu codul {code}")
+                    hint = f"Terminația -{e} arată {PERS_RO[p]} {M.NUM[n]}."
+                    break
+        why = (f"{form} = {M.describe(code)} (cod Nestle1904: {code}), de la {lem} „{self.gloss(key)}”. {hint} "
+               f"Subiectul se vede din terminație: „{PRON_RO[(d['person'], d['number'])]}”.")
+        return {"k": "verb", "t": "mc", "q": "Ce persoană și ce număr?", "gr": form, "sub": arg.get("context", ""),
+                "audio": self.word_audio(form), "opts": opts, "ans": opts.index(ans), "fixedOrder": True,
+                "why": why, "code": code, "form": form, "lemma": key}
+
+    def ex_type(self, where, arg, allow, l, u):
+        if isinstance(arg, str):
+            arg = {"word": arg}
+        word = nfc(arg["word"])
+        self.check_word(where, word, allow)
+        key = self.d.resolve(word)
+        prompt = arg.get("prompt")
+        if not prompt:
+            if key and self.gloss(key) and self.lemma_text(key) == word:
+                prompt = f"Scrie în greacă: „{self.gloss(key)}”"
+            else:
+                prompt = f"Scrie cuvântul care se citește „{pronounce_word(word)}”"
+        return {"k": "type", "t": "type", "q": prompt, "sub": arg.get("hint", ""), "ans": word,
+                "alts": [nfc(a) for a in arg.get("alts", [])],
+                "why": f"Se scrie {word} (se citește „{pronounce_word(word)}”)." +
+                       (f" Înseamnă „{self.gloss(key)}”." if key and self.lemma_text(key) == word and self.gloss(key) else "")}
+
+    def ex_listen(self, where, arg, allow, l, u):
+        word = nfc(arg if isinstance(arg, str) else arg["word"])
+        self.check_word(where, word, allow)
+        key = self.d.resolve(word)
+        audio = self.lemma_audio(key) if key and self.lemma_text(key) == word else self.word_audio(word)
+        if not audio:
+            raise CompileError(f"{where}: „{word}” nu are audio, deci nu poate fi exercițiu de ascultare")
+        return {"k": "listen", "t": "type", "q": "Ascultă și scrie în greacă", "audio": audio, "ans": word,
+                "alts": [], "why": f"Ai auzit „{pronounce_word(word)}”, care se scrie {word}: {pron_breakdown(word)}."}
+
+    def ex_sentence(self, where, arg, allow, l, u):
+        gr = nfc(arg["gr"])
+        ref = arg.get("ref")
+        gloss_lines = []
+        if ref:
+            m = re.match(r"(\w+) (\d+):(\d+)", ref)
+            text, ro, ws = self.d.verse(m.group(1), int(m.group(2)), int(m.group(3)))
+            toks = split_words(gr)
+            forms = [w[0] for w in ws]
+            start = None
+            sw = [bare(strip_punct(t)) for t in toks]
+            bf = [bare(f) for f in forms]
+            for i in range(len(forms) - len(sw) + 1):
+                if bf[i:i + len(sw)] == sw:
+                    start = i
+                    break
+            if start is None:
+                raise CompileError(f"{where}: „{gr}” nu se găsește în {ref}: „{text}”")
+            for f, k, c in ws[start:start + len(sw)]:
+                gloss_lines.append(f"{f} = {self.gloss(k)} ({M.describe(c)})")
+        else:
+            for t in split_words(gr):
+                self.check_word(where, t, allow)
+        direction = arg.get("dir", "gr_ro")
+        answers = arg["ro"] if direction == "gr_ro" else [gr]
+        answers = [a if isinstance(a, str) else " ".join(a) for a in answers]
+        main = answers[0].split()
+        extra = arg.get("extra", [])
+        why = arg.get("why", "") or ("Cuvânt cu cuvânt: " + "; ".join(gloss_lines) + "." if gloss_lines else "")
+        item = {"k": "sentence", "t": "bank", "dir": direction, "ref": ref or "", "audio": None,
+                "q": "Tradu în română" if direction == "gr_ro" else "Tradu în greacă",
+                "gr": gr if direction == "gr_ro" else arg["ro"][0],
+                "tokens": main + [nfc(x) for x in extra],
+                "answers": [a.split() for a in answers], "why": why.strip()}
+        if direction == "ro_gr":
+            item["greekTokens"] = True
+            item["tokens"] = [strip_punct(t) for t in split_words(gr)] + [nfc(x) for x in extra]
+            item["answers"] = [[strip_punct(t) for t in split_words(gr)]]
+        if ref:
+            item["audio"] = self.add_audio(f"sent_{hashlib.sha1(gr.encode()).hexdigest()[:10]}.ogg", gr)
+        return item
+
+    def ex_mc(self, where, arg, allow, l, u):
+        opts = [str(o) for o in arg["options"]]
+        ans = str(arg["answer"])
+        if ans not in opts:
+            raise CompileError(f"{where}: răspunsul „{ans}” nu e printre opțiuni")
+        for t in [arg.get("gr", "")] + opts:
+            for w in split_words(str(t)):
+                self.check_word(where, w, allow)
+        item = {"k": "mc", "t": "mc", "q": arg["q"], "gr": nfc(arg.get("gr", "")), "sub": arg.get("sub", ""),
+                "opts": [nfc(o) for o in opts], "ans": opts.index(ans), "why": arg.get("why", "").strip(),
+                "greekOpts": all(is_greek_word(o) for o in opts), "fixedOrder": bool(arg.get("fixed", False))}
+        if arg.get("audio"):
+            item["audio"] = self.word_audio(nfc(arg["gr"]))
+        return item

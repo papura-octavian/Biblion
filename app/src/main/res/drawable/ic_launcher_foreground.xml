@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- carte deschisa -->
+    <path android:fillColor="#FFF6DEC2" android:pathData="M30,38 L52,42 L52,74 L30,70 Z" />
+    <path android:fillColor="#FFF6DEC2" android:pathData="M56,42 L78,38 L78,70 L56,74 Z" />
+    <!-- randuri de text pe pagini -->
+    <path android:strokeColor="#FF7A4B1F" android:strokeWidth="2"
+        android:pathData="M35,48 L48,50.5 M35,54 L48,56.5 M35,60 L48,62.5 M60,50.5 L73,48 M60,56.5 L73,54 M60,62.5 L73,60" />
+</vector>

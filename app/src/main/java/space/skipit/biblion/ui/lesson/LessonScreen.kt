@@ -1,0 +1,206 @@
+package space.skipit.biblion.ui.lesson
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import space.skipit.biblion.audio.AudioPlayer
+import space.skipit.biblion.ui.common.MarkdownText
+import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.LocalFeedback
+
+@Composable
+fun LessonScreen(vm: LessonViewModel, audio: AudioPlayer, onClose: () -> Unit, onOpenReader: (String) -> Unit) {
+    val s by vm.state.collectAsStateWithLifecycle()
+    var confirmExit by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { if (s.phase == Phase.EXERCISES) confirmExit = true else onClose() }) {
+                Icon(Icons.Default.Close, contentDescription = "Închide")
+            }
+            when (s.phase) {
+                Phase.EXERCISES -> LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.weight(1f).padding(end = 16.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant)
+                else -> Text(s.lesson?.title ?: "", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            }
+        }
+        when (s.phase) {
+            Phase.LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Phase.THEORY -> TheoryPager(s, vm)
+            Phase.EXERCISES -> ExercisePage(s, vm, audio)
+            Phase.DONE -> Summary(s, onClose, onOpenReader)
+        }
+    }
+    if (confirmExit) {
+        AlertDialog(
+            onDismissRequest = { confirmExit = false },
+            title = { Text("Ieși din lecție?") },
+            text = { Text("Progresul din această lecție nu se salvează.") },
+            confirmButton = { TextButton(onClick = onClose) { Text("Ieși") } },
+            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Continuă lecția") } },
+        )
+    }
+}
+
+@Composable
+private fun TheoryPager(s: LessonState, vm: LessonViewModel) {
+    val lesson = s.lesson ?: return
+    val card = lesson.theory[s.theoryIndex]
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState(), reverseScrolling = false).padding(horizontal = 20.dp),
+        ) {
+            Text(
+                if (card.isVocab) "Cuvinte noi" else "Teorie · ${s.theoryIndex + 1}/${lesson.theory.size}",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(card.title, style = MaterialTheme.typography.headlineSmall, fontFamily = Gentium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(12.dp))
+            MarkdownText(card.body)
+            Spacer(Modifier.height(24.dp))
+        }
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (s.theoryIndex > 0) OutlinedButton(onClick = vm::prevTheory) { Text("Înapoi") }
+            else TextButton(onClick = vm::skipTheory) { Text("Sari la exerciții") }
+            Spacer(Modifier.weight(1f))
+            Button(onClick = vm::nextTheory) {
+                Text(if (s.theoryIndex + 1 < lesson.theory.size) "Înainte" else "Începe exercițiile")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer) {
+    val ex = s.current ?: return
+    val answer = remember(s.attempt) { AnswerState() }
+    var showWhy by remember(s.attempt) { mutableStateOf(false) }
+    val fb = LocalFeedback.current
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            val autoPlay = ex.type == "type" && ex.greek.isEmpty() || ex.kind == "audio_letter"
+            ExerciseHeader(ex, audio, autoPlay)
+            when (ex.type) {
+                "mc" -> MultipleChoice(ex, answer, s.checked, s.attempt)
+                "match" -> MatchPairs(ex, answer, audio, s.checked, s.attempt)
+                "type" -> TypeAnswer(ex, answer, s.strict, s.checked, s.attempt)
+                "bank" -> WordBank(ex, answer, s.checked, s.attempt)
+                else -> Text("Tip de exercițiu necunoscut: ${ex.type}")
+            }
+        }
+        // bara de jos: Verifica / rezultat
+        val bg = when {
+            !s.checked -> MaterialTheme.colorScheme.surface
+            s.lastCorrect -> fb.goodContainer
+            else -> fb.badContainer
+        }
+        Column(Modifier.fillMaxWidth().background(bg).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (s.checked) {
+                Text(
+                    if (s.lastCorrect) "Corect!" else "Nu chiar.",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (s.lastCorrect) fb.good else fb.bad,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (!s.lastCorrect && answer.correctText.isNotEmpty() && ex.type != "match") {
+                    Text("Răspuns corect: ${answer.correctText}", fontFamily = Gentium, fontSize = 19.sp)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (ex.why.isNotEmpty()) {
+                        OutlinedButton(onClick = { showWhy = true }) { Text("De ce?") }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Button(
+                        onClick = vm::next,
+                        colors = ButtonDefaults.buttonColors(containerColor = if (s.lastCorrect) fb.good else fb.bad),
+                    ) { Text("Continuă") }
+                }
+            } else {
+                Button(
+                    onClick = { vm.submit(answer.evaluate()) },
+                    enabled = answer.ready,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                ) { Text("Verifică", fontSize = 18.sp) }
+            }
+        }
+    }
+    if (showWhy) {
+        AlertDialog(
+            onDismissRequest = { showWhy = false },
+            title = { Text("De ce?") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(ex.why, fontFamily = Gentium, fontSize = 18.sp, lineHeight = 26.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showWhy = false }) { Text("Am înțeles") } },
+        )
+    }
+}
+
+@Composable
+private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) -> Unit) {
+    val total = s.lesson?.exercises?.size ?: 0
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text("Lecție terminată!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(16.dp))
+        Text("Corecte din prima: ${s.firstTryCorrect} din $total", style = MaterialTheme.typography.titleMedium)
+        Text("+${s.xpEarned} XP", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(8.dp))
+        if (!s.lesson?.vocab.isNullOrEmpty()) {
+            Text(
+                "Cuvintele noi au fost adăugate la Recapitulare.",
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(32.dp))
+        s.lesson?.reader?.let { ref ->
+            Button(onClick = { onOpenReader(ref) }, modifier = Modifier.fillMaxWidth()) { Text("Citește Ioan 1:1-5") }
+            Spacer(Modifier.height(8.dp))
+        }
+        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Continuă") }
+    }
+}

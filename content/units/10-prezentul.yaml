@@ -1,0 +1,239 @@
+id: u10
+title: Prezentul
+subtitle: λύω, prezent activ indicativ
+lessons:
+  - id: u10l1
+    title: Terminațiile prezentului
+    theory:
+      - title: Modelul λύω („a dezlega”)
+        body: |
+          | persoana | greacă | terminație | română |
+          | 1 sg. | λύω | -ω | (eu) dezleg |
+          | 2 sg. | λύεις | -εις | (tu) dezlegi |
+          | 3 sg. | λύει | -ει | (el, ea) dezleagă |
+          | 1 pl. | λύομεν | -ομεν | (noi) dezlegăm |
+          | 2 pl. | λύετε | -ετε | (voi) dezlegați |
+          | 3 pl. | λύουσι(ν) | -ουσι(ν) | (ei, ele) dezleagă |
+
+          Partea care rămâne neschimbată (λυ-) e **tema**; terminația arată **persoana** și **numărul**.
+      - title: În dicționar
+        body: |
+          Verbele apar în dicționar la **persoana 1 singular**: λύω „dezleg”. În română le traducem cu infinitivul: λέγω, „a zice”.
+
+          > Ca la εἰμί, -ουσι primește adesea ν mobil: λέγουσιν.
+    vocab: [λέγω, ἔχω, ἀκούω, πιστεύω]
+    allow: [λύω, λύεις, λύομεν, λύουσι]
+    exercises:
+      - verb: λέγει
+      - verb: ἔχω
+      - verb: ἀκούεις
+      - verb: πιστεύομεν
+      - verb: λέγετε
+      - verb: ἔχουσιν
+      - ending: {form: λέγεις, stem: λέγ, options: [ει, ομεν, ω]}
+      - ending: {form: ἀκούομεν, stem: ἀκού, options: [ετε, ουσιν, εις]}
+      - ending: {form: πιστεύουσιν, stem: πιστεύ, code: V-PAI-3P, options: [ομεν, ει, ετε]}
+      - ending: {form: ἔχει, stem: ἔχ, options: [εις, ω, ουσιν]}
+
+  - id: u10l2
+    title: Subiectul ascuns
+    theory:
+      - title: Nu e nevoie de „el”
+        body: |
+          Ca în română, subiectul e adesea **subînțeles** din terminație:
+
+          | greacă | română |
+          | λέγει | (el/ea) zice |
+          | πιστεύεις | (tu) crezi |
+          | γινώσκομεν | (noi) cunoaștem |
+
+          Când apare totuși un pronume (ἐγώ, σύ), e pentru **accent**: ἐγὼ λέγω, „**eu** vă spun” (nu altcineva).
+      - title: Subiect exprimat
+        body: |
+          Dacă subiectul e un substantiv, el stă în **nominativ**, iar verbul se acordă în persoană și număr:
+
+          ὁ πατὴρ ἀγαπᾷ τὸν υἱόν — „Tatăl iubește pe Fiul” (Ioan 3:35).
+
+          > Amintește-ți excepția de la neutru plural: τὰ πρόβατα ... ἀκούει — „oile ... ascultă” (subiect neutru plural, verb la singular).
+    vocab: [γινώσκω, γράφω, λαμβάνω, βλέπω, εὑρίσκω, θέλω]
+    exercises:
+      - verb: γινώσκομεν
+      - verb: γράφω
+      - verb: λαμβάνει
+      - verb: βλέπετε
+      - verb: θέλεις
+      - verb: εὑρίσκει
+      - verb: βλέπουσιν
+      - sentence:
+          gr: Θέλομεν ἀπὸ σοῦ σημεῖον ἰδεῖν
+          ref: mt 12:38
+          ro: ["vrem să vedem un semn de la tine"]
+          extra: [avem, ei]
+          why: 'Θέλομεν = „vrem” (θέλω, persoana 1 plural: subiectul „noi” e în terminație), ἀπὸ σοῦ = „de la tine”, σημεῖον = „un semn”, ἰδεῖν = „a vedea / să vedem”.'
+
+  - id: u10l3
+    title: Alte verbe în -ω
+    theory:
+      - title: Verbe noi
+        body: |
+          | verb | înseamnă |
+          | μένω | a rămâne |
+          | κρίνω | a judeca |
+          | βάλλω | a arunca |
+          | ἀποστέλλω | a trimite |
+          | ἐγείρω | a scula, a învia |
+          | μέλλω | a urma să |
+          | ἀποθνήσκω | a muri |
+
+          Toate se conjugă la prezent ca λύω: μένει („rămâne”), κρίνομεν („judecăm”).
+
+          > ἀπο-στέλλω = ἀπό („de la”) + στέλλω: „a trimite de la sine”. De aici „apostol”, „cel trimis”.
+    vocab: [μένω, κρίνω, βάλλω, ἀποστέλλω, ἐγείρω, μέλλω, ἀποθνήσκω]
+    allow: [κρίνομεν]
+    exercises:
+      - verb: μένει
+      - verb: κρίνω
+      - verb: μένετε
+      - verb: ἀποστέλλω
+      - verb: μέλλεις
+
+  - id: u10l4
+    title: Verbe contrase
+    theory:
+      - title: Când tema se termină în vocală
+        body: |
+          Unele verbe au tema terminată în **ε, α sau ο**: ποιέω („a face”), ἀγαπάω („a iubi”). Vocala se **contopește** cu terminația:
+
+          | formă de dicționar | forma reală | |
+          | ποιέω | ποιῶ | fac |
+          | ποιέει | ποιεῖ | face |
+          | ἀγαπάει | ἀγαπᾷ | iubește |
+
+          Dicționarul arată forma „necontrasă” (ποιέω), dar în text vei vedea forma contrasă (ποιῶ, ποιεῖ). Regulile complete le înveți după v1; acum învață sensul.
+      - title: Verbe contrase frecvente
+        body: |
+          | verb | înseamnă |
+          | ποιέω | a face |
+          | λαλέω | a vorbi |
+          | ἀγαπάω | a iubi |
+          | ζάω | a trăi |
+          | ζητέω | a căuta |
+          | καλέω | a chema |
+          | ὁράω | a vedea |
+
+          ὁ πατὴρ ἀγαπᾷ τὸν υἱόν — „Tatăl iubește pe Fiul”.
+    vocab: [ποιέω, λαλέω, ἀγαπάω, ζάω, ζητέω, καλέω, ὁράω]
+    allow: [ἀγαπάει, ποιέει]
+    exercises:
+      - verb: {form: ποιεῖ, code: V-PAI-3S}
+      - verb: λαλῶ
+      - verb: {form: ἀγαπᾷ, code: V-PAI-3S}
+      - verb: ζητεῖτε
+      - sentence:
+          gr: ὁ πατὴρ ἀγαπᾷ τὸν υἱόν
+          ref: jo 3:35
+          ro: ["Tatăl iubește pe Fiul", "Tatăl îl iubește pe Fiul"]
+          extra: [Dumnezeu, are]
+
+  - id: u10l5
+    title: Verbe „deponente”
+    theory:
+      - title: Formă de mediu, sens activ
+        body: |
+          Unele verbe foarte frecvente se termină în **-ομαι** în loc de -ω, dar au sens obișnuit, activ. Se numesc **deponente**:
+
+          | verb | înseamnă |
+          | γίνομαι | a deveni, a se face, a fi |
+          | ἔρχομαι | a veni |
+          | ἐξέρχομαι | a ieși |
+          | εἰσέρχομαι | a intra |
+          | ἀπέρχομαι | a pleca |
+          | δύναμαι | a putea |
+          | πορεύομαι | a merge |
+          | ἀποκρίνομαι | a răspunde |
+
+          Terminațiile lor (-ομαι, -ῃ, -εται...) le înveți după v1. Reține: ἔρχεται = „vine”.
+      - title: Familii de cuvinte
+        body: |
+          Cu prepoziții se formează verbe noi:
+
+          | prepoziție | + ἔρχομαι | înseamnă |
+          | ἐκ (din) | ἐξέρχομαι | a ieși |
+          | εἰς (în) | εἰσέρχομαι | a intra |
+          | ἀπό (de la) | ἀπέρχομαι | a pleca |
+
+          Același lucru în română: a **ieși**, a **intra**, a **pleca** sunt verbe diferite, dar în greacă se vede legătura.
+    vocab: [γίνομαι, ἔρχομαι, ἐξέρχομαι, εἰσέρχομαι, ἀπέρχομαι, δύναμαι, πορεύω, ἀποκρίνω]
+    allow: [ἀποκρίνομαι]
+    exercises:
+      - mc:
+          q: Ce înseamnă ἐξέρχομαι (ἐκ + ἔρχομαι)?
+          options: [a ieși, a intra, a pleca, a veni]
+          answer: a ieși
+          why: ἐκ (ἐξ) = „din” + ἔρχομαι = „a veni / a merge” → „a ieși”.
+      - mc:
+          q: Ce înseamnă εἰσέρχομαι (εἰς + ἔρχομαι)?
+          options: [a intra, a ieși, a pleca, a răspunde]
+          answer: a intra
+          why: εἰς = „în” + ἔρχομαι → „a intra”.
+
+  - id: u10l6
+    title: Verbe în -μι și εἶδον
+    theory:
+      - title: O altă familie
+        body: |
+          Câteva verbe foarte frecvente se termină în **-μι** (ca εἰμί). Au conjugarea lor, pe care o vei învăța după v1:
+
+          | verb | înseamnă |
+          | δίδωμι | a da |
+          | παραδίδωμι | a preda, a da în mâinile |
+          | ἵστημι | a sta, a așeza |
+          | ἀφίημι | a lăsa, a ierta |
+
+          > ἀφίημι are două sensuri înrudite: „a lăsa (în urmă)” și „a ierta” (a lăsa păcatul).
+      - title: „A vedea” și „a ști”
+        body: |
+          οἶδα („știu”) și εἶδον („am văzut”) apar în dicționare sub aceeași lemă: εἴδω. De aceea lema are două sensuri: **a ști** și **a vedea**.
+
+          οἴδαμεν ὅτι ... = „știm că ...”.
+    vocab: [δίδωμι, παραδίδωμι, ἵστημι, ἀφίημι, εἴδω]
+    exercises:
+      - mc:
+          q: Ce înseamnă ἀφίημι în „ἀφίενταί σου αἱ ἁμαρτίαι” (Luca 5:20)?
+          options: [a ierta, a da, a sta, a vedea]
+          answer: a ierta
+          why: 'ἀφίημι înseamnă „a lăsa” și „a ierta”. Aici: „păcatele tale sunt iertate”.'
+
+  - id: u10l7
+    title: Recapitulare prezent
+    theory:
+      - title: Pe scurt
+        body: |
+          | terminație | persoana | exemplu |
+          | -ω | eu | λέγω |
+          | -εις | tu | λέγεις |
+          | -ει | el, ea | λέγει |
+          | -ομεν | noi | λέγομεν |
+          | -ετε | voi | λέγετε |
+          | -ουσι(ν) | ei, ele | λέγουσιν |
+
+          Dacă recunoști aceste șase terminații, poți analiza mii de forme din Noul Testament.
+    exercises:
+      - verb: λέγουσιν
+      - verb: ἀκούω
+      - verb: γινώσκεις
+      - verb: λαμβάνομεν
+      - verb: πιστεύει
+      - verb: θέλετε
+      - sentence:
+          gr: Σὺ πιστεύεις ὅτι εἷς ἐστὶν ὁ θεός
+          ref: jm 2:19
+          ro: ["Tu crezi că Dumnezeu este unul", "Tu crezi că este un singur Dumnezeu"]
+          extra: [eu, cunoaștem]
+      - sentence:
+          gr: οἴδαμεν ὅτι ἐκ τοῦ θεοῦ ἐσμεν
+          dir: ro_gr
+          ref: 1jo 5:19
+          ro: ["știm că suntem din Dumnezeu"]
+          extra: [εἰσίν, ἀπό]
+          why: 'οἴδαμεν = „știm”, ὅτι = „că”, ἐκ τοῦ θεοῦ = „din Dumnezeu” (ἐκ + genitiv), ἐσμεν = „suntem” (εἰμί, persoana 1 plural).'

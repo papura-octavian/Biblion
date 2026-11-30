@@ -1,0 +1,75 @@
+# Third-Party Notices
+
+Biblion include date și resurse din sursele de mai jos. Datele au fost pregătite
+în proiectul [Verset-Finder](https://github.com/papura-octavian/Verset-Finder) și
+convertite pentru Biblion de `tools/build_content.py` în `app/src/main/assets/content.db`.
+Aceleași atribuiri apar în aplicație, în ecranul **Setări → Despre Biblion și surse**,
+și în panoul fiecărui cuvânt din **Citire**.
+
+## 1. Textul grecesc al Noului Testament: Nestle 1904
+
+- **Text:** Eberhard Nestle, *Novum Testamentum Graece* (1904), text de bază realizat
+  de Diego Renato dos Santos, prin https://github.com/biblicalhumanities/Nestle1904
+  (`morph/Nestle1904.csv`).
+- **Statut:** textul Nestle 1904 este în **domeniul public**.
+- **Modificări:** câteva versete realiniate la versificarea KJV/RCCV (Fapte 19:40–41,
+  2 Corinteni 13:12–14, 3 Ioan 14–15, Apocalipsa 12:18/13:1); finalul scurt al lui
+  Marcu nu este inclus. În Biblion se păstrează doar Noul Testament.
+
+## 2. Lemele și morfologia: adnotările Nestle1904
+
+- **Sursă:** https://github.com/biblicalhumanities/Nestle1904 (Ulrik Sandborg-Petersen
+  și colaboratorii).
+- **Licență:** **CC0 1.0** (domeniu public).
+- **Modificări:** codurile morfologice (sistemul Robinson) sunt traduse în descrieri
+  în limba română de `tools/morph.py`.
+
+## 3. Lexiconul: STEPBible TBESG
+
+- **Sursă:** STEPBible, „Translators Brief lexicon of Extended Strongs for Greek”
+  (TBESG), Tyndale House, Cambridge, https://github.com/STEPBible/STEPBible-Data.
+- **Licență:** **Creative Commons Attribution 4.0 (CC BY 4.0)**,
+  https://creativecommons.org/licenses/by/4.0/
+- **Modificări:** păstrate doar lemele din NT; sensurile scurte traduse în română
+  (Verset-Finder, `scripts/data/glosses-ro.tsv`); câteva sensuri completate sau
+  scurtate în `content/glosses.yaml`; explicațiile de fond în română
+  (`scripts/data/explicatii-ro.txt`) sunt scrise de autorul Verset-Finder.
+
+## 4. Traducerea românească: Cornilescu (RCCV)
+
+- **Traducere:** Romanian Corrected Cornilescu Version (RCCV), ediția corectată a
+  traducerii Dumitru Cornilescu (1924), versiunea 2013-09-09.
+- **Sursă:** eBible.org (`ron-rccv`).
+- **Statut:** **domeniu public**: conform eBible.org, textul „is in the public domain
+  and may be copied and distributed freely”.
+- **Modificări:** în Biblion se păstrează doar Noul Testament; literele ş/ţ (cu
+  sedilă) sunt înlocuite cu ș/ț (cu virgulă).
+
+## 5. Fontul: Gentium Plus
+
+- **Font:** Gentium Plus 6.200, SIL International, https://software.sil.org/gentium/
+- **Licență:** **SIL Open Font License 1.1**; textul licenței e în
+  `licenses/OFL-GentiumPlus.txt`.
+
+## 6. Audio
+
+Audio-ul (litere, vocabular, Ioan 1:1-5) este generat local, o singură dată, cu
+`tools/audio/generate.py`. Vocea folosită și licența ei sunt scrise în
+`tools/out/audio_manifest.json` după generare. Detalii și comparația vocilor:
+README, secțiunea „Audio”.
+
+- **Vocea:** Piper `el_GR-joy-medium` (https://huggingface.co/rhasspy/piper-voices),
+  antrenată pe înregistrările vorbitoarei **Chara Kaltsou**, licență
+  **Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0)**,
+  https://creativecommons.org/licenses/by-nc/4.0/
+- **Consecință:** fișierele audio din `app/src/main/assets/audio/` sunt sub CC BY-NC 4.0,
+  nu sub MIT. Biblion e gratuit și fără reclame, deci folosirea e necomercială. Cine
+  refolosește proiectul comercial trebuie să regenereze audio-ul cu altă voce
+  (`tools/audio/generate.py --voice espeak`).
+- Motorul Piper (`piper-tts`, GPL-3.0) e folosit doar pe PC-ul autorului și nu e inclus
+  în aplicație.
+
+## 7. Biblioteci Android
+
+AndroidX (Jetpack Compose, Room, DataStore, Navigation, Lifecycle, Media3 ExoPlayer),
+licență **Apache 2.0**.

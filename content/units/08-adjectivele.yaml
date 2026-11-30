@@ -1,0 +1,116 @@
+id: u08
+title: Adjectivele
+subtitle: ἀγαθός și acordul cu substantivul
+lessons:
+  - id: u08l1
+    title: ἀγαθός
+    theory:
+      - title: Trei genuri, aceleași terminații
+        body: |
+          Adjectivele de tipul ἀγαθός („bun”) au forme pentru toate cele trei genuri. Ele folosesc terminațiile pe care **le știi deja**:
+
+          | caz | masculin (ca λόγος) | feminin (ca γραφή) | neutru (ca ἔργον) |
+          | N sg. | ἀγαθός | ἀγαθή | ἀγαθόν |
+          | G sg. | ἀγαθοῦ | ἀγαθῆς | ἀγαθοῦ |
+          | D sg. | ἀγαθῷ | ἀγαθῇ | ἀγαθῷ |
+          | A sg. | ἀγαθόν | ἀγαθήν | ἀγαθόν |
+          | N pl. | ἀγαθοί | ἀγαθαί | ἀγαθά |
+          | G pl. | ἀγαθῶν | ἀγαθῶν | ἀγαθῶν |
+          | D pl. | ἀγαθοῖς | ἀγαθαῖς | ἀγαθοῖς |
+          | A pl. | ἀγαθούς | ἀγαθάς | ἀγαθά |
+
+          De aceea se numesc adjective „**2-1-2**”: declinarea 2, apoi 1, apoi 2.
+      - title: Când femininul are α
+        body: |
+          Dacă înaintea terminației stă ε, ι sau ρ, femininul are **α** (ca ἡμέρα): ἅγιος, ἁγία, ἅγιον („sfânt”); νεκρός, νεκρά, νεκρόν („mort”).
+
+          Τὸ Πνεῦμα τὸ Ἅγιον — „Duhul Sfânt” (neutru, pentru că πνεῦμα e neutru).
+    vocab: [ἀγαθός, ἅγιος, νεκρός, ἄλλος, ἴδιος]
+    allow: [ἀγαθαί, ἀγαθοί, ἀγαθαῖς]
+    exercises:
+      - parse: {form: ἀγαθή, ask: cgn}
+      - parse: {form: ἀγαθόν, code: A-ASM, ask: cgn}
+      - parse: {form: ἀγαθῆς, ask: cgn}
+      - parse: {form: ἁγίου, code: A-GSN, ask: cgn}
+      - ending: {form: ἀγαθήν, stem: ἀγαθ, options: [όν, ῆς, ή]}
+      - ending: {form: ἀγαθοῦ, stem: ἀγαθ, code: A-GSM, options: [ῆς, ός, ῷ]}
+      - parse: {form: νεκρῶν, ask: case}
+
+  - id: u08l2
+    title: Acordul
+    theory:
+      - title: Adjectivul se potrivește cu substantivul
+        body: |
+          Adjectivul are **același gen, caz și număr** ca substantivul pe care îl descrie (ca în română: „om bun”, „femeie bună”).
+
+          | greacă | română |
+          | ὁ ἀγαθὸς ἄνθρωπος | omul cel bun |
+          | ἡ ἀγαθὴ ὁδός | calea cea bună |
+          | τὸ ἀγαθὸν ἔργον | lucrarea cea bună |
+
+          > Terminațiile nu trebuie să arate la fel! ἀγαθὴ ὁδός: adjectivul are -η (feminin), substantivul -ος (dar e feminin). Contează genul, nu aspectul.
+      - title: Atributiv sau predicativ
+        body: |
+          Poziția articolului schimbă sensul:
+
+          | greacă | poziție | română |
+          | ὁ ἀγαθὸς λόγος | atributivă | cuvântul cel bun |
+          | ὁ λόγος ὁ ἀγαθός | atributivă | cuvântul cel bun |
+          | ὁ λόγος ἀγαθός | predicativă | cuvântul **este** bun |
+
+          Când adjectivul **nu are articol** înaintea lui, dar substantivul are, înțelegi „este”: ἅγιος ὁ νόμος, „legea este sfântă” (Romani 7:12).
+    vocab: [μέγας, πολύς, πᾶς, Ἰουδαῖος]
+    allow: [ἀγαθοὶ]
+    exercises:
+      - mc:
+          q: Care formă se potrivește? ἡ ___ ὁδός („calea cea bună”)
+          options: [ἀγαθὴ, ἀγαθὸς, ἀγαθὸν]
+          answer: ἀγαθὴ
+          why: 'ὁδός e feminin (articolul ἡ), deci adjectivul trebuie să fie feminin: ἀγαθή. Terminația -ος a lui ὁδός nu contează; contează genul.'
+      - mc:
+          q: Care formă se potrivește? τὸ ___ ἔργον („lucrarea cea bună”)
+          options: [ἀγαθὸν, ἀγαθὴ, ἀγαθοὶ]
+          answer: ἀγαθὸν
+          why: ἔργον e neutru (τό), nominativ singular, deci adjectivul e ἀγαθόν.
+      - mc:
+          q: Ce înseamnă ἅγιος ὁ νόμος?
+          gr: ἅγιος ὁ νόμος
+          options: [legea este sfântă, legea cea sfântă, sfânta lege a lui]
+          answer: legea este sfântă
+          why: 'Adjectivul ἅγιος nu are articol în fața lui, iar νόμος are. Asta e poziția predicativă: „legea este sfântă” (Romani 7:12).'
+      - parse: {form: μεγάλη, ask: cgn}
+      - parse: {form: πολλοί, ask: cgn}
+      - sentence:
+          gr: ὁ μὲν νόμος ἅγιος
+          ref: rm 7:12
+          ro: ["legea este sfântă"]
+          extra: [omul, bun]
+          why: 'ὁ νόμος = „legea”, ἅγιος = „sfântă” (predicativ: fără articol, deci „este sfântă”). μέν e o particulă de legătură („deci, pe de o parte”), care nu se traduce aici.'
+
+  - id: u08l3
+    title: Numerale și „nimeni”
+    theory:
+      - title: Unu, doi, nimeni
+        body: |
+          | cuvânt | înseamnă |
+          | εἷς, μία, ἕν | unu, una |
+          | δύο | doi, două |
+          | οὐδείς, οὐδεμία, οὐδέν | nimeni, nimic |
+
+          οὐδείς = οὐδέ („nici”) + εἷς („unul”): „nici unul”.
+
+          > ἕν („unu”, neutru) se deosebește de ἐν („în”) prin spiritul aspru și accent.
+      - title: Exemplu din Ioan 1:3
+        body: |
+          χωρὶς αὐτοῦ ἐγένετο οὐδὲ ἕν — „fără el nu s-a făcut nici un (lucru)”.
+
+          οὐδὲ ἕν = „nici măcar unul”: Ioan îl desparte în două cuvinte ca să-l sublinieze.
+    vocab: [εἷς, δύο, οὐδείς]
+    exercises:
+      - parse: {form: μία, ask: gender}
+      - parse: {form: ἕν, code: A-NSN, ask: gender}
+      - mc:
+          q: Ce înseamnă οὐδέν?
+          options: [nimic, unu, doi, totul]
+          answer: nimic
+          why: 'οὐδέν este neutrul lui οὐδείς: „nimic” (οὐδέ „nici” + ἕν „unu”).'

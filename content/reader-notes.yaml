@@ -1,0 +1,8 @@
+# Explicatii afisate in panoul cuvantului din Citire, pentru forme care nu se
+# predau in v1. Cheia: "forma" exacta din text sau "G1234|COD" (lema + cod morfologic).
+# Pentru celelalte forme nepredate aplicatia afiseaza automat o nota generala.
+
+"G1510|V-IAI-3S": "ἦν este forma de trecut (imperfect) a lui εἰμί: „era”. O vei învăța mai târziu; până atunci, reține ἦν = era."
+"G1096|V-2ADI-3S": "ἐγένετο este aoristul lui γίνομαι: „s-a făcut, a luat ființă”. Aoristul privește acțiunea ca întreg; îl vei învăța mai târziu."
+"G1096|V-2RAI-3S": "γέγονεν este perfectul lui γίνομαι: „s-a făcut (și există acum)”. Perfectul arată un rezultat care durează; îl vei învăța mai târziu."
+"G2638|V-2AAI-3S": "κατέλαβεν este aoristul lui καταλαμβάνω: „a apucat, a cuprins; a biruit”. Cornilescu: „n-a biruit-o”. Îl vei învăța mai târziu."

@@ -1,0 +1,53 @@
+# Construieste APK-ul semnat cand se publica un tag de forma v1.0.0
+# si il ataseaza la GitHub Release-ul cu acelasi nume.
+#
+# Secrete necesare (Settings -> Secrets and variables -> Actions):
+#   BIBLION_KEYSTORE_BASE64     keystore-ul release, codat base64
+#   BIBLION_KEYSTORE_PASSWORD   parola keystore-ului
+#   BIBLION_KEY_ALIAS           aliasul cheii
+#   BIBLION_KEY_PASSWORD        parola cheii
+# Continutul (content.db + audio) e deja in repo, deci CI-ul nu are nevoie de Verset-Finder.
+name: Release APK
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pregateste keystore-ul
+        run: echo "${{ secrets.BIBLION_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Construieste APK-ul release
+        env:
+          BIBLION_KEYSTORE: ${{ runner.temp }}/release.jks
+          BIBLION_KEYSTORE_PASSWORD: ${{ secrets.BIBLION_KEYSTORE_PASSWORD }}
+          BIBLION_KEY_ALIAS: ${{ secrets.BIBLION_KEY_ALIAS }}
+          BIBLION_KEY_PASSWORD: ${{ secrets.BIBLION_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-configuration-cache
+
+      - name: Redenumeste APK-ul
+        run: |
+          set -e
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -f "$APK" || { echo "APK-ul nu e semnat: verifica secretele"; exit 1; }
+          cp "$APK" "Biblion-${GITHUB_REF_NAME}.apk"
+
+      - name: Publica in GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Biblion-${{ github.ref_name }}.apk

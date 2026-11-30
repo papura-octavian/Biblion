@@ -1,0 +1,159 @@
+id: u13
+title: Ioan 1:1-5
+subtitle: Citești primul tău text din Noul Testament
+lessons:
+  - id: u13l1
+    title: Versetul 1
+    theory:
+      - title: Ioan 1:1
+        body: |
+          Ἐν ἀρχῇ ἦν ὁ Λόγος, καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν, καὶ Θεὸς ἦν ὁ Λόγος.
+
+          | greacă | analiză | română |
+          | Ἐν ἀρχῇ | ἐν + dativ | la început |
+          | ἦν | εἰμί, imperfect, pers. 3 sg. | era |
+          | ὁ Λόγος | nominativ: subiectul | Cuvântul |
+          | πρὸς τὸν Θεόν | πρός + acuzativ | cu Dumnezeu |
+          | Θεὸς ἦν ὁ Λόγος | nume predicativ fără articol | Cuvântul era Dumnezeu |
+      - title: ἦν, trecutul lui εἰμί
+        body: |
+          ἦν este **imperfectul** lui εἰμί: „era”. Imperfectul descrie o stare care dura în trecut. Îl vei studia după v1; acum recunoaște-l: **ἦν = era**.
+      - title: De ce „Cuvântul era Dumnezeu” și nu invers?
+        body: |
+          În Θεὸς ἦν ὁ Λόγος, ambele cuvinte sunt la nominativ. Care e subiectul? Cel **cu articol**: ὁ Λόγος. Θεός, fără articol, e ce se spune despre subiect.
+
+          De aceea traducem: „Cuvântul era Dumnezeu”. Θεός stă primul pentru **accent**: „Dumnezeu era Cuvântul” (în natura Lui).
+    vocab: []
+    exercises:
+      - parse: {form: ἀρχῇ, ask: case, context: "Ἐν ἀρχῇ"}
+      - parse: {form: Λόγος, ask: case, context: "ἦν ὁ Λόγος"}
+      - parse: {form: Θεόν, ask: case, context: "πρὸς τὸν Θεόν"}
+      - mc:
+          q: Ce înseamnă ἦν?
+          options: [era, este, va fi, sunt]
+          answer: era
+          why: 'ἦν este imperfectul lui εἰμί, persoana a 3-a singular: „era” (cod Nestle1904 V-IAI-3S).'
+      - mc:
+          q: În Θεὸς ἦν ὁ Λόγος, care e subiectul?
+          options: [ὁ Λόγος, Θεὸς]
+          answer: ὁ Λόγος
+          fixed: true
+          why: 'Când ambele cuvinte sunt la nominativ, subiectul este cel cu articol: ὁ Λόγος. Deci „Cuvântul era Dumnezeu”.'
+      - sentence:
+          gr: Ἐν ἀρχῇ ἦν ὁ Λόγος
+          ref: jo 1:1
+          ro: ["La început era Cuvântul"]
+          extra: [Dumnezeu, este]
+      - sentence:
+          gr: καὶ Θεὸς ἦν ὁ Λόγος
+          ref: jo 1:1
+          ro: ["și Cuvântul era Dumnezeu"]
+          extra: [cu, lumina]
+      - listen: Λόγος
+
+  - id: u13l2
+    title: Versetele 2-3
+    theory:
+      - title: Ioan 1:2-3
+        body: |
+          Οὗτος ἦν ἐν ἀρχῇ πρὸς τὸν Θεόν. πάντα δι’ αὐτοῦ ἐγένετο, καὶ χωρὶς αὐτοῦ ἐγένετο οὐδὲ ἕν ὃ γέγονεν.
+
+          | greacă | analiză | română |
+          | Οὗτος | demonstrativ, nominativ | el (acesta) |
+          | πάντα | πᾶς, neutru plural | toate |
+          | δι’ αὐτοῦ | διά + genitiv | prin el |
+          | ἐγένετο | γίνομαι, aorist | s-a făcut |
+          | χωρὶς αὐτοῦ | χωρίς + genitiv | fără el |
+          | οὐδὲ ἕν | | nici un (lucru) |
+          | ὃ γέγονεν | ὅς + γίνομαι, perfect | care s-a făcut |
+      - title: Două forme noi
+        body: |
+          **ἐγένετο** = aorist de la γίνομαι: „s-a făcut, a luat ființă” (o acțiune văzută ca întreg).
+
+          **γέγονεν** = perfect de la γίνομαι: „s-a făcut (și există)” — rezultatul durează.
+
+          > Le vei învăța după v1. Acum, reține sensul: ἐγένετο „s-a făcut”, γέγονεν „s-a făcut (și este)”.
+
+          Subiectul neutru plural πάντα („toate”) are verbul la singular (ἐγένετο), cum ai învățat la ἔργον.
+    exercises:
+      - parse: {form: αὐτοῦ, ask: case, code: P-GSM, context: "δι’ αὐτοῦ"}
+      - parse: {form: πάντα, ask: cgn, code: A-NPN, context: "πάντα δι’ αὐτοῦ ἐγένετο"}
+      - mc:
+          q: Ce înseamnă ἐγένετο?
+          options: [s-a făcut, era, este, va fi]
+          answer: s-a făcut
+          why: 'ἐγένετο este aoristul lui γίνομαι (cod V-2ADI-3S): „s-a făcut, a luat ființă”.'
+      - sentence:
+          gr: πάντα δι’ αὐτοῦ ἐγένετο
+          ref: jo 1:3
+          ro: ["toate s-au făcut prin el", "toate lucrurile au fost făcute prin el"]
+          extra: [fără, era]
+      - sentence:
+          gr: Οὗτος ἦν ἐν ἀρχῇ πρὸς τὸν Θεόν
+          dir: ro_gr
+          ref: jo 1:2
+          ro: ["El era la început cu Dumnezeu"]
+          extra: [εἰς, Λόγος]
+
+  - id: u13l3
+    title: Versetele 4-5
+    theory:
+      - title: Ioan 1:4-5
+        body: |
+          ἐν αὐτῷ ζωὴ ἦν, καὶ ἡ ζωὴ ἦν τὸ φῶς τῶν ἀνθρώπων· καὶ τὸ φῶς ἐν τῇ σκοτίᾳ φαίνει, καὶ ἡ σκοτία αὐτὸ οὐ κατέλαβεν.
+
+          | greacă | analiză | română |
+          | ἐν αὐτῷ | ἐν + dativ | în el |
+          | ζωὴ ἦν | | era viață |
+          | τὸ φῶς τῶν ἀνθρώπων | genitiv plural | lumina oamenilor |
+          | ἐν τῇ σκοτίᾳ | ἐν + dativ | în întuneric |
+          | φαίνει | prezent, pers. 3 sg. | luminează |
+          | ἡ σκοτία | nominativ: subiect | întunericul |
+          | αὐτὸ | acuzativ neutru (= τὸ φῶς) | pe ea (lumina) |
+          | οὐ κατέλαβεν | aorist de la καταλαμβάνω | n-a biruit-o / n-a cuprins-o |
+      - title: κατέλαβεν
+        body: |
+          καταλαμβάνω înseamnă „a apuca, a prinde”: și „a înțelege” (a cuprinde cu mintea), și „a birui” (a pune mâna pe ceva).
+
+          Cornilescu traduce „întunericul n-a biruit-o”. Ambele sensuri sunt posibile; Ioan poate să se fi gândit la amândouă.
+
+          > φαίνει e la **prezent** (o știi deja: -ει = el/ea): lumina **luminează** acum, încă.
+    vocab: [σκοτία, φαίνω, καταλαμβάνω]
+    exercises:
+      - verb: {form: φαίνει, context: "τὸ φῶς ἐν τῇ σκοτίᾳ φαίνει"}
+      - parse: {form: ἀνθρώπων, context: "τὸ φῶς τῶν ἀνθρώπων"}
+      - parse: {form: σκοτίᾳ, context: "ἐν τῇ σκοτίᾳ"}
+      - parse: {form: αὐτὸ, ask: cgn, context: "ἡ σκοτία αὐτὸ οὐ κατέλαβεν"}
+      - sentence:
+          gr: καὶ τὸ φῶς ἐν τῇ σκοτίᾳ φαίνει
+          ref: jo 1:5
+          ro: ["și lumina luminează în întuneric", "și lumina strălucește în întuneric"]
+          extra: [viața, era]
+      - sentence:
+          gr: καὶ ἡ ζωὴ ἦν τὸ φῶς τῶν ἀνθρώπων
+          ref: jo 1:4
+          ro: ["și viața era lumina oamenilor"]
+          extra: [lumii, este]
+
+  - id: u13l4
+    title: Citește tot textul
+    reader: jo 1:1-5
+    theory:
+      - title: Felicitări!
+        body: |
+          Ai parcurs tot ce îți trebuie ca să citești Ioan 1:1-5 în original.
+
+          Deschide **Citire** și citește textul. Atinge orice cuvânt ca să vezi forma de dicționar, sensul și analiza gramaticală. Poți afișa și traducerea Cornilescu sub fiecare verset.
+
+          > Formele pe care nu le-ai învățat încă (ἦν, ἐγένετο, γέγονεν, κατέλαβεν) au o explicație în panou. Nu te opri la ele: citește mai departe.
+    exercises:
+      - sentence:
+          gr: καὶ ἡ σκοτία αὐτὸ οὐ κατέλαβεν
+          ref: jo 1:5
+          ro: ["și întunericul n-a biruit-o", "și întunericul nu a cuprins-o"]
+          extra: [lumina, luminează]
+      - mc:
+          q: Cine e „Cuvântul” (ὁ Λόγος) din Ioan 1?
+          options: [Isus Hristos, Ioan Botezătorul, Legea, Moise]
+          answer: Isus Hristos
+          why: 'Ioan 1:14 spune: „Și Cuvântul S-a făcut trup” (ὁ Λόγος σὰρξ ἐγένετο). Cuvântul e Isus Hristos.'

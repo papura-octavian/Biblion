@@ -1,0 +1,151 @@
+id: u02
+title: Accente, respirații, punctuație
+subtitle: Semnele mici de deasupra literelor și semnul întrebării „;”
+base_level: 2        # marcat ca terminat pentru cine „știe alfabetul și accentele”
+typing: false
+lessons:
+  - id: u02l1
+    title: Respirațiile
+    theory:
+      - title: Spiritul lin și spiritul aspru
+        body: |
+          Orice cuvânt care **începe cu o vocală** are deasupra ei o „respirație”:
+
+          | semn | nume | exemplu |
+          | ᾿ | spirit lin (spiritus lenis) | ἐν = **en** („în”) |
+          | ῾ | spirit aspru (spiritus asper) | ὁ = **o** („-ul”, articol) |
+
+          În greaca veche spiritul aspru însemna un **h** la început. În pronunția modernă **nu se mai pronunță**: ἡμέρα = **iméra** („zi”).
+      - title: De ce contează totuși?
+        body: |
+          Respirația face parte din scriere și uneori deosebește cuvinte:
+
+          | cuvânt | înseamnă |
+          | ἐν | în |
+          | ἕν | unu (neutru) |
+          | ὅ | care (neutru) |
+
+          La diftongi, semnul stă pe **a doua** vocală: οὐρανός, αὐτός, υἱός.
+
+          > Și ρ de la începutul cuvântului are spirit aspru: ῥῆμα = **ríma** („cuvânt, vorbă”).
+
+          > Când tastezi în aplicație, respirațiile și accentele **nu sunt obligatorii** (dacă nu activezi „verificare strictă” în Setări).
+    exercises:
+      - mc:
+          q: Cum se citește ὁ (articolul „-ul”)?
+          options: [o, ho, he, u]
+          answer: o
+          why: Spiritul aspru (῾) nu se pronunță în pronunția modernă, deci ὁ = o.
+      - mc:
+          q: Cum se citește ἡμέρα („zi”)?
+          options: [iméra, heméra, eméra, himéra]
+          answer: iméra
+          why: Spiritul aspru nu se pronunță, iar η se citește i, deci ἡμέρα = iméra.
+      - mc:
+          q: Ce semn este pe ὁ?
+          options: [spirit aspru, spirit lin, accent ascuțit, accent grav]
+          answer: spirit aspru
+          why: Semnul ῾ (deschis spre dreapta, ca un c întors) este spiritul aspru. Spiritul lin ᾿ arată ca un apostrof.
+      - mc:
+          q: Pe ce literă stă respirația în οὐρανός?
+          options: [υ, ο, ρ]
+          answer: υ
+          fixed: true
+          why: La diftongi (ου, αι, ει, αυ...) respirația și accentul se scriu pe a doua vocală.
+      - read: ἡμέρα
+      - read: ἐν
+      - read: ἁμαρτία
+      - read: ὁδός
+      - read: ῥῆμα
+      - read: υἱός
+
+  - id: u02l2
+    title: Accentele și iota subscris
+    theory:
+      - title: Trei accente, un singur efect
+        body: |
+          | semn | nume | exemplu |
+          | ά | accent ascuțit (acut) | λόγος |
+          | ὰ | accent grav | θεὸς (în frază) |
+          | ᾶ | accent circumflex | φῶς |
+
+          În pronunția modernă **toate trei** arată același lucru: **silaba accentuată**, adică pe care apeși vocea. φῶς = **fós** („lumină”).
+
+          > Accentul ascuțit de pe ultima silabă devine **grav** când urmează alt cuvânt: θεός, dar ὁ θεὸς ἀγάπη. Același cuvânt, altă grafie.
+      - title: Iota subscris
+        body: |
+          Uneori un ι mic se scrie **sub** α, η sau ω: ᾳ, ῃ, ῳ. Se numește **iota subscris** și **nu se pronunță**.
+
+          | scris | se citește |
+          | ἀρχῇ | arhí („la început”) |
+          | λόγῳ | lógo („cuvântului”) |
+          | ἡμέρᾳ | iméra („în ziua”) |
+
+          Iota subscris apare des în **dativ** (cazul pe care îl înveți în unitatea 4).
+    exercises:
+      - mc:
+          q: Cum se citește φῶς?
+          options: [fós, fos-os, fóos, pós]
+          answer: fós
+          why: Circumflexul (ῶ) arată doar silaba accentuată, ca accentul ascuțit. φ = f, ω = o, ς = s.
+      - mc:
+          q: Cum se citește λόγῳ?
+          options: [lógo, lógoi, logí, lógi]
+          answer: lógo
+          why: Iota subscris (ῳ) nu se pronunță, deci λόγῳ se citește lógo.
+      - mc:
+          q: θεός și θεὸς sunt...
+          options: [același cuvânt, cuvinte diferite]
+          answer: același cuvânt
+          fixed: true
+          why: Accentul ascuțit de pe ultima silabă devine grav când urmează alt cuvânt în frază. Cuvântul e același.
+      - read: ἀρχῇ
+      - read: φῶς
+      - read: λόγῳ
+      - read: Ἰησοῦς
+      - read: πνεῦμα
+      - read: ἡμέρᾳ
+
+  - id: u02l3
+    title: Punctuația
+    theory:
+      - title: Semnele de punctuație
+        body: |
+          | semn grecesc | înseamnă |
+          | . | punct |
+          | , | virgulă |
+          | ; | **semnul întrebării** (?) |
+          | · | punct și virgulă sau două puncte |
+          | ’ | apostrof: o vocală căzută (δι’ = διά) |
+
+          > Atenție: în greacă **;** este semnul întrebării! τίς ἐστιν; = „cine este?”
+      - title: Primul tău verset
+        body: |
+          Acum poți citi (fără să înțelegi încă tot) începutul Evangheliei după Ioan:
+
+          Ἐν ἀρχῇ ἦν ὁ Λόγος, καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν, καὶ Θεὸς ἦν ὁ Λόγος.
+
+          Se citește: **En arhí ín o Lógos, ke o Lógos ín pros ton Theón, ke Theós ín o Lógos.**
+
+          „La început era Cuvântul, și Cuvântul era cu Dumnezeu, și Cuvântul era Dumnezeu.” (Ioan 1:1)
+    exercises:
+      - mc:
+          q: Ce înseamnă semnul „;” la sfârșitul unei propoziții grecești?
+          options: [semnul întrebării, punct și virgulă, punct, două puncte]
+          answer: semnul întrebării
+          why: În greacă „;” este semnul întrebării. Punctul și virgula se scrie „·” (punct sus).
+      - mc:
+          q: Ce înseamnă „·” (punctul de sus)?
+          options: [punct și virgulă / două puncte, semnul întrebării, sfârșit de capitol, punct]
+          answer: punct și virgulă / două puncte
+          why: Punctul de sus (ano teleia) are rolul lui „;” sau „:” din română.
+      - mc:
+          q: Care propoziție este o întrebare?
+          gr: ""
+          options: ["τίς ἐστιν;", "οὗτός ἐστιν·", "ἐστιν."]
+          answer: "τίς ἐστιν;"
+          why: Propoziția care se termină cu „;” este o întrebare. τίς ἐστιν; = „cine este?”
+      - read: Λόγος
+      - read: Θεόν
+      - read: πρὸς
+      - read: ἦν

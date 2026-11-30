@@ -1,0 +1,95 @@
+package space.skipit.biblion.data
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import java.io.File
+
+/**
+ * Continutul aplicatiei (text NT, lexicon, morfologie, lectii): o baza SQLite
+ * construita de tools/build_content.py si livrata read-only in assets.
+ *
+ * De ce SQLite simplu si nu Room createFromAsset: continutul e doar citit, iar
+ * Room ar lega schema pipeline-ului Python de entitatile Kotlin (orice coloana
+ * noua ar cere migrari). Progresul utilizatorului sta separat, in Room (UserDb).
+ */
+class ContentDb(context: Context) {
+    private val db: SQLiteDatabase
+
+    init {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        val dir = File(context.noBackupFilesDir, "content").apply { mkdirs() }
+        val target = File(dir, "content-${info.lastUpdateTime}.db")
+        if (!target.exists()) {
+            dir.listFiles()?.forEach { it.delete() }
+            val tmp = File(dir, "tmp.db")
+            context.assets.open("content.db").use { input ->
+                tmp.outputStream().use { input.copyTo(it) }
+            }
+            tmp.renameTo(target)
+        }
+        db = SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READONLY)
+    }
+
+    private inline fun <T> query(sql: String, vararg args: String, row: (android.database.Cursor) -> T): List<T> =
+        db.rawQuery(sql, args).use { c ->
+            val out = ArrayList<T>(c.count)
+            while (c.moveToNext()) out += row(c)
+            out
+        }
+
+    fun units(): List<UnitInfo> = query("SELECT id, ord, title, subtitle, base_level FROM unit ORDER BY ord") {
+        UnitInfo(it.getString(0), it.getInt(1), it.getString(2), it.getString(3), it.getInt(4))
+    }
+
+    fun lessons(): List<LessonMeta> =
+        query("SELECT id, unit, ord, gord, title, base_level FROM lesson ORDER BY gord") {
+            LessonMeta(it.getString(0), it.getString(1), it.getInt(2), it.getInt(3), it.getString(4), it.getInt(5))
+        }
+
+    fun lesson(id: String): Lesson? =
+        query("SELECT json FROM lesson WHERE id = ?", id) { Lesson.fromJson(it.getString(0)) }.firstOrNull()
+
+    fun allLessons(): List<Lesson> = query("SELECT json FROM lesson ORDER BY gord") { Lesson.fromJson(it.getString(0)) }
+
+    fun books(): List<Book> = query("SELECT id, abbrev, name, chapters FROM book ORDER BY id") {
+        Book(it.getInt(0), it.getString(1), it.getString(2), it.getInt(3))
+    }
+
+    fun chapter(book: Int, chapter: Int): List<Verse> = query(
+        "SELECT verse, gr, ro, words, audio FROM verse WHERE book = ? AND chapter = ? ORDER BY verse",
+        book.toString(), chapter.toString(),
+    ) { c ->
+        val words = c.getString(3).split(' ').filter { it.isNotEmpty() }.map {
+            val p = it.split('|')
+            WordRef(p[0], p.getOrElse(1) { "" })
+        }
+        Verse(c.getInt(0), c.getString(1), c.getString(2), words, c.getString(4))
+    }
+
+    fun lemma(key: String): LemmaInfo? = query(
+        "SELECT key, lemma, pron, gloss, expl, freq, pos, dict, audio FROM lemma WHERE key = ?", key,
+    ) { LemmaInfo(it.getString(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4), it.getInt(5), it.getString(6), it.getString(7), it.getString(8)) }
+        .firstOrNull()
+
+    fun lemmas(keys: Collection<String>): Map<String, LemmaInfo> {
+        if (keys.isEmpty()) return emptyMap()
+        val ph = keys.joinToString(",") { "?" }
+        return query(
+            "SELECT key, lemma, pron, gloss, expl, freq, pos, dict, audio FROM lemma WHERE key IN ($ph)",
+            *keys.toTypedArray(),
+        ) { LemmaInfo(it.getString(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4), it.getInt(5), it.getString(6), it.getString(7), it.getString(8)) }
+            .associateBy { it.key }
+    }
+
+    fun morph(code: String): MorphInfo? =
+        query("SELECT ro, taught FROM morph WHERE code = ?", code) { MorphInfo(code, it.getString(0), it.getInt(1) == 1) }.firstOrNull()
+
+    fun form(form: String): FormInfo? =
+        query("SELECT pron, audio FROM form WHERE form = ?", form) { FormInfo(form, it.getString(0), it.getString(1)) }.firstOrNull()
+
+    fun note(key: String): String? = query("SELECT text FROM note WHERE key = ?", key) { it.getString(0) }.firstOrNull()
+
+    /** Vocabularul cursului, in ordinea predarii: cheie -> id lectie. */
+    fun vocab(): List<Pair<String, String>> =
+        query("SELECT key, lesson FROM vocab ORDER BY ord") { it.getString(0) to it.getString(1) }
+}
