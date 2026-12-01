@@ -1,6 +1,7 @@
 package space.skipit.biblion.ui.lesson
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -170,7 +171,18 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
             s.lastCorrect -> fb.goodContainer
             else -> fb.badContainer
         }
-        Column(Modifier.fillMaxWidth().background(bg).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // dupa verificare: un card cu colturi rotunjite, cu putin spatiu in jur (nu o banda pe toata latimea)
+        val card = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+        val panel = if (s.checked) {
+            val edge = if (s.lastCorrect) fb.good else fb.bad
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)
+                .clip(card).background(bg)
+                .border(1.dp, edge.copy(alpha = 0.35f), card)
+                .padding(horizontal = 18.dp, vertical = 16.dp)
+        } else {
+            Modifier.fillMaxWidth().background(bg).padding(16.dp)
+        }
+        Column(panel, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (s.checked) {
                 Text(
                     if (s.lastCorrect) "Corect" else "Nu chiar",
