@@ -163,7 +163,8 @@ fun AboutScreen(onBack: () -> Unit) {
         IconButton(onClick = onBack, modifier = Modifier.padding(4.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Înapoi") }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Despre Biblion", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Versiunea 1.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }
+            Text("Versiunea $version", color = MaterialTheme.colorScheme.onSurfaceVariant)
             MarkdownText(ABOUT.trim())
             OutlinedButton(onClick = { open("https://github.com/papura-octavian/Biblion") }, modifier = Modifier.fillMaxWidth()) { Text("Codul sursă pe GitHub") }
             OutlinedButton(onClick = { open("https://skipit.space") }, modifier = Modifier.fillMaxWidth()) { Text("skipit.space") }

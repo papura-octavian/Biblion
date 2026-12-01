@@ -1,53 +1,118 @@
-# Construieste APK-ul semnat cand se publica un tag de forma v1.0.0
-# si il ataseaza la GitHub Release-ul cu acelasi nume.
+# La fiecare push pe main: calculeaza versiunea noua, construieste APK-ul semnat
+# si publica un GitHub Release (cu tag-ul vX.Y.Z si APK-ul atasat).
+#
+# Cum creste versiunea (dupa mesajele commit-urilor de la release-ul trecut):
+#   - oricare mesaj contine [major]  -> 1.4.2 -> 2.0.0
+#   - oricare mesaj contine [minor]  -> 1.4.2 -> 1.5.0
+#   - altfel                         -> 1.4.2 -> 1.4.3
+# Primul release (cand nu exista inca niciun tag v*) e v1.0.0.
+# Un push care schimba doar documentatia (*.md) nu face release.
+# Se poate porni si de mana: Actions -> Release APK -> Run workflow.
 #
 # Secrete necesare (Settings -> Secrets and variables -> Actions):
 #   BIBLION_KEYSTORE_BASE64     keystore-ul release, codat base64
 #   BIBLION_KEYSTORE_PASSWORD   parola keystore-ului
 #   BIBLION_KEY_ALIAS           aliasul cheii
 #   BIBLION_KEY_PASSWORD        parola cheii
-# Continutul (content.db + audio) e deja in repo, deci CI-ul nu are nevoie de Verset-Finder.
+# Continutul (content.db + audio + poze) e deja in repo, deci CI-ul nu are nevoie de Verset-Finder.
 name: Release APK
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths-ignore: ["**.md", "LICENSE"]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+# doua push-uri rapide nu fac doua release-uri cu aceeasi versiune
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # tot istoricul si tag-urile, pentru calculul versiunii
+
+      - name: Calculeaza versiunea
+        id: ver
+        run: |
+          set -e
+          LAST=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+          if [ -z "$LAST" ]; then
+            NEXT=1.0.0
+            LOG=$(git log -15 --format='- %s')
+          else
+            V=${LAST#v}
+            MAJOR=${V%%.*}; REST=${V#*.}; MINOR=${REST%%.*}; PATCH=${REST#*.}
+            MSGS=$(git log "$LAST"..HEAD --format='%B')
+            if [ -z "$(git log "$LAST"..HEAD --format=%H)" ]; then
+              echo "Nimic nou de la $LAST."; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            if echo "$MSGS" | grep -qi '\[major\]'; then MAJOR=$((MAJOR+1)); MINOR=0; PATCH=0
+            elif echo "$MSGS" | grep -qi '\[minor\]'; then MINOR=$((MINOR+1)); PATCH=0
+            else PATCH=$((PATCH+1)); fi
+            NEXT=$MAJOR.$MINOR.$PATCH
+            LOG=$(git log "$LAST"..HEAD --format='- %s')
+          fi
+          IFS=. read -r A B C <<< "$NEXT"
+          CODE=$((A*1000000 + B*1000 + C))
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          { echo "notes<<EOF_NOTES"; echo "$LOG"; echo "EOF_NOTES"; } >> "$GITHUB_OUTPUT"
+          echo "Versiunea noua: $NEXT (versionCode $CODE), dupa ${LAST:-nimic}"
 
       - uses: actions/setup-java@v4
+        if: steps.ver.outputs.skip != 'true'
         with:
           distribution: temurin
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.ver.outputs.skip != 'true'
 
       - name: Pregateste keystore-ul
-        run: echo "${{ secrets.BIBLION_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+        if: steps.ver.outputs.skip != 'true'
+        run: |
+          test -n "${{ secrets.BIBLION_KEYSTORE_BASE64 }}" || { echo "Lipseste secretul BIBLION_KEYSTORE_BASE64"; exit 1; }
+          echo "${{ secrets.BIBLION_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
 
       - name: Construieste APK-ul release
+        if: steps.ver.outputs.skip != 'true'
         env:
           BIBLION_KEYSTORE: ${{ runner.temp }}/release.jks
           BIBLION_KEYSTORE_PASSWORD: ${{ secrets.BIBLION_KEYSTORE_PASSWORD }}
           BIBLION_KEY_ALIAS: ${{ secrets.BIBLION_KEY_ALIAS }}
           BIBLION_KEY_PASSWORD: ${{ secrets.BIBLION_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --no-configuration-cache
+        run: >
+          ./gradlew assembleRelease --no-configuration-cache
+          -PversionName=${{ steps.ver.outputs.version }}
+          -PversionCode=${{ steps.ver.outputs.code }}
 
       - name: Redenumeste APK-ul
+        if: steps.ver.outputs.skip != 'true'
         run: |
           set -e
           APK=app/build/outputs/apk/release/app-release.apk
           test -f "$APK" || { echo "APK-ul nu e semnat: verifica secretele"; exit 1; }
-          cp "$APK" "Biblion-${GITHUB_REF_NAME}.apk"
+          cp "$APK" "Biblion-v${{ steps.ver.outputs.version }}.apk"
 
       - name: Publica in GitHub Release
+        if: steps.ver.outputs.skip != 'true'
         uses: softprops/action-gh-release@v2
         with:
-          files: Biblion-${{ github.ref_name }}.apk
+          tag_name: v${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Biblion v${{ steps.ver.outputs.version }}
+          body: |
+            Descarcă **Biblion-v${{ steps.ver.outputs.version }}.apk** de mai jos și deschide-l pe telefon ca să-l instalezi sau să actualizezi aplicația (progresul se păstrează).
+
+            Ce e nou:
+            ${{ steps.ver.outputs.notes }}
+          files: Biblion-v${{ steps.ver.outputs.version }}.apk
+          make_latest: true

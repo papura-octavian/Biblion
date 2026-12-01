@@ -241,55 +241,37 @@ Desenele alese ajung în `app/src/main/assets/img/<cheie>.webp` (640×480); exer
 
 ## 5. Semnarea și publicarea APK-ului
 
-### 5.1. Creează cheia de semnare (o singură dată)
+### 5.1. Cheia de semnare
 
-Cheia trebuie păstrată **în afara repo-ului** și **salvată în siguranță** (de ex. într-un manager de parole și pe un stick). Dacă o pierzi, nu mai poți publica actualizări care să se instaleze peste versiunea veche.
-
-```powershell
-keytool -genkeypair -v -keystore "$env:USERPROFILE\biblion-release.jks" -alias biblion -keyalg RSA -keysize 4096 -validity 10000
-```
-
-`keytool` vine cu JDK-ul. Îți cere o parolă și câteva date (numele tău etc.).
+Cheia există deja: `Documents\Biblion-semnare\biblion-release.jks`, cu parola în `CITESTE-MA.txt` din același folder. Păstreaz-o **în afara repo-ului** și **salvează o copie în siguranță** (manager de parole, stick). Dacă o pierzi, nu mai poți publica actualizări care să se instaleze peste versiunea veche. Nu crea alta.
 
 ### 5.2. Build release pe PC
 
-Creează în folderul proiectului fișierul `keystore.properties` (e în `.gitignore`, nu ajunge niciodată pe GitHub):
-
-```
-storeFile=C:/Users/kebul/biblion-release.jks
-storePassword=PAROLA_TA
-keyAlias=biblion
-keyPassword=PAROLA_TA
-```
+Fișierul `keystore.properties` din folderul proiectului (e în `.gitignore`, nu ajunge niciodată pe GitHub) spune unde e cheia și care e parola. Cu el:
 
 ```powershell
 .\gradlew.bat assembleRelease
 ```
 
-APK-ul semnat: `app\build\outputs\apk\release\app-release.apk` (~12 MB). Acesta se urcă pe skipit.space.
+APK-ul semnat: `app\build\outputs\apk\release\app-release.apk` (~14 MB). De obicei nu e nevoie: GitHub îl face singur la fiecare push (vezi 5.3).
 
-### 5.3. Build automat pe GitHub (la fiecare tag)
+### 5.3. Release automat pe GitHub (la fiecare push)
 
-1. Pe GitHub: **Settings → Secrets and variables → Actions → New repository secret**, adaugă:
-   - `BIBLION_KEYSTORE_BASE64`: conținutul cheii, codat. Îl copiezi în clipboard cu:
+La **fiecare push pe `main`**, GitHub Actions (`.github/workflows/release.yml`) calculează versiunea nouă, construiește APK-ul semnat și publică un Release nou (`v1.0.1`, `v1.0.2`...) cu fișierul `Biblion-vX.Y.Z.apk` și lista commit-urilor noi. Nu mai schimbi nimic de mână în `app/build.gradle.kts`.
 
-     ```powershell
-     [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\biblion-release.jks")) | Set-Clipboard
-     ```
+Cum crește versiunea, după mesajele commit-urilor de la release-ul trecut:
 
-   - `BIBLION_KEYSTORE_PASSWORD`, `BIBLION_KEY_ALIAS` (`biblion`), `BIBLION_KEY_PASSWORD`.
-2. Crește `versionCode` și `versionName` în `app/build.gradle.kts`.
-3. Publică un tag:
+| scrii în mesajul unui commit | exemplu |
+|---|---|
+| nimic special | 1.4.2 → **1.4.3** |
+| `[minor]` (ceva nou, mai mare) | 1.4.2 → **1.5.0** |
+| `[major]` (o schimbare mare) | 1.4.2 → **2.0.0** |
 
-```powershell
-git tag v1.0.0
-```
+Exemplu: `git commit -m "[major] Interfață nouă"`. Un push care schimbă doar fișiere `.md` (documentație) nu face release. Poți porni un release și de mână: pe GitHub, **Actions → Release APK → Run workflow**.
 
-```powershell
-git push origin v1.0.0
-```
+**Cheia de semnare** e în `Documents\Biblion-semnare\` (fișierul `biblion-release.jks` și `CITESTE-MA.txt` cu parola). Aceleași valori sunt în secretele repo-ului (`BIBLION_KEYSTORE_BASE64`, `BIBLION_KEYSTORE_PASSWORD`, `BIBLION_KEY_ALIAS`, `BIBLION_KEY_PASSWORD`) și în `keystore.properties` (în afara git-ului). **Fă-i o copie într-un loc sigur**: fără ea, aplicația nu mai poate fi actualizată peste versiunea instalată.
 
-GitHub Actions (`.github/workflows/release.yml`) construiește APK-ul semnat și îl atașează la Release-ul `v1.0.0`.
+Ca să instalezi un release pe un telefon care are o versiune de test (construită cu Android Studio sau `installDebug`), dezinstaleaz-o întâi, o singură dată: cheile diferă. Salvează-ți progresul înainte (Setări → Backup).
 
 ---
 

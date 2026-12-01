@@ -28,8 +28,10 @@ android {
         // are java.time, iconite adaptive si suport Opus/Ogg fara biblioteci in plus.
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        // Versiunea vine din workflow-ul de release (-PversionName=1.2.3 -PversionCode=1002003);
+        // build-urile locale raman 1.0.0 / 1.
+        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("versionName") as String?) ?: "1.0.0"
     }
 
     signingConfigs {
