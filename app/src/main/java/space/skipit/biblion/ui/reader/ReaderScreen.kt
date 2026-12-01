@@ -137,7 +137,7 @@ fun ReaderScreen(vm: ReaderViewModel, audio: AudioPlayer, showRo: Boolean, onTog
     Column {
         ReaderBar(s, vm, showRo, onToggleRo)
         HorizontalDivider()
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + space.skipit.biblion.ui.common.LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             items(s.verses, key = { it.number }) { v ->
                 VerseView(v, highlighted = s.highlight?.contains(v.number) == true, showRo = showRo, audio = audio) { i, f -> vm.tapWord(v, i, f) }
             }

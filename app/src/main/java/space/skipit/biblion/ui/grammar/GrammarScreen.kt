@@ -42,7 +42,7 @@ fun GrammarScreen(repo: Repository, onOpen: (String) -> Unit) {
         value = withContext(Dispatchers.IO) { repo.content.allLessons() }
     }
     val units = repo.units.associateBy { it.id }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + space.skipit.biblion.ui.common.LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text("Gramatică", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("Toate explicațiile și tabelele din lecții.", color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.clickable
@@ -141,7 +143,11 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             Scaffold(
                 bottomBar = { BottomBar(tab) { tab = it } },
             ) { pad ->
-                Box(Modifier.padding(pad)) {
+                // continutul trece pe sub bara de jos (care pluteste); listele isi lasa spatiu la final
+                Box(Modifier.padding(top = pad.calculateTopPadding())) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    space.skipit.biblion.ui.common.LocalBottomBarInset provides pad.calculateBottomPadding(),
+                ) {
                     when (Tab.entries[tab]) {
                         Tab.HOME -> Dashboard(
                             dashVm, s, app.audio,
@@ -191,6 +197,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                         )
                     }
                 }
+                }
             }
         }
         composable("lesson/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
@@ -238,14 +245,20 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
 @Composable
 private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
     val c = androidx.compose.material3.MaterialTheme.colorScheme
-    Column(Modifier.background(c.background).navigationBarsPadding()) {
-        space.skipit.biblion.ui.common.Hairline()
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(64.dp)) {
+    // bara „pluteste”: colturi rotunjite, cu spatiu fata de marginile ecranului
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+    Column(Modifier.navigationBarsPadding().padding(horizontal = 12.dp).padding(top = 4.dp, bottom = 10.dp)) {
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().height(64.dp)
+                .clip(shape).background(c.surfaceContainer)
+                .border(1.dp, c.outlineVariant, shape),
+        ) {
             Tab.entries.forEachIndexed { i, t ->
                 val on = i == selected
                 val color = if (on) c.onSurface else c.onSurfaceVariant
                 Column(
-                    Modifier.weight(1f).fillMaxSize().clickable { onSelect(i) },
+                    // apasarea se vede ca o forma rotunjita in interiorul barei, nu ca un dreptunghi
+                    Modifier.weight(1f).fillMaxSize().padding(5.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(19.dp)).clickable { onSelect(i) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 ) {

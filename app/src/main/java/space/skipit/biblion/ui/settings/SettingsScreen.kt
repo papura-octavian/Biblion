@@ -66,7 +66,7 @@ fun SettingsScreen(
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
     ) { uri -> pendingImport = uri }
     var scale by remember(s.textScale) { mutableStateOf(s.textScale) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp + space.skipit.biblion.ui.common.LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Text("Setări", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Temă", style = MaterialTheme.typography.titleMedium)
         val opts = listOf(ThemeMode.SYSTEM to "Sistem", ThemeMode.LIGHT to "Luminoasă", ThemeMode.DARK to "Întunecată")

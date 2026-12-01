@@ -34,6 +34,7 @@ import space.skipit.biblion.ui.common.Hairline
 import space.skipit.biblion.ui.common.LineIcon
 import space.skipit.biblion.ui.common.LineIcons
 import space.skipit.biblion.ui.common.ListRow
+import space.skipit.biblion.ui.common.LocalBottomBarInset
 import space.skipit.biblion.ui.common.NumberDot
 import space.skipit.biblion.ui.common.Pill
 import space.skipit.biblion.ui.common.ProgressLine
@@ -72,7 +73,7 @@ fun HomeScreen(repo: Repository, onLesson: (String) -> Unit) {
 @Composable
 private fun UnitsList(units: List<UnitInfo>, byUnit: Map<String, List<LessonRow>>, onOpen: (String) -> Unit) {
     val currentUnit = byUnit.entries.firstOrNull { (_, ls) -> ls.any { it.current } }?.key
-    LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 4.dp + LocalBottomBarInset.current)) {
         item { ScreenTitle("Învață") }
         var lastTag: String? = null
         units.forEachIndexed { i, u ->
@@ -103,7 +104,7 @@ private fun UnitsList(units: List<UnitInfo>, byUnit: Map<String, List<LessonRow>
 private fun UnitScreen(u: UnitInfo, number: Int, lessons: List<LessonRow>, onBack: () -> Unit, onLesson: (String) -> Unit) {
     val c = MaterialTheme.colorScheme
     val d = lessons.count { it.done }
-    LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 4.dp + LocalBottomBarInset.current)) {
         item {
             Row(Modifier.padding(vertical = 8.dp).size(40.dp).clickable(onClick = onBack), verticalAlignment = Alignment.CenterVertically) {
                 LineIcon(LineIcons.Back, c.onSurface, 24.dp, description = "Înapoi")

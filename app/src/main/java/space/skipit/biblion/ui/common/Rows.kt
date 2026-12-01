@@ -27,6 +27,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** Cat spatiu ocupa bara de jos (care pluteste peste continut): listele il adauga la final. */
+val LocalBottomBarInset = androidx.compose.runtime.staticCompositionLocalOf { 0.dp }
+
 /** Elementele comune ale interfetei: randuri subtiri cu linii de despartire, fara chenare mari. */
 
 @Composable

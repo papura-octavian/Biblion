@@ -190,6 +190,7 @@ fun Dashboard(
                 style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
             )
         }
+        Spacer(Modifier.height(space.skipit.biblion.ui.common.LocalBottomBarInset.current))
     }
     s.detail?.let { WordSheet(it, audio, onDismiss = vm::closeDetail) }
 }
