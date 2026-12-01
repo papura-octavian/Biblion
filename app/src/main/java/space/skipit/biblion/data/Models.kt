@@ -17,6 +17,11 @@ data class WordRef(val lemma: String, val morph: String)
 
 data class Verse(val number: Int, val gr: String, val ro: String, val words: List<WordRef>, val audio: String?)
 
+/** Versetul zilei: versetul plus referinta (ex. „Ioan 3:16”). */
+data class DailyVerse(val book: Book, val chapter: Int, val verse: Verse) {
+    val reference: String get() = "${book.name} $chapter:${verse.number}"
+}
+
 data class LemmaInfo(
     val key: String, val lemma: String, val pron: String, val gloss: String, val expl: String,
     val freq: Int, val pos: String, val dict: String, val audio: String?,
@@ -108,6 +113,9 @@ data class Lesson(
     val reader: String?,
     val rounds: Int,
     val perRound: Int,
+    /** Test final de unitate: trecut doar cu scorul `pass` (ex. 0.8). */
+    val isTest: Boolean = false,
+    val pass: Double = 0.0,
 ) {
     companion object {
         fun fromJson(s: String): Lesson {
@@ -130,6 +138,8 @@ data class Lesson(
                 reader = o.optStringOrNull("reader"),
                 rounds = o.optInt("rounds", 1),
                 perRound = o.optInt("perRound", 12),
+                isTest = o.optBoolean("test"),
+                pass = o.optDouble("pass", 0.0),
             )
         }
     }

@@ -33,6 +33,31 @@ data class SrsCard(
     val correct: Int,
 )
 
+/** Un exercitiu gresit (pentru minijocul „Greselile mele”). */
+@Entity(tableName = "mistake", primaryKeys = ["lessonId", "exIndex"])
+data class Mistake(val lessonId: String, val exIndex: Int, val at: Long)
+
+@Dao
+interface MistakeDao {
+    @Query("SELECT * FROM mistake ORDER BY at DESC")
+    fun all(): Flow<List<Mistake>>
+
+    @Query("SELECT * FROM mistake ORDER BY at DESC LIMIT :limit")
+    suspend fun recent(limit: Int): List<Mistake>
+
+    @Upsert
+    suspend fun upsert(m: Mistake)
+
+    @Query("DELETE FROM mistake WHERE lessonId = :lessonId AND exIndex = :exIndex")
+    suspend fun delete(lessonId: String, exIndex: Int)
+
+    @Query("SELECT * FROM mistake")
+    suspend fun allNow(): List<Mistake>
+
+    @Query("DELETE FROM mistake")
+    suspend fun clear()
+}
+
 @Dao
 interface ProgressDao {
     @Query("SELECT * FROM lesson_progress")
@@ -49,6 +74,9 @@ interface ProgressDao {
 
     @Query("DELETE FROM lesson_progress")
     suspend fun clear()
+
+    @Query("SELECT * FROM lesson_progress")
+    suspend fun allNow(): List<LessonProgress>
 }
 
 @Dao
@@ -72,14 +100,25 @@ interface SrsDao {
     suspend fun clear()
 }
 
-@Database(entities = [LessonProgress::class, SrsCard::class], version = 2, exportSchema = false)
+@Database(entities = [LessonProgress::class, SrsCard::class, Mistake::class], version = 3, exportSchema = false)
 abstract class UserDb : RoomDatabase() {
     abstract fun progress(): ProgressDao
     abstract fun srs(): SrsDao
+    abstract fun mistakes(): MistakeDao
 
     companion object {
         fun create(context: Context): UserDb =
-            Room.databaseBuilder(context, UserDb::class.java, "user.db").addMigrations(MIGRATION_1_2).build()
+            Room.databaseBuilder(context, UserDb::class.java, "user.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+
+        /** v3: exercitiile gresite. */
+        private val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS mistake (lessonId TEXT NOT NULL, exIndex INTEGER NOT NULL, " +
+                        "at INTEGER NOT NULL, PRIMARY KEY(lessonId, exIndex))",
+                )
+            }
+        }
 
         /** v2: runde pe lectie. Lectiile deja terminate raman terminate. */
         private val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {

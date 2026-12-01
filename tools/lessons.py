@@ -335,14 +335,110 @@ class Course:
                     unit["lessons"].append(self.compile_lesson(u, l, li))
                 except CompileError as e:
                     self.errors.append(str(e))
+            if u.get("test", True) and unit["lessons"]:
+                unit["lessons"].append(self.unit_test(u, unit["lessons"]))
             self.units.append(unit)
         return self
+
+    # ------------------------------------------------------------ test final
+    TEST_SIZE = 15
+    TEST_PASS = 0.8
+
+    def unit_test(self, u, lessons):
+        """Testul final al unitatii: exercitii luate din toate lectiile ei, fara ajutor
+        (sensul nu se arata inainte de raspuns). Trecut cu 80% => unitatea e „stapanita”."""
+        import copy
+        r = self.rng(u["id"], "test")
+        pools = [[e for e in l["exercises"] if e["k"] not in ("mc",)] or l["exercises"] for l in lessons]
+        pools = [p[:] for p in pools if p]
+        for p in pools:
+            r.shuffle(p)
+        picked = []
+        while len(picked) < self.TEST_SIZE and any(pools):
+            for p in pools:
+                if p and len(picked) < self.TEST_SIZE:
+                    picked.append(copy.deepcopy(p.pop()))
+        for e in picked:
+            e.pop("mean", None)
+        return {"id": u["id"] + "_test", "unit": u["id"], "ord": len(lessons) + 1, "title": "Test final",
+                "base_level": u.get("base_level", 0), "theory": [], "vocab": [], "exercises": picked,
+                "rounds": 1, "perRound": len(picked), "test": True, "pass": self.TEST_PASS}
+
+    # ------------------------------------------------------------ texte: generare automata
+    def parse_ref(self, ref):
+        m = re.match(r"(\w+) (\d+):(\d+)(?:-(\d+))?$", ref.strip())
+        if not m:
+            raise CompileError(f"referință invalidă: {ref}")
+        a = int(m.group(3))
+        b = int(m.group(4) or a)
+        return m.group(1), int(m.group(2)), list(range(a, b + 1))
+
+    def book_name(self, ab):
+        return next(name for b, name, _ in self.d.books if b == ab)
+
+    def text_lesson(self, where, ref, l):
+        """Teoria si exercitiile pentru un pasaj: textul, pronuntia, Cornilescu, tabelul
+        cuvant cu cuvant (cu analiza din Nestle1904) si exercitii pe cuvintele lui."""
+        ab, ch, vs = self.parse_ref(ref)
+        cards, words = [], []
+        name = self.book_name(ab)
+        title = f"{name} {ch}:{vs[0]}" + (f"-{vs[-1]}" if len(vs) > 1 else "")
+        gr_lines, ro_lines, pr_lines = [], [], []
+        for v in vs:
+            gr, ro, ws = self.d.verse(ab, ch, v)
+            gr_lines.append(f"**{v}** {gr}")
+            pr_lines.append(f"**{v}** " + " ".join(pronounce_word(f) for f, _, _ in ws))
+            ro_lines.append(f"**{v}** {ro}")
+            words += ws
+        cards.append({"title": title, "body": "\n\n".join(gr_lines) + "\n\n> " + " ".join(ro_lines) + " (Cornilescu)"})
+        cards.append({"title": "Cum se citește", "body": "\n\n".join(pr_lines)})
+        rows, seen = [], set()
+        for f, k, c in words:
+            key = (bare(f), c)
+            if key in seen:
+                continue
+            seen.add(key)
+            rows.append(f"| {f} | {self.gloss(k) or '–'} | {M.describe(c)} |")
+        cards.append({"title": "Cuvânt cu cuvânt", "body": "| cuvânt | înseamnă | analiză |\n" + "\n".join(rows)})
+        # exercitii: sensul formelor, cazul substantivelor, persoana verbelor la prezent
+        ex, used = [], set()
+        r = self.rng(where, "text")
+        for f, k, c in words:
+            f = grave_to_acute(f)
+            if bare(f) in used or len(bare(f)) < 2 or not self.gloss(k):
+                continue
+            used.add(bare(f))
+            d = M.parse(c)
+            try:
+                if d["pos"] == "N" and "case" in d and d.get("case") != "V":
+                    ex.append(self.ex_parse(f"{where} {f}", {"form": f, "code": c}, set(), l, None))
+                elif d["pos"] == "V" and M.taught(c) and "person" in d:
+                    ex.append(self.ex_verb(f"{where} {f}", {"form": f, "code": c}, set(), l, None))
+                elif d["pos"] not in ("T",):
+                    ex.append(self.ex_form_meaning(f"{where} {f}", f, k))
+            except CompileError:
+                continue
+        return cards, ex
+
+    def ex_form_meaning(self, where, form, key):
+        g = self.gloss(key)
+        r = self.rng(where)
+        pool = [self.gloss(k) for k in self.all_vocab if k != key]
+        opts = [g] + self.pick_gloss(r, pool, g, 3)
+        lem = self.lemma_text(key)
+        return {"k": "gr_ro", "t": "mc", "q": "Ce înseamnă?", "gr": form, "audio": self.word_audio(form),
+                "opts": opts, "ans": 0, "form": form, "lemma": key,
+                "why": f"{form} vine de la {lem} „{g}”." + ("" if bare(lem) == bare(form) else f" Forma din text: {form}.")}
 
     # ------------------------------------------------------------ lectie
     def compile_lesson(self, u, l, li):
         where = l["id"]
         allow = {nfc(a) for a in (l.get("allow") or []) + (u.get("allow") or [])}
         theory = []
+        text_ex = []
+        if l.get("text"):
+            cards, text_ex = self.text_lesson(where, l["text"], l)
+            theory += cards
         for card in l.get("theory", []) or []:
             body = card.get("body", "")
             scan = body.replace("**", "")
@@ -401,6 +497,7 @@ class Course:
             ex += items
         if l.get("practice"):
             ex += self.practice_exercises(where, int(l["practice"]), new_letters, new_combos, l)
+        ex += text_ex
         if not ex and not l.get("reader"):
             self.err(where, "lecția nu are exerciții")
         for it in ex:

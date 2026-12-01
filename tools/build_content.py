@@ -43,6 +43,7 @@ CREATE TABLE lesson(id TEXT PRIMARY KEY, unit TEXT NOT NULL, ord INTEGER NOT NUL
                     title TEXT NOT NULL, base_level INTEGER NOT NULL, rounds INTEGER NOT NULL,
                     json TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE vocab(key TEXT PRIMARY KEY, lesson TEXT NOT NULL, ord INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TABLE daily(ord INTEGER PRIMARY KEY, book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL);
 """
 
 
@@ -146,6 +147,17 @@ def main(check_audio=False):
             db.execute("INSERT INTO lesson VALUES(?,?,?,?,?,?,?,?)",
                        (l["id"], u["id"], l["ord"], g, l["title"], l["base_level"], l["rounds"],
                         json.dumps(l, ensure_ascii=False)))
+    # versetul zilei
+    import yaml
+    book_id = {ab: i + 1 for i, (ab, _, _) in enumerate(d.books)}
+    dv = yaml.safe_load(open(os.path.join(ROOT, "content", "daily-verses.yaml"), encoding="utf-8")) or []
+    for i, ref in enumerate(dv):
+        try:
+            ab, ch, vs = course.parse_ref(ref)
+            d.verse(ab, ch, vs[0])
+            db.execute("INSERT INTO daily VALUES(?,?,?,?)", (i, book_id[ab], ch, vs[0]))
+        except Exception:  # noqa: BLE001
+            errors.append(f"versetul zilei: referința „{ref}” nu există")
     for i, (k, lid) in enumerate(course.vocab_order):
         db.execute("INSERT OR IGNORE INTO vocab VALUES(?,?,?)", (k, lid, i))
     total_ex = sum(len(l["exercises"]) for u in course.units for l in u["lessons"])

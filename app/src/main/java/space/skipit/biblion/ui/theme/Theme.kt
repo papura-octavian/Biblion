@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import space.skipit.biblion.R
 import space.skipit.biblion.data.ThemeMode
 
@@ -72,6 +73,13 @@ private val Dark = darkColorScheme(
     errorContainer = Color(0xFF8C1D18),
 )
 
+/** Marimea textului grecesc si a textelor din lectii (Setari -> Marimea textului). */
+val LocalTextScale = staticCompositionLocalOf { 1f }
+
+/** Dimensiune de font scalata cu setarea utilizatorului (pentru textele cu Gentium). */
+@Composable
+fun gsp(size: Int): androidx.compose.ui.unit.TextUnit = (size * LocalTextScale.current).sp
+
 @Immutable
 data class Feedback(val good: Color, val goodContainer: Color, val bad: Color, val badContainer: Color)
 
@@ -80,7 +88,7 @@ val LocalFeedback = staticCompositionLocalOf {
 }
 
 @Composable
-fun BiblionTheme(mode: Int, content: @Composable () -> Unit) {
+fun BiblionTheme(mode: Int, textScale: Float = 1f, content: @Composable () -> Unit) {
     val dark = when (mode) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
@@ -91,7 +99,7 @@ fun BiblionTheme(mode: Int, content: @Composable () -> Unit) {
     } else {
         Feedback(Color(0xFF2E7D32), Color(0xFFD7F0D3), Color(0xFFB3261E), Color(0xFFF9DEDC))
     }
-    androidx.compose.runtime.CompositionLocalProvider(LocalFeedback provides feedback) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalFeedback provides feedback, LocalTextScale provides textScale) {
         val scheme = if (dark) Dark else Light
         MaterialTheme(colorScheme = scheme, typography = Typography()) {
             // Surface seteaza culoarea implicita a textului (altfel e negru pe fundal inchis)

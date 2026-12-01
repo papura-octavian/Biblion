@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import space.skipit.biblion.data.AppSettings
 import space.skipit.biblion.data.ThemeMode
 import space.skipit.biblion.ui.common.MarkdownText
@@ -49,10 +50,21 @@ fun SettingsScreen(
     onStrict: (Boolean) -> Unit,
     onCornilescu: (Boolean) -> Unit,
     onSounds: (Boolean) -> Unit,
+    onTextScale: (Float) -> Unit,
+    onExport: (android.net.Uri) -> Unit,
+    onImport: (android.net.Uri) -> Unit,
     onReset: () -> Unit,
     onAbout: () -> Unit,
 ) {
     var confirmReset by remember { mutableStateOf(false) }
+    var pendingImport by remember { mutableStateOf<android.net.Uri?>(null) }
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri -> uri?.let(onExport) }
+    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri -> pendingImport = uri }
+    var scale by remember(s.textScale) { mutableStateOf(s.textScale) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Text("Setări", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Temă", style = MaterialTheme.typography.titleMedium)
@@ -67,8 +79,36 @@ fun SettingsScreen(
         SwitchRow("Cornilescu în Citire", "Afișează traducerea sub fiecare verset grecesc.", s.showCornilescu, onCornilescu)
         SwitchRow("Sunete la răspuns", "Un sunet scurt la răspuns corect sau greșit.", s.sounds, onSounds)
         HorizontalDivider()
+        Text("Mărimea textului", style = MaterialTheme.typography.titleMedium)
+        Text("Pentru textul grecesc și textele din lecții.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.material3.Slider(
+            value = scale, onValueChange = { scale = it }, onValueChangeFinished = { onTextScale(scale) },
+            valueRange = 0.8f..1.6f, steps = 7,
+        )
+        Text("Ἐν ἀρχῇ ἦν ὁ Λόγος", fontFamily = space.skipit.biblion.ui.theme.Gentium,
+            fontSize = (22 * scale).sp, modifier = Modifier.fillMaxWidth())
+        HorizontalDivider()
+        Text("Backup", style = MaterialTheme.typography.titleMedium)
+        Text("Nu există cont: progresul stă doar pe telefon. Salvează-l într-un fișier ca să nu-l pierzi " +
+            "dacă schimbi telefonul, apoi încarcă-l pe telefonul nou.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick = { exportLauncher.launch("biblion-progres-${java.time.LocalDate.now()}.json") },
+            modifier = Modifier.fillMaxWidth()) { Text("Salvează progresul într-un fișier") }
+        OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
+            modifier = Modifier.fillMaxWidth()) { Text("Încarcă progresul dintr-un fișier") }
+        HorizontalDivider()
         OutlinedButton(onClick = onAbout, modifier = Modifier.fillMaxWidth()) { Text("Despre Biblion și surse") }
         OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) { Text("Șterge progresul") }
+    }
+    pendingImport?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text("Încarci progresul din fișier?") },
+            text = { Text("Progresul de acum de pe telefon (lecții, XP, recapitulare, setări) va fi înlocuit cu cel din fișier.") },
+            confirmButton = { TextButton(onClick = { pendingImport = null; onImport(uri) }) { Text("Încarcă") } },
+            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Renunță") } },
+        )
     }
     if (confirmReset) {
         AlertDialog(

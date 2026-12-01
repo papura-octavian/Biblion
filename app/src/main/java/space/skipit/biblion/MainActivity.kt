@@ -6,11 +6,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.unit.dp
+import space.skipit.biblion.ui.games.FlashcardsScreen
+import space.skipit.biblion.ui.games.FlashcardsViewModel
+import space.skipit.biblion.ui.games.QuickListenScreen
+import space.skipit.biblion.ui.games.QuickListenViewModel
+import space.skipit.biblion.ui.home.Dashboard
+import space.skipit.biblion.ui.home.DashboardViewModel
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -70,7 +82,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             val settings by (repo?.settings?.settings ?: kotlinx.coroutines.flow.flowOf(null)).collectAsState(initial = null)
-            BiblionTheme(settings?.theme ?: 0) {
+            BiblionTheme(settings?.theme ?: 0, settings?.textScale ?: 1f) {
                 val r = repo
                 val s = settings
                 if (r == null || s == null) {
@@ -88,15 +100,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Tab(val label: String) { LEARN("Învață"), REVIEW("Repetă"), READ("Citire"), GRAMMAR("Gramatică"), SETTINGS("Setări") }
+private enum class Tab(val label: String) { HOME("Acasă"), LEARN("Învață"), READ("Citire"), GRAMMAR("Gramatică"), SETTINGS("Setări") }
 
 @Composable
 private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
     val nav = rememberNavController()
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     val start = if (s.level == Level.NONE) "onboarding" else "main"
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val readerVm: ReaderViewModel = viewModel { ReaderViewModel(repo) }
+    val dashVm: DashboardViewModel = viewModel { DashboardViewModel(repo) }
+    fun toast(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
     NavHost(nav, startDestination = start) {
         composable("onboarding") {
             OnboardingScreen { level ->
@@ -107,7 +122,6 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             }
         }
         composable("main") {
-            val ctx = LocalContext.current
             Scaffold(
                 bottomBar = {
                     NavigationBar {
@@ -124,12 +138,16 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             ) { pad ->
                 Box(Modifier.padding(pad)) {
                     when (Tab.entries[tab]) {
+                        Tab.HOME -> Dashboard(
+                            dashVm, s, app.audio,
+                            onLesson = { nav.navigate("lesson/$it") },
+                            onGame = { nav.navigate(it) },
+                        )
                         Tab.LEARN -> HomeScreen(
                             repo, s,
                             onLesson = { nav.navigate("lesson/$it") },
                             onLocked = { Toast.makeText(ctx, "Termină întâi lecțiile de dinainte.", Toast.LENGTH_SHORT).show() },
                         )
-                        Tab.REVIEW -> ReviewScreen(viewModel { ReviewViewModel(repo) }, app.audio, s.sounds)
                         Tab.READ -> ReaderScreen(readerVm, app.audio, s.showCornilescu) { v -> scope.launch { repo.settings.setCornilescu(v) } }
                         Tab.GRAMMAR -> GrammarScreen(repo) { nav.navigate("theory/$it") }
                         Tab.SETTINGS -> SettingsScreen(
@@ -138,6 +156,29 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             onStrict = { v -> scope.launch { repo.settings.setStrict(v) } },
                             onCornilescu = { v -> scope.launch { repo.settings.setCornilescu(v) } },
                             onSounds = { v -> scope.launch { repo.settings.setSounds(v) } },
+                            onTextScale = { v -> scope.launch { repo.settings.setTextScale(v) } },
+                            onExport = { uri ->
+                                scope.launch {
+                                    runCatching {
+                                        val json = repo.exportBackup()
+                                        withContext(Dispatchers.IO) {
+                                            ctx.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+                                        }
+                                    }.onSuccess { toast("Progresul a fost salvat.") }
+                                        .onFailure { toast("Nu am putut salva fișierul: ${it.message}") }
+                                }
+                            },
+                            onImport = { uri ->
+                                scope.launch {
+                                    runCatching {
+                                        val json = withContext(Dispatchers.IO) {
+                                            ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+                                        } ?: error("fișier gol")
+                                        repo.importBackup(json)
+                                    }.onSuccess { toast("Progresul a fost încărcat.") }
+                                        .onFailure { toast("Fișierul nu e un backup Biblion valid.") }
+                                }
+                            },
                             onReset = {
                                 scope.launch {
                                     repo.resetAll()
@@ -164,6 +205,27 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                 },
             )
         }
+        composable("mistakes") {
+            // un ViewModel nou la fiecare intrare (legat de intrarea din istoricul de navigare)
+            val vm: LessonViewModel = viewModel {
+                LessonViewModel(repo, "mistakes", startWithExercises = true, mistakesPractice = true)
+            }
+            LessonScreen(vm, app.audio, onClose = { nav.popBackStack() }, onOpenReader = {})
+        }
+        composable("flashcards") {
+            FlashcardsScreen(viewModel { FlashcardsViewModel(repo) }, app.audio, onClose = { nav.popBackStack() })
+        }
+        composable("quick") {
+            QuickListenScreen(viewModel { QuickListenViewModel(repo, app.audio) }, onClose = { nav.popBackStack() })
+        }
+        composable("review") {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                IconButton(onClick = { nav.popBackStack() }, modifier = Modifier.padding(4.dp)) {
+                    Icon(Icons.Default.Close, contentDescription = "Închide")
+                }
+                ReviewScreen(viewModel { ReviewViewModel(repo) }, app.audio, s.sounds)
+            }
+        }
         composable("theory/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
             TheoryScreen(repo, e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() })
         }
@@ -174,8 +236,8 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
 @Composable
 private fun TabIcon(t: Tab) {
     when (t) {
-        Tab.LEARN -> Icon(Icons.Default.Home, null)
-        Tab.REVIEW -> Icon(Icons.Default.Refresh, null)
+        Tab.HOME -> Icon(Icons.Default.Home, null)
+        Tab.LEARN -> Icon(Icons.Default.Star, null)
         Tab.READ -> Icon(painterResource(R.drawable.ic_book), null)
         Tab.GRAMMAR -> Icon(painterResource(R.drawable.ic_table), null)
         Tab.SETTINGS -> Icon(Icons.Default.Settings, null)

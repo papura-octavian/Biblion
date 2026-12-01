@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import space.skipit.biblion.audio.AudioPlayer
 import space.skipit.biblion.ui.common.MarkdownText
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.gsp
 import space.skipit.biblion.ui.theme.LocalFeedback
 
 @Composable
@@ -57,7 +58,10 @@ fun LessonScreen(vm: LessonViewModel, audio: AudioPlayer, onClose: () -> Unit, o
                 Phase.EXERCISES -> LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.weight(1f).padding(end = 16.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant)
                 else -> Column(Modifier.weight(1f)) {
                     Text(s.lesson?.title ?: "", style = MaterialTheme.typography.titleMedium)
-                    if (s.rounds > 1 && s.phase != Phase.LOADING) {
+                    if (s.lesson?.isTest == true) {
+                        Text("Fără ajutor: sensul cuvintelor apare doar după răspuns", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary)
+                    } else if (s.rounds > 1 && s.phase != Phase.LOADING) {
                         Text(
                             if (s.replay) "Repetare" else "Runda ${s.round + 1} din ${s.rounds}",
                             style = MaterialTheme.typography.labelMedium,
@@ -72,6 +76,20 @@ fun LessonScreen(vm: LessonViewModel, audio: AudioPlayer, onClose: () -> Unit, o
             Phase.THEORY -> TheoryPager(s, vm)
             Phase.EXERCISES -> ExercisePage(s, vm, audio)
             Phase.DONE -> Summary(s, onClose, onOpenReader)
+            Phase.EMPTY -> Column(
+                Modifier.fillMaxSize().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text("Nicio greșeală de exersat", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                Text(
+                    "Exercițiile greșite din lecții apar aici, ca să le repeți până le știi.",
+                    textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Spacer(Modifier.height(24.dp))
+                OutlinedButton(onClick = onClose) { Text("Înapoi") }
+            }
         }
     }
     if (confirmExit) {
@@ -150,7 +168,7 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
                     fontWeight = FontWeight.Bold,
                 )
                 if (!s.lastCorrect && answer.correctText.isNotEmpty() && ex.type != "match") {
-                    Text("Răspuns corect: ${answer.correctText}", fontFamily = Gentium, fontSize = 19.sp)
+                    Text("Răspuns corect: ${answer.correctText}", fontFamily = Gentium, fontSize = gsp(19))
                 }
                 ex.feedback?.let { f -> FeedbackRow(f, audio) }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -182,7 +200,7 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
             title = { Text("De ce?") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(ex.why, fontFamily = Gentium, fontSize = 18.sp, lineHeight = 26.sp)
+                    Text(ex.why, fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(26))
                 }
             },
             confirmButton = { TextButton(onClick = { showWhy = false }) { Text("Am înțeles") } },
@@ -198,8 +216,12 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
         verticalArrangement = Arrangement.Center,
     ) {
         val last = s.replay || s.round + 1 >= s.rounds
+        val isTest = s.lesson?.isTest == true
         Text(
             when {
+                s.practice -> "Gata cu greșelile!"
+                isTest && s.passed -> "Test trecut!"
+                isTest -> "Mai încearcă"
                 s.rounds <= 1 || s.replay -> "Lecție terminată!"
                 last -> "Ai terminat toate rundele!"
                 else -> "Runda ${s.round + 1} din ${s.rounds} gata!"
@@ -208,7 +230,23 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-        if (!last) {
+        if (isTest) {
+            val need = kotlin.math.ceil((s.lesson?.pass ?: 0.8) * s.roundSize).toInt()
+            Text(
+                if (s.passed) "Ai stăpânit această parte a cursului."
+                else "Ai nevoie de cel puțin $need răspunsuri corecte din prima. Recitește lecțiile și reia testul.",
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        } else if (s.practice) {
+            Text(
+                "Exercițiile la care ai răspuns corect au ieșit din listă; celelalte revin data viitoare.",
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        } else if (!last) {
             Text(
                 "Mai fă lecția de încă ${s.rounds - s.round - 1} ori, cu alte exerciții, ca să rămână în minte. " +
                     "Lecția următoare se deschide după ultima rundă.",
@@ -230,7 +268,7 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
         }
         Spacer(Modifier.height(32.dp))
         s.lesson?.reader?.let { ref ->
-            Button(onClick = { onOpenReader(ref) }, modifier = Modifier.fillMaxWidth()) { Text("Citește Ioan 1:1-5") }
+            Button(onClick = { onOpenReader(ref) }, modifier = Modifier.fillMaxWidth()) { Text("Citește textul în Citire") }
             Spacer(Modifier.height(8.dp))
         }
         OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Continuă") }
@@ -247,11 +285,11 @@ fun FeedbackRow(f: space.skipit.biblion.data.FeedbackLine, audio: AudioPlayer) {
                     append(f.greek)
                     if (f.pron.isNotEmpty()) append("  (").append(f.pron).append(")")
                 },
-                fontFamily = Gentium, fontSize = 21.sp,
+                fontFamily = Gentium, fontSize = gsp(21),
             )
             if (f.meaning.isNotEmpty()) {
                 val plain = f.meaning.startsWith("se citește") || f.meaning.startsWith("ca în")
-                Text(if (plain) f.meaning else "= ${f.meaning}", fontFamily = Gentium, fontSize = 18.sp)
+                Text(if (plain) f.meaning else "= ${f.meaning}", fontFamily = Gentium, fontSize = gsp(18))
             }
         }
         SpeakerButton(audio, f.audio, size = 44)

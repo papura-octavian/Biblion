@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.gsp
 
 /**
  * Un Markdown minimal pentru cardurile de teorie:
@@ -34,10 +35,10 @@ fun MarkdownText(body: String, modifier: Modifier = Modifier) {
     val blocks = parseBlocks(body)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         for (b in blocks) when (b) {
-            is Block.Para -> Text(inline(b.text), fontFamily = Gentium, fontSize = 18.sp, lineHeight = 26.sp)
+            is Block.Para -> Text(inline(b.text), fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(26))
             is Block.Tip -> Text(
                 inline(b.text),
-                fontFamily = Gentium, fontSize = 17.sp, lineHeight = 24.sp,
+                fontFamily = Gentium, fontSize = gsp(17), lineHeight = gsp(24),
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.fillMaxWidth()
                     .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp))
@@ -62,7 +63,7 @@ private fun TableView(rows: List<List<String>>) {
                     Text(
                         inline(row.getOrElse(c) { "" }),
                         fontFamily = Gentium,
-                        fontSize = if (cols > 4) 14.sp else 17.sp,
+                        fontSize = if (cols > 4) gsp(14) else gsp(17),
                         fontWeight = if (r == 0) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier.weight(1f).fillMaxHeight()
                             .border(0.5.dp, line)

@@ -1,0 +1,106 @@
+# Texte alese din Noul Testament, dupa Ioan 1:1-5.
+# `text:` genereaza automat teoria (textul, pronuntia, Cornilescu, tabelul cuvant cu
+# cuvant cu analiza Nestle1904) si exercitii pe cuvintele pasajului.
+# `reader:` adauga la final butonul care deschide pasajul in Citire.
+id: u14
+title: Texte alese
+subtitle: Versete cunoscute, citite în original
+tag: Textul biblic        # eticheta afișată deasupra titlului
+lessons:
+  - id: u14l1
+    title: Ioan 3:16
+    text: jo 3:16
+    reader: jo 3:16
+    theory:
+      - title: Cel mai cunoscut verset
+        body: |
+          Οὕτως γὰρ ἠγάπησεν = „Fiindcă atât de mult a iubit”. ἠγάπησεν este **aoristul** lui ἀγαπάω („a iubi”): o acțiune văzută ca întreg, în trecut. Îl vei învăța mai târziu.
+
+          ἵνα πᾶς ὁ πιστεύων = „ca oricine crede”: ὁ πιστεύων e un **participiu** („cel care crede”).
+
+          > Nu trebuie să știi încă toate formele: tabelul cuvânt cu cuvânt îți spune ce e fiecare.
+    exercises:
+      - sentence:
+          gr: Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον
+          ref: jo 3:16
+          ro: ["Fiindcă atât de mult a iubit Dumnezeu lumea", "Căci atât de mult a iubit Dumnezeu lumea"]
+          extra: [cerul, viața]
+      - sentence:
+          gr: ἀλλ’ ἔχῃ ζωὴν αἰώνιον
+          ref: jo 3:16
+          ro: ["ci să aibă viață veșnică", "ci să aibă viața veșnică"]
+          extra: [moarte, lume]
+          why: 'ἀλλά („ci”) apare aici scurtat: ἀλλ’. ἔχῃ = „să aibă” (conjunctivul lui ἔχω), ζωὴν αἰώνιον = „viață veșnică” (acuzativ).'
+
+  - id: u14l2
+    title: Tatăl nostru (1)
+    text: mt 6:9-10
+    reader: mt 6:9-13
+    theory:
+      - title: Rugăciunea Domnului
+        body: |
+          Πάτερ ἡμῶν = „Tatăl nostru”: Πάτερ e **vocativul** lui πατήρ (chemare), iar ἡμῶν e genitivul lui ἐγώ la plural („al nostru”).
+
+          ἁγιασθήτω, ἐλθάτω, γενηθήτω sunt **imperative** de persoana a 3-a: „să fie sfințit”, „să vină”, „să fie făcută”. Le vei învăța mai târziu.
+    exercises:
+      - sentence:
+          gr: Πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς
+          ref: mt 6:9
+          ro: ["Tatăl nostru care ești în ceruri", "Tatăl nostru cel din ceruri"]
+          extra: [pământ, vostru]
+
+  - id: u14l3
+    title: Tatăl nostru (2)
+    text: mt 6:11-13
+    reader: mt 6:9-13
+    theory:
+      - title: Pâinea și iertarea
+        body: |
+          δὸς ἡμῖν = „dă-ne”: δός e imperativul lui δίδωμι („a da”), ἡμῖν e dativul („nouă”).
+
+          ἄφες ἡμῖν = „iartă-ne”: ἄφες e imperativul lui ἀφίημι, verbul care înseamnă și „a lăsa”, și „a ierta”.
+    exercises:
+      - sentence:
+          gr: Τὸν ἄρτον ἡμῶν τὸν ἐπιούσιον δὸς ἡμῖν σήμερον
+          ref: mt 6:11
+          ro: ["Pâinea noastră cea de toate zilele dă-ne-o nouă astăzi", "Dă-ne astăzi pâinea noastră cea de toate zilele"]
+          extra: [cerul, voastră]
+
+  - id: u14l4
+    title: Dumnezeu este lumină
+    text: 1jo 1:5-7
+    reader: 1jo 1:1-10
+    theory:
+      - title: Lumină și întuneric
+        body: |
+          Ioan folosește în epistolă aceleași cuvinte ca în Ioan 1: φῶς („lumină”), σκοτία („întuneric”).
+
+          ὁ Θεὸς φῶς ἐστιν = „Dumnezeu este lumină”. Cu εἰμί, și subiectul și ce se spune despre el stau în **nominativ**.
+    exercises:
+      - sentence:
+          gr: ὁ Θεὸς φῶς ἐστιν
+          ref: 1jo 1:5
+          ro: ["Dumnezeu este lumină"]
+          extra: [întuneric, sunt]
+      - sentence:
+          gr: καὶ σκοτία ἐν αὐτῷ οὐκ ἔστιν οὐδεμία
+          ref: 1jo 1:5
+          ro: ["și în El nu este întuneric deloc", "și în El nu este nici un întuneric"]
+          extra: [lumină, era]
+
+  - id: u14l5
+    title: Cuvântul S-a făcut trup
+    text: jo 1:14
+    reader: jo 1:14
+    theory:
+      - title: Ioan 1:14
+        body: |
+          Καὶ ὁ Λόγος σὰρξ ἐγένετο = „Și Cuvântul S-a făcut trup”. Același Λόγος din Ioan 1:1, același verb ἐγένετο din Ioan 1:3.
+
+          ἐσκήνωσεν = „a locuit (ca într-un cort)”: de la σκηνή, „cort”. Ioan amintește de cortul întâlnirii din Vechiul Testament.
+    exercises:
+      - sentence:
+          gr: Καὶ ὁ Λόγος σὰρξ ἐγένετο
+          ref: jo 1:14
+          ro: ["Și Cuvântul S-a făcut trup"]
+          extra: [lumină, era]

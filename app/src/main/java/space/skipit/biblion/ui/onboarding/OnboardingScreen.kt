@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import space.skipit.biblion.data.Level
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.gsp
 
 @Composable
 fun OnboardingScreen(onChoose: (Int) -> Unit) {
@@ -33,7 +34,7 @@ fun OnboardingScreen(onChoose: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(24.dp))
-        Text("Βιβλίον", fontFamily = Gentium, fontSize = 52.sp, color = MaterialTheme.colorScheme.primary)
+        Text("Βιβλίον", fontFamily = Gentium, fontSize = gsp(52), color = MaterialTheme.colorScheme.primary)
         Text("Biblion", style = MaterialTheme.typography.headlineSmall)
         Text(
             "Învață greaca Noului Testament, de la alfabet până la citirea textului original.",

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import space.skipit.biblion.greek.Greek
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.gsp
 
 /**
  * Tastatura greceasca integrata (nu depinde de tastatura telefonului).
@@ -79,7 +80,7 @@ private fun RowScope.Key(
         Text(
             label,
             fontFamily = Gentium,
-            fontSize = if (small) 15.sp else 22.sp,
+            fontSize = if (small) gsp(15) else gsp(22),
             textAlign = TextAlign.Center,
             color = if (accent) MaterialTheme.colorScheme.onSecondaryContainer else Color.Unspecified,
             modifier = Modifier.fillMaxWidth().padding(top = if (small) 12.dp else 6.dp),

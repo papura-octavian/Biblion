@@ -70,7 +70,7 @@ fun HomeScreen(repo: Repository, settings: AppSettings, onLesson: (String) -> Un
         }
     }
     LazyColumn(state = listState, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { StatsHeader(settings, done.size, repo.lessons.size) }
+        item { StatsCard(settings, done.size, repo.lessons.size) }
         for (u in repo.units) {
             val ls = byUnit[u.id] ?: continue
             item(key = "u_" + u.id) {
@@ -81,6 +81,9 @@ fun HomeScreen(repo: Repository, settings: AppSettings, onLesson: (String) -> Un
                     Text(u.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     if (u.subtitle.isNotEmpty()) Text(u.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val d = ls.count { it.done }
+                    if (ls.any { it.meta.id == u.id + "_test" && it.done }) {
+                        Text("✓ Stăpânită", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                    }
                     LinearProgressIndicator(progress = { d.toFloat() / ls.size }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant)
                 }
             }
@@ -98,12 +101,12 @@ fun buildRows(lessons: List<LessonMeta>, done: Set<String>): List<LessonRow> {
 }
 
 @Composable
-private fun StatsHeader(s: AppSettings, done: Int, total: Int) {
+fun StatsCard(s: AppSettings, done: Int, total: Int?) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceAround) {
             Stat("${s.currentStreak(today())}", "zile la rând")
             Stat("${s.xp}", "XP")
-            Stat("$done/$total", "lecții")
+            Stat(if (total != null) "$done/$total" else "$done", "lecții")
         }
     }
 }

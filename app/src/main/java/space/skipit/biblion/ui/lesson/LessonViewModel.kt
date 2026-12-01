@@ -14,7 +14,10 @@ import space.skipit.biblion.data.Lesson
 import space.skipit.biblion.data.Repository
 import kotlin.random.Random
 
-enum class Phase { LOADING, THEORY, EXERCISES, DONE }
+enum class Phase { LOADING, THEORY, EXERCISES, DONE, EMPTY }
+
+/** De unde vine un exercitiu: lectia si pozitia lui in lectie (pentru „Greselile mele”). */
+data class Origin(val lessonId: String, val index: Int)
 
 data class LessonState(
     val phase: Phase = Phase.LOADING,
@@ -28,6 +31,7 @@ data class LessonState(
     val firstTryCorrect: Int = 0,
     val answeredOnce: Set<Int> = emptySet(),
     val xpEarned: Int = 0,
+    val passed: Boolean = true,
     val strict: Boolean = false,
     /** Cheie care se schimba la fiecare exercitiu nou (reseteaza starea UI). */
     val attempt: Int = 0,
@@ -38,20 +42,44 @@ data class LessonState(
     val replay: Boolean = false,
     val roundSize: Int = 0,
     val sounds: Boolean = true,
+    /** Sesiune „Greselile mele” (nu e o lectie din curs). */
+    val practice: Boolean = false,
+    val origins: List<Origin> = emptyList(),
 ) {
     val current: Exercise? get() = lesson?.exercises?.getOrNull(queue.getOrNull(position) ?: -1)
     val progress: Float get() = if (queue.isEmpty()) 0f else position.toFloat() / queue.size
 }
 
-class LessonViewModel(private val repo: Repository, private val lessonId: String, startWithExercises: Boolean) : ViewModel() {
+/**
+ * O lectie din curs (`lessonId`) sau, cu `mistakesPractice = true`, o sesiune facuta din
+ * exercitiile gresite recent.
+ */
+class LessonViewModel(
+    private val repo: Repository,
+    private val lessonId: String,
+    startWithExercises: Boolean,
+    private val mistakesPractice: Boolean = false,
+) : ViewModel() {
     private val _state = MutableStateFlow(LessonState())
     val state: StateFlow<LessonState> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
-            val lesson = withContext(Dispatchers.IO) { repo.content.lesson(lessonId) }
             val settings = repo.currentSettings()
-            if (lesson == null) return@launch
+            if (mistakesPractice) {
+                val (lesson, origins) = withContext(Dispatchers.IO) { mistakesLesson() }
+                if (lesson.exercises.isEmpty()) {
+                    _state.value = LessonState(phase = Phase.EMPTY, practice = true)
+                    return@launch
+                }
+                _state.value = LessonState(
+                    phase = Phase.EXERCISES, lesson = lesson, queue = lesson.exercises.indices.toList(),
+                    strict = settings.strictTyping, sounds = settings.sounds, roundSize = lesson.exercises.size,
+                    practice = true, origins = origins,
+                )
+                return@launch
+            }
+            val lesson = withContext(Dispatchers.IO) { repo.content.lesson(lessonId) } ?: return@launch
             val progress = repo.progressOf(lessonId)
             val done = progress?.roundsDone ?: 0
             val replay = progress?.completed == true
@@ -69,9 +97,30 @@ class LessonViewModel(private val repo: Repository, private val lessonId: String
                 rounds = lesson.rounds,
                 replay = replay,
                 roundSize = queue.size,
+                origins = lesson.exercises.indices.map { Origin(lesson.id, it) },
             )
             if (lesson.exercises.isEmpty() && !hasTheory) finish()
         }
+    }
+
+    /** Sesiunea „Greselile mele”: ultimele exercitii gresite, din lectiile lor. */
+    private suspend fun mistakesLesson(): Pair<Lesson, List<Origin>> {
+        val ms = repo.recentMistakes(MISTAKES_SESSION)
+        val cache = mutableMapOf<String, Lesson?>()
+        val ex = mutableListOf<Exercise>()
+        val origins = mutableListOf<Origin>()
+        for (m in ms) {
+            val l = cache.getOrPut(m.lessonId) { repo.content.lesson(m.lessonId) } ?: continue
+            val e = l.exercises.getOrNull(m.exIndex) ?: continue
+            ex += e
+            origins += Origin(m.lessonId, m.exIndex)
+        }
+        val order = ex.indices.shuffled()
+        val lesson = Lesson(
+            id = "mistakes", unit = "", title = "Greșelile mele", baseLevel = 0, theory = emptyList(),
+            vocab = emptyList(), exercises = order.map { ex[it] }, reader = null, rounds = 1, perRound = ex.size,
+        )
+        return lesson to order.map { origins[it] }
     }
 
     /**
@@ -99,12 +148,20 @@ class LessonViewModel(private val repo: Repository, private val lessonId: String
     fun skipTheory() = _state.update { if (it.lesson?.exercises.isNullOrEmpty()) it else it.copy(phase = Phase.EXERCISES) }
 
     /** Apelat de interfata cand utilizatorul apasa „Verifica”. */
-    fun submit(correct: Boolean) = _state.update { s ->
-        val idx = s.queue.getOrNull(s.position) ?: return@update s
+    fun submit(correct: Boolean) {
+        val s = _state.value
+        val idx = s.queue.getOrNull(s.position) ?: return
         val first = idx !in s.answeredOnce
+        // greselile se tin minte (pentru „Greselile mele”); un raspuns corect le sterge
+        s.origins.getOrNull(idx)?.let { o ->
+            viewModelScope.launch {
+                if (!correct) repo.recordMistake(o.lessonId, o.index)
+                else if (first) repo.clearMistake(o.lessonId, o.index)
+            }
+        }
         var queue = s.queue
         if (!correct && first) queue = queue + idx  // se repeta la final
-        s.copy(
+        _state.value = s.copy(
             checked = true,
             lastCorrect = correct,
             firstTryCorrect = s.firstTryCorrect + if (correct && first) 1 else 0,
@@ -123,8 +180,17 @@ class LessonViewModel(private val repo: Repository, private val lessonId: String
         val s = _state.value
         val lesson = s.lesson ?: return
         viewModelScope.launch {
-            val xp = repo.completeRound(lesson, s.firstTryCorrect, s.roundSize)
-            _state.update { it.copy(phase = Phase.DONE, xpEarned = xp) }
+            if (s.practice) {
+                repo.recordReview(s.firstTryCorrect)
+                _state.update { it.copy(phase = Phase.DONE, xpEarned = s.firstTryCorrect * Repository.XP_PER_REVIEW) }
+            } else {
+                val r = repo.completeRound(lesson, s.firstTryCorrect, s.roundSize)
+                _state.update { it.copy(phase = Phase.DONE, xpEarned = r.xp, passed = r.passed) }
+            }
         }
+    }
+
+    companion object {
+        const val MISTAKES_SESSION = 15
     }
 }

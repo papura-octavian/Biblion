@@ -2,13 +2,18 @@ package space.skipit.biblion.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
 
 fun today(): Long = LocalDate.now().toEpochDay()
 
+/** Rezultatul unei runde: XP-ul castigat si, la teste, daca a fost trecut. */
+data class RoundResult(val xp: Int, val passed: Boolean = true)
+
 /**
- * Logica de progres: lectii terminate, XP, serie de zile si repetitie spatiata.
- * Totul ramane local pe telefon.
+ * Logica de progres: lectii terminate, XP, serie de zile, repetitie spatiata,
+ * exercitii gresite si backup in fisier. Totul ramane local pe telefon.
  */
 class Repository(
     val content: ContentDb,
@@ -21,18 +26,21 @@ class Repository(
 
     val progress: Flow<List<LessonProgress>> = user.progress().all()
     val cards: Flow<List<SrsCard>> = user.srs().all()
+    val mistakes: Flow<List<Mistake>> = user.mistakes().all()
 
     suspend fun progressOf(id: String): LessonProgress? = user.progress().get(id)
 
     /**
      * Termina o runda dintr-o lectie: salveaza scorul, adauga XP, actualizeaza seria si
      * (dupa prima runda) pune cuvintele noi in repetitia spatiata. Lectia devine
-     * „terminata” cand s-au facut toate rundele. Intoarce XP-ul castigat.
+     * „terminata” cand s-au facut toate rundele. Un test final se considera trecut doar
+     * cu scorul minim (ex. 80%); altfel nu se marcheaza si poate fi reluat.
      */
-    suspend fun completeRound(lesson: Lesson, correct: Int, total: Int): Int {
+    suspend fun completeRound(lesson: Lesson, correct: Int, total: Int): RoundResult {
         val old = user.progress().get(lesson.id)
-        val rounds = (old?.roundsDone ?: 0) + 1
-        val nowCompleted = rounds >= lesson.rounds
+        val passed = !lesson.isTest || (total > 0 && correct.toDouble() / total >= lesson.pass)
+        val rounds = (old?.roundsDone ?: 0) + if (passed) 1 else 0
+        val nowCompleted = passed && rounds >= lesson.rounds
         val firstCompletion = nowCompleted && old?.completed != true
         user.progress().upsert(
             LessonProgress(
@@ -50,7 +58,7 @@ class Repository(
         for (k in lesson.vocab) {
             if (user.srs().get(k) == null) user.srs().upsert(SrsCard(k, box = 1, dueDay = t + 1, reviews = 0, correct = 0))
         }
-        return xp
+        return RoundResult(xp, passed)
     }
 
     /**
@@ -64,6 +72,15 @@ class Repository(
         user.progress().upsertAll(done.map { LessonProgress(it.id, completed = true, bestCorrect = 0, total = 0, completedAt = 0, roundsDone = 99) })
     }
 
+    // ------------------------------------------------------------ greseli
+    suspend fun recordMistake(lessonId: String, exIndex: Int) =
+        user.mistakes().upsert(Mistake(lessonId, exIndex, System.currentTimeMillis()))
+
+    suspend fun clearMistake(lessonId: String, exIndex: Int) = user.mistakes().delete(lessonId, exIndex)
+
+    suspend fun recentMistakes(limit: Int): List<Mistake> = user.mistakes().recent(limit)
+
+    // ------------------------------------------------------------ repetitie spatiata
     suspend fun dueCards(): List<SrsCard> = user.srs().due(today())
 
     suspend fun allCards(): List<SrsCard> = user.srs().allNow()
@@ -84,10 +101,74 @@ class Repository(
     suspend fun resetAll() {
         user.progress().clear()
         user.srs().clear()
+        user.mistakes().clear()
         settings.resetProgress()
     }
 
     suspend fun currentSettings() = settings.settings.first()
+
+    // ------------------------------------------------------------ backup in fisier
+    /** Tot progresul, ca JSON (lectii, recapitulare, greseli, setari si XP). */
+    suspend fun exportBackup(): String {
+        val o = JSONObject()
+        o.put("app", "Biblion")
+        o.put("format", 1)
+        o.put("exportedAt", System.currentTimeMillis())
+        o.put("progress", JSONArray().apply {
+            user.progress().allNow().forEach {
+                put(JSONObject().put("lessonId", it.lessonId).put("completed", it.completed)
+                    .put("bestCorrect", it.bestCorrect).put("total", it.total)
+                    .put("completedAt", it.completedAt).put("roundsDone", it.roundsDone))
+            }
+        })
+        o.put("srs", JSONArray().apply {
+            user.srs().allNow().forEach {
+                put(JSONObject().put("key", it.key).put("box", it.box).put("dueDay", it.dueDay)
+                    .put("reviews", it.reviews).put("correct", it.correct))
+            }
+        })
+        o.put("mistakes", JSONArray().apply {
+            user.mistakes().allNow().forEach {
+                put(JSONObject().put("lessonId", it.lessonId).put("exIndex", it.exIndex).put("at", it.at))
+            }
+        })
+        o.put("settings", JSONObject(settings.exportMap()))
+        return o.toString(1)
+    }
+
+    /** Inlocuieste progresul de pe telefon cu cel din backup. Arunca exceptie daca fisierul nu e valid. */
+    suspend fun importBackup(json: String) {
+        val o = JSONObject(json)
+        require(o.optString("app") == "Biblion") { "Fișierul nu este un backup Biblion." }
+        val progress = o.getJSONArray("progress").let { a ->
+            (0 until a.length()).map { i ->
+                val p = a.getJSONObject(i)
+                LessonProgress(p.getString("lessonId"), p.getBoolean("completed"), p.optInt("bestCorrect"),
+                    p.optInt("total"), p.optLong("completedAt"), p.optInt("roundsDone"))
+            }
+        }
+        val srs = o.getJSONArray("srs").let { a ->
+            (0 until a.length()).map { i ->
+                val c = a.getJSONObject(i)
+                SrsCard(c.getString("key"), c.getInt("box"), c.getLong("dueDay"), c.optInt("reviews"), c.optInt("correct"))
+            }
+        }
+        val mistakes = o.optJSONArray("mistakes")?.let { a ->
+            (0 until a.length()).map { i ->
+                val m = a.getJSONObject(i)
+                Mistake(m.getString("lessonId"), m.getInt("exIndex"), m.optLong("at"))
+            }
+        } ?: emptyList()
+        val s = o.getJSONObject("settings")
+        val map = s.keys().asSequence().associateWith { s.get(it) }
+        user.progress().clear()
+        user.srs().clear()
+        user.mistakes().clear()
+        user.progress().upsertAll(progress)
+        srs.forEach { user.srs().upsert(it) }
+        mistakes.forEach { user.mistakes().upsert(it) }
+        settings.importMap(map)
+    }
 
     companion object {
         const val XP_PER_CORRECT = 2

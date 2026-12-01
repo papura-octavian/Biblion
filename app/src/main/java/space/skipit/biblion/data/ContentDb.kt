@@ -89,6 +89,19 @@ class ContentDb(context: Context) {
 
     fun note(key: String): String? = query("SELECT text FROM note WHERE key = ?", key) { it.getString(0) }.firstOrNull()
 
+    /** Versetul zilei: unul din lista din content/daily-verses.yaml, in functie de zi. */
+    fun dailyVerse(day: Long): DailyVerse? {
+        val n = query("SELECT COUNT(*) FROM daily") { it.getInt(0) }.firstOrNull() ?: 0
+        if (n == 0) return null
+        val idx = Math.floorMod(day, n.toLong()).toString()
+        val (bookId, ch, v) = query("SELECT book, chapter, verse FROM daily WHERE ord = ?", idx) {
+            Triple(it.getInt(0), it.getInt(1), it.getInt(2))
+        }.firstOrNull() ?: return null
+        val book = books().first { it.id == bookId }
+        val verse = chapter(bookId, ch).firstOrNull { it.number == v } ?: return null
+        return DailyVerse(book, ch, verse)
+    }
+
     /** Vocabularul cursului, in ordinea predarii: cheie -> id lectie. */
     fun vocab(): List<Pair<String, String>> =
         query("SELECT key, lesson FROM vocab ORDER BY ord") { it.getString(0) to it.getString(1) }

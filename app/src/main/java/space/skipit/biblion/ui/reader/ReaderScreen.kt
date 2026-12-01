@@ -62,6 +62,7 @@ import space.skipit.biblion.data.Repository
 import space.skipit.biblion.data.Verse
 import space.skipit.biblion.ui.lesson.SpeakerButton
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.gsp
 
 data class WordDetail(
     val form: String,
@@ -113,18 +114,21 @@ class ReaderViewModel(private val repo: Repository) : ViewModel() {
     }
 
     fun tapWord(verse: Verse, wordIndex: Int, form: String) {
-        val ref = verse.words.getOrNull(wordIndex) ?: return
         viewModelScope.launch {
-            val d = withContext(Dispatchers.IO) {
-                val c = repo.content
-                val note = c.note(form) ?: c.note("${ref.lemma}|${ref.morph}")
-                WordDetail(form, c.form(form), c.lemma(ref.lemma), c.morph(ref.morph), note)
-            }
+            val d = withContext(Dispatchers.IO) { loadWordDetail(repo, verse, wordIndex, form) } ?: return@launch
             _state.update { it.copy(detail = d) }
         }
     }
 
     fun closeDetail() = _state.update { it.copy(detail = null) }
+}
+
+/** Datele pentru panoul unui cuvant (folosit si de versetul zilei). */
+fun loadWordDetail(repo: Repository, verse: Verse, wordIndex: Int, form: String): WordDetail? {
+    val ref = verse.words.getOrNull(wordIndex) ?: return null
+    val c = repo.content
+    val note = c.note(form) ?: c.note("${ref.lemma}|${ref.morph}")
+    return WordDetail(form, c.form(form), c.lemma(ref.lemma), c.morph(ref.morph), note)
 }
 
 @Composable
@@ -184,7 +188,7 @@ private fun ReaderBar(s: ReaderState, vm: ReaderViewModel, showRo: Boolean, onTo
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun VerseView(v: Verse, highlighted: Boolean, showRo: Boolean, audio: AudioPlayer, onTap: (Int, String) -> Unit) {
+internal fun VerseView(v: Verse, highlighted: Boolean, showRo: Boolean, audio: AudioPlayer, onTap: (Int, String) -> Unit) {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = if (highlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surface,
@@ -201,8 +205,8 @@ private fun VerseView(v: Verse, highlighted: Boolean, showRo: Boolean, audio: Au
                         Text(
                             tok,
                             fontFamily = Gentium,
-                            fontSize = 24.sp,
-                            lineHeight = 36.sp,
+                            fontSize = gsp(24),
+                            lineHeight = gsp(36),
                             modifier = if (isWord) Modifier.clickable { onTap(index, clean) }.padding(vertical = 2.dp) else Modifier,
                         )
                     }
@@ -218,7 +222,7 @@ private fun VerseView(v: Verse, highlighted: Boolean, showRo: Boolean, audio: Au
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WordSheet(d: WordDetail, audio: AudioPlayer, onDismiss: () -> Unit) {
+internal fun WordSheet(d: WordDetail, audio: AudioPlayer, onDismiss: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val audioFile = d.formInfo?.audio ?: d.lemma?.audio?.takeIf { d.lemma.lemma == d.form }
     LaunchedEffect(d) { audio.play(audioFile) }
@@ -229,7 +233,7 @@ private fun WordSheet(d: WordDetail, audio: AudioPlayer, onDismiss: () -> Unit) 
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(d.form, fontFamily = Gentium, fontSize = 36.sp)
+                    Text(d.form, fontFamily = Gentium, fontSize = gsp(36))
                     d.formInfo?.let { Text("se citește „${it.pron}”", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 SpeakerButton(audio, audioFile)
@@ -238,16 +242,16 @@ private fun WordSheet(d: WordDetail, audio: AudioPlayer, onDismiss: () -> Unit) 
             d.lemma?.let { l ->
                 Label("Forma de dicționar")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(l.dict, fontFamily = Gentium, fontSize = 22.sp, modifier = Modifier.weight(1f))
+                    Text(l.dict, fontFamily = Gentium, fontSize = gsp(22), modifier = Modifier.weight(1f))
                     if (l.audio != audioFile) SpeakerButton(audio, l.audio, size = 40)
                 }
                 Text("se citește „${l.pron}” · apare de ${l.freq} ori în NT", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Label("Sens")
-                Text(l.gloss.ifEmpty { "(fără sens în română în datele sursă)" }, fontFamily = Gentium, fontSize = 20.sp)
+                Text(l.gloss.ifEmpty { "(fără sens în română în datele sursă)" }, fontFamily = Gentium, fontSize = gsp(20))
             }
             d.morph?.let { m ->
                 Label("Analiză gramaticală")
-                Text(m.ro, fontFamily = Gentium, fontSize = 19.sp)
+                Text(m.ro, fontFamily = Gentium, fontSize = gsp(19))
                 Text("cod Nestle1904: ${m.code}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 when {
                     d.note != null -> Note(d.note)
@@ -256,7 +260,7 @@ private fun WordSheet(d: WordDetail, audio: AudioPlayer, onDismiss: () -> Unit) 
             }
             d.lemma?.expl?.takeIf { it.isNotBlank() }?.let {
                 Label("Știai că...")
-                Text(it, fontFamily = Gentium, fontSize = 17.sp, lineHeight = 24.sp)
+                Text(it, fontFamily = Gentium, fontSize = gsp(17), lineHeight = gsp(24))
             }
             Text("Lexicon: STEPBible (CC BY 4.0) · Morfologie: Nestle1904 (CC0)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -269,6 +273,6 @@ private fun Label(t: String) = Text(t, style = MaterialTheme.typography.labelLar
 @Composable
 private fun Note(t: String) {
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
-        Text(t, fontFamily = Gentium, fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onSecondaryContainer)
+        Text(t, fontFamily = Gentium, fontSize = gsp(17), lineHeight = gsp(24), modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }

@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -36,6 +37,9 @@ data class AppSettings(
     val lastActiveDay: Long = 0,
     val bestStreak: Int = 0,
     val sounds: Boolean = true,
+    /** Marimea textului grecesc si a textelor din lectii (1.0 = normal). */
+    val textScale: Float = 1.0f,
+    val bestQuickListen: Int = 0,
 )
 
 class SettingsStore(private val context: Context) {
@@ -49,6 +53,8 @@ class SettingsStore(private val context: Context) {
         val lastDay = longPreferencesKey("last_active_day")
         val bestStreak = intPreferencesKey("best_streak")
         val sounds = booleanPreferencesKey("sounds")
+        val textScale = androidx.datastore.preferences.core.floatPreferencesKey("text_scale")
+        val bestQuick = intPreferencesKey("best_quick_listen")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p: Preferences ->
@@ -62,6 +68,8 @@ class SettingsStore(private val context: Context) {
             lastActiveDay = p[K.lastDay] ?: 0,
             bestStreak = p[K.bestStreak] ?: 0,
             sounds = p[K.sounds] ?: true,
+            textScale = p[K.textScale] ?: 1.0f,
+            bestQuickListen = p[K.bestQuick] ?: 0,
         )
     }
 
@@ -70,6 +78,30 @@ class SettingsStore(private val context: Context) {
     suspend fun setStrict(v: Boolean) = context.dataStore.edit { it[K.strict] = v }
     suspend fun setCornilescu(v: Boolean) = context.dataStore.edit { it[K.cornilescu] = v }
     suspend fun setSounds(v: Boolean) = context.dataStore.edit { it[K.sounds] = v }
+    suspend fun setTextScale(v: Float) = context.dataStore.edit { it[K.textScale] = v }
+    suspend fun setBestQuick(v: Int) = context.dataStore.edit { p -> if (v > (p[K.bestQuick] ?: 0)) p[K.bestQuick] = v }
+
+    /** Toate valorile, pentru export (backup in fisier). */
+    suspend fun exportMap(): Map<String, Any> {
+        val p = context.dataStore.data.first()
+        return p.asMap().mapKeys { it.key.name }
+    }
+
+    /** Restaureaza valorile dintr-un backup (doar cheile cunoscute). */
+    suspend fun importMap(m: Map<String, Any?>) = context.dataStore.edit { p ->
+        p.clear()
+        (m["level"] as? Number)?.let { p[K.level] = it.toInt() }
+        (m["theme"] as? Number)?.let { p[K.theme] = it.toInt() }
+        (m["strict_typing"] as? Boolean)?.let { p[K.strict] = it }
+        (m["show_cornilescu"] as? Boolean)?.let { p[K.cornilescu] = it }
+        (m["xp"] as? Number)?.let { p[K.xp] = it.toInt() }
+        (m["streak"] as? Number)?.let { p[K.streak] = it.toInt() }
+        (m["last_active_day"] as? Number)?.let { p[K.lastDay] = it.toLong() }
+        (m["best_streak"] as? Number)?.let { p[K.bestStreak] = it.toInt() }
+        (m["sounds"] as? Boolean)?.let { p[K.sounds] = it }
+        (m["text_scale"] as? Number)?.let { p[K.textScale] = it.toFloat() }
+        (m["best_quick_listen"] as? Number)?.let { p[K.bestQuick] = it.toInt() }
+    }
 
     /** Adauga XP si actualizeaza seria de zile (streak). */
     suspend fun recordActivity(xp: Int, today: Long) = context.dataStore.edit { p ->

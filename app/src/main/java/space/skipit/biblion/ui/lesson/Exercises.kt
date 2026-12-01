@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,6 +43,7 @@ import space.skipit.biblion.data.Exercise
 import space.skipit.biblion.greek.Greek
 import space.skipit.biblion.ui.common.GreekKeyboard
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.gsp
 import space.skipit.biblion.ui.theme.LocalFeedback
 
 /**
@@ -72,8 +76,8 @@ fun ExerciseHeader(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
                 Text(
                     ex.greek,
                     fontFamily = Gentium,
-                    fontSize = if (ex.greek.length > 24) 26.sp else 38.sp,
-                    lineHeight = if (ex.greek.length > 24) 34.sp else 46.sp,
+                    fontSize = if (ex.greek.length > 24) gsp(26) else gsp(38),
+                    lineHeight = if (ex.greek.length > 24) gsp(34) else gsp(46),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f, fill = false),
                 )
@@ -84,12 +88,12 @@ fun ExerciseHeader(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
             SpeakerButton(audio, ex.audio, size = 72)
         }
         if (ex.sub.isNotEmpty()) {
-            Text(ex.sub, fontFamily = Gentium, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(ex.sub, fontFamily = Gentium, fontSize = gsp(18), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (ex.meaning.isNotEmpty()) {
             Text(
                 "„${ex.meaning}”",
-                fontFamily = Gentium, fontSize = 18.sp, textAlign = TextAlign.Center,
+                fontFamily = Gentium, fontSize = gsp(18), textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
@@ -125,22 +129,39 @@ fun MultipleChoice(ex: Exercise, answer: AnswerState, checked: Boolean, seed: In
 }
 
 @Composable
-fun OptionCard(text: String, greek: Boolean, color: Color, emphasized: Boolean, onClick: () -> Unit) {
+fun OptionCard(
+    text: String,
+    greek: Boolean,
+    color: Color,
+    emphasized: Boolean,
+    modifier: Modifier = Modifier,
+    speaker: Boolean = false,
+    onClick: () -> Unit,
+) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         color = color,
         border = BorderStroke(if (emphasized) 2.dp else 1.dp, if (emphasized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(12.dp)) {
-            Text(
-                text,
-                fontFamily = Gentium,
-                fontSize = if (greek) 26.sp else 19.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            if (speaker) {
+                // iconita creste odata cu textul (Setari -> Marimea textului)
+                val size = (30 * space.skipit.biblion.ui.theme.LocalTextScale.current).dp
+                androidx.compose.material3.Icon(
+                    painterResource(R.drawable.ic_volume), contentDescription = "Ascultă",
+                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(size),
+                )
+            } else {
+                Text(
+                    text,
+                    fontFamily = Gentium,
+                    fontSize = if (greek) gsp(26) else gsp(19),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
@@ -166,40 +187,45 @@ fun MatchPairs(ex: Exercise, answer: AnswerState, audio: AudioPlayer, checked: B
         else { mistakes++; wrongFlash = l to r; selLeft = -1; selRight = -1 }
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (i in leftOrder) {
-                val p = ex.pairs[i]
-                val done = i in matched
-                val color = when {
-                    done -> fb.goodContainer
-                    wrongFlash?.first == i -> fb.badContainer
-                    selLeft == i -> MaterialTheme.colorScheme.primaryContainer
+    // rand cu rand: cele doua carduri dintr-un rand au mereu aceeasi inaltime
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (row in leftOrder.indices) {
+            val li = leftOrder[row]
+            val ri = rightOrder[row]
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val p = ex.pairs[li]
+                val leftDone = li in matched
+                val leftColor = when {
+                    leftDone -> fb.goodContainer
+                    wrongFlash?.first == li -> fb.badContainer
+                    selLeft == li -> MaterialTheme.colorScheme.primaryContainer
                     else -> MaterialTheme.colorScheme.surface
                 }
-                OptionCard(p.left ?: "🔊", greek = p.left != null, color = color, emphasized = selLeft == i) {
-                    if (done || checked) return@OptionCard
+                OptionCard(
+                    p.left ?: "", greek = p.left != null, color = leftColor, emphasized = selLeft == li,
+                    modifier = Modifier.weight(1f).fillMaxHeight(), speaker = p.left == null,
+                ) {
+                    if (leftDone || checked) return@OptionCard
                     wrongFlash = null
                     p.leftAudio?.let { audio.play(it) }
-                    selLeft = i
-                    if (selRight >= 0) tryMatch(i, selRight)
+                    selLeft = li
+                    if (selRight >= 0) tryMatch(li, selRight)
                 }
-            }
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (i in rightOrder) {
-                val done = i in matched
-                val color = when {
-                    done -> fb.goodContainer
-                    wrongFlash?.second == i -> fb.badContainer
-                    selRight == i -> MaterialTheme.colorScheme.primaryContainer
+                val rightDone = ri in matched
+                val rightColor = when {
+                    rightDone -> fb.goodContainer
+                    wrongFlash?.second == ri -> fb.badContainer
+                    selRight == ri -> MaterialTheme.colorScheme.primaryContainer
                     else -> MaterialTheme.colorScheme.surface
                 }
-                OptionCard(ex.pairs[i].right, greek = ex.greekRight, color = color, emphasized = selRight == i) {
-                    if (done || checked) return@OptionCard
+                OptionCard(
+                    ex.pairs[ri].right, greek = ex.greekRight, color = rightColor, emphasized = selRight == ri,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                ) {
+                    if (rightDone || checked) return@OptionCard
                     wrongFlash = null
-                    selRight = i
-                    if (selLeft >= 0) tryMatch(selLeft, i)
+                    selRight = ri
+                    if (selLeft >= 0) tryMatch(selLeft, ri)
                 }
             }
         }
@@ -229,7 +255,7 @@ fun TypeAnswer(ex: Exercise, answer: AnswerState, strict: Boolean, checked: Bool
             Text(
                 text.ifEmpty { " " } + if (!checked) "▏" else "",
                 fontFamily = Gentium,
-                fontSize = 30.sp,
+                fontSize = gsp(30),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(12.dp),
             )
@@ -287,7 +313,7 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
 @Composable
 private fun TokenChip(text: String, greek: Boolean, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, shape = RoundedCornerShape(12.dp)) {
-        Text(text, fontFamily = Gentium, fontSize = if (greek) 22.sp else 18.sp, fontWeight = FontWeight.Normal)
+        Text(text, fontFamily = Gentium, fontSize = if (greek) gsp(22) else gsp(18), fontWeight = FontWeight.Normal)
     }
 }
 
