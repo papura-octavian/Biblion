@@ -146,14 +146,21 @@ fun OptionCard(
     speaker: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val fb = LocalFeedback.current
+    // dupa verificare: chenar verde (corect) sau rosu (gresit); altfel negru/alb pentru varianta aleasa
+    val accent = when (color) {
+        fb.goodContainer -> fb.good
+        fb.badContainer -> fb.bad
+        else -> MaterialTheme.colorScheme.primary
+    }
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = color,
-        border = BorderStroke(if (emphasized) 2.dp else 1.dp, if (emphasized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
+        border = BorderStroke(if (emphasized) 2.dp else 1.dp, if (emphasized) accent else MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(12.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             if (speaker) {
                 // iconita creste odata cu textul (Setari -> Marimea textului)
                 val size = (30 * space.skipit.biblion.ui.theme.LocalTextScale.current).dp
@@ -165,7 +172,7 @@ fun OptionCard(
                 Text(
                     text,
                     fontFamily = Gentium,
-                    fontSize = if (greek) gsp(26) else gsp(19),
+                    fontSize = if (greek) gsp(24) else gsp(18),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )

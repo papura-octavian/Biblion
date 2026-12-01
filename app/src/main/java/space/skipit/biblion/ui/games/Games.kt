@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -138,7 +139,9 @@ fun FlashcardsScreen(vm: FlashcardsViewModel, audio: AudioPlayer, onClose: () ->
             }
             else -> {
                 val card = s.deck[s.index]
-                val rotation by animateFloatAsState(if (s.flipped) 180f else 0f, tween(350), label = "flip")
+                // starea animatiei e legata de cartonas: cartonasul urmator apare direct pe fata,
+                // fara intoarcere (altfel se vedea o clipa raspunsul lui pe spate)
+                val rotation by key(s.index) { animateFloatAsState(if (s.flipped) 180f else 0f, tween(350), label = "flip") }
                 LaunchedEffect(s.flipped, s.index) { if (s.flipped) audio.play(card.audio) }
                 Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     LinearProgressIndicator(progress = { s.index.toFloat() / s.deck.size }, modifier = Modifier.fillMaxWidth(),

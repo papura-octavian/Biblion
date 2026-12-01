@@ -2,20 +2,39 @@ package space.skipit.biblion.ui.home
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
+import space.skipit.biblion.ui.common.Hairline
+import space.skipit.biblion.ui.common.LineIcon
+import space.skipit.biblion.ui.common.LineIcons
+import space.skipit.biblion.ui.common.ListRow
+import space.skipit.biblion.ui.common.ProgressLine
+import space.skipit.biblion.ui.common.SectionLabel
+import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.gsp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,7 +61,6 @@ import space.skipit.biblion.data.DailyVerse
 import space.skipit.biblion.data.LessonMeta
 import space.skipit.biblion.data.Repository
 import space.skipit.biblion.data.today
-import space.skipit.biblion.ui.reader.VerseView
 import space.skipit.biblion.ui.reader.WordDetail
 import space.skipit.biblion.ui.reader.WordSheet
 import space.skipit.biblion.ui.reader.loadWordDetail
@@ -55,6 +73,8 @@ data class DashboardState(
     val learnedWords: Int = 0,
     val mistakes: Int = 0,
     val doneLessons: Int = 0,
+    val unitTitle: String = "",
+    val unitFraction: Float = 0f,
     val detail: WordDetail? = null,
 )
 
@@ -75,6 +95,10 @@ class DashboardViewModel(private val repo: Repository) : ViewModel() {
             learnedWords = cards.size,
             mistakes = mistakes.size,
             doneLessons = done.size,
+            unitTitle = repo.units.firstOrNull { it.id == next?.unit }?.title ?: "",
+            unitFraction = repo.lessons.filter { it.unit == next?.unit }.let { ls ->
+                if (ls.isEmpty()) 0f else ls.count { it.id in done }.toFloat() / ls.size
+            },
             detail = d,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardState())
@@ -93,7 +117,7 @@ class DashboardViewModel(private val repo: Repository) : ViewModel() {
 
 const val VERSET_FINDER_URL = "https://versetfinder.study"
 
-/** Ecranul de start: continua lectia, versetul zilei, minijocuri si link catre Verset-Finder. */
+/** Ecranul de start: continua lectia, versetul zilei, exersare si link catre Verset-Finder. */
 @Composable
 fun Dashboard(
     vm: DashboardViewModel,
@@ -104,81 +128,86 @@ fun Dashboard(
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
-    Column(
-        Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Text("Βιβλίον", fontFamily = Gentium, fontSize = 28.sp, modifier = Modifier.padding(top = 14.dp, bottom = 12.dp))
+
         s.next?.let { n ->
-            Surface(
-                onClick = { onLesson(n.id) },
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth(),
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                    .border(1.dp, c.outlineVariant, RoundedCornerShape(16.dp))
+                    .clickable { onLesson(n.id) }.padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Column(Modifier.padding(18.dp)) {
-                    Text("Continuă", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
-                    Text(n.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimary)
-                    if (n.rounds > 1) {
-                        Text("Runda ${s.nextRound + 1} din ${n.rounds}", color = MaterialTheme.colorScheme.onPrimary)
-                    }
+                Column(Modifier.weight(1f)) {
+                    Text("Continuă", style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+                    Text(n.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    val round = if (n.rounds > 1) " · runda ${s.nextRound + 1} din ${n.rounds}" else ""
+                    Text(s.unitTitle + round, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                    ProgressLine(s.unitFraction, Modifier.fillMaxWidth().padding(top = 10.dp))
+                }
+                Box(Modifier.size(44.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+                    LineIcon(LineIcons.Arrow, c.onPrimary, 20.dp)
                 }
             }
         }
+
         s.verse?.let { v ->
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                Column(Modifier.padding(12.dp)) {
-                    Text("Versetul zilei · ${v.reference}", style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
-                    VerseView(v.verse.copy(audio = null), highlighted = false, showRo = true, audio = audio) { i, f -> vm.tapWord(i, f) }
-                    Text("Atinge un cuvânt ca să vezi ce înseamnă.", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
-                }
+            Spacer(Modifier.height(28.dp))
+            SectionLabel("Versetul zilei", trailing = v.reference)
+            PlainVerse(v.verse.gr) { i, f -> vm.tapWord(i, f) }
+            if (v.verse.ro.isNotEmpty()) {
+                Text(v.verse.ro, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp))
             }
         }
-        Text("Minijocuri", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GameCard("Cartonașe", "Întoarce cartonașul: cuvânt și sens", "${s.learnedWords} cuvinte", Modifier.weight(1f)) { onGame("flashcards") }
-            GameCard("Greșelile mele", "Doar ce ai greșit recent", "${s.mistakes} de exersat", Modifier.weight(1f)) { onGame("mistakes") }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GameCard("Recapitulare", "Cuvintele care revin azi", "${s.dueWords} pentru azi", Modifier.weight(1f)) { onGame("review") }
-            GameCard("Ascultă repede", "60 de secunde: auzi și alege", "record: ${settings.bestQuickListen}", Modifier.weight(1f)) { onGame("quick") }
-        }
-        Surface(
-            onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(VERSET_FINDER_URL))) },
-            shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            modifier = Modifier.fillMaxWidth(),
+
+        Spacer(Modifier.height(28.dp))
+        SectionLabel("Exersează")
+        Hairline()
+        ListRow("Cartonașe", { onGame("flashcards") }, subtitle = "cuvânt și sens", meta = "${s.learnedWords}",
+            leading = { LineIcon(LineIcons.Cards, c.onSurface) })
+        ListRow("Recapitulare", { onGame("review") }, subtitle = "cuvintele care revin azi", meta = "${s.dueWords}",
+            leading = { LineIcon(LineIcons.Review, c.onSurface) })
+        ListRow("Greșelile mele", { onGame("mistakes") }, subtitle = "doar ce ai greșit recent", meta = "${s.mistakes}",
+            leading = { LineIcon(LineIcons.Mistakes, c.onSurface) })
+        ListRow("Ascultă repede", { onGame("quick") }, subtitle = "60 de secunde: auzi și alege",
+            meta = "record ${settings.bestQuickListen}", leading = { LineIcon(LineIcons.Listen, c.onSurface) })
+
+        Row(
+            Modifier.fillMaxWidth().clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(VERSET_FINDER_URL))) }
+                .padding(vertical = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(Modifier.padding(18.dp)) {
-                Text("Studiază mai mult", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    "Pe versetfinder.study găsești căutare în Biblie, trimiteri, lexiconul complet, personaje și locuri. Se deschide în browser.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text("versetfinder.study ↗", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 6.dp))
-            }
+            LineIcon(LineIcons.External, c.onSurfaceVariant, 18.dp)
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = c.onSurface, fontWeight = FontWeight.Medium)) { append("versetfinder.study") }
+                    append(" · căutare, trimiteri, lexicon")
+                },
+                style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+            )
         }
     }
     s.detail?.let { WordSheet(it, audio, onDismiss = vm::closeDetail) }
 }
 
+/** Versetul ca text simplu; fiecare cuvant se poate atinge (deschide fisa cuvantului). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GameCard(title: String, desc: String, badge: String, modifier: Modifier, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = modifier.heightIn(min = 130.dp),
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer)
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-            Text(badge, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 6.dp))
+private fun PlainVerse(gr: String, onTap: (Int, String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        var wi = 0
+        for (tok in gr.split(Regex("\\s+")).filter { it.isNotEmpty() }) {
+            val isWord = tok.any { it.isLetter() }
+            val index = if (isWord) wi++ else -1
+            val clean = tok.trim { !it.isLetter() && it != '̓' && it != '̔' }
+            Text(
+                tok, fontFamily = Gentium, fontSize = gsp(21), lineHeight = gsp(31),
+                modifier = if (isWord) Modifier.clickable { onTap(index, clean) } else Modifier,
+            )
         }
     }
 }

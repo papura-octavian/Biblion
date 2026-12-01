@@ -1,34 +1,24 @@
 package space.skipit.biblion.ui.home
 
-import androidx.compose.foundation.BorderStroke
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -36,114 +26,115 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import androidx.compose.runtime.remember
-import space.skipit.biblion.data.AppSettings
 import space.skipit.biblion.data.LessonMeta
+import space.skipit.biblion.data.LessonProgress
 import space.skipit.biblion.data.Repository
-import space.skipit.biblion.data.today
+import space.skipit.biblion.data.UnitInfo
+import space.skipit.biblion.ui.common.Hairline
+import space.skipit.biblion.ui.common.LineIcon
+import space.skipit.biblion.ui.common.LineIcons
+import space.skipit.biblion.ui.common.ListRow
+import space.skipit.biblion.ui.common.NumberDot
+import space.skipit.biblion.ui.common.Pill
+import space.skipit.biblion.ui.common.ProgressLine
+import space.skipit.biblion.ui.common.ScreenTitle
+import space.skipit.biblion.ui.common.SectionLabel
 
 /** `current` = lectia sugerata (prima neterminata). Toate lectiile se pot deschide. */
 data class LessonRow(val meta: LessonMeta, val done: Boolean, val current: Boolean, val roundsDone: Int = 0)
 
+fun buildRows(lessons: List<LessonMeta>, done: Set<String>): List<LessonRow> {
+    val firstNotDone = lessons.indexOfFirst { it.id !in done }
+    return lessons.mapIndexed { i, m -> LessonRow(m, m.id in done, current = i == firstNotDone) }
+}
+
+/** Invata: lista unitatilor; atingi o unitate si vezi lectiile ei. */
 @Composable
 fun HomeScreen(repo: Repository, onLesson: (String) -> Unit) {
-    val progressFlow: Flow<Map<String, space.skipit.biblion.data.LessonProgress>> = remember(repo) {
+    val progressFlow: Flow<Map<String, LessonProgress>> = remember(repo) {
         repo.progress.map { l -> l.associateBy { it.lessonId } }
     }
     val progress by progressFlow.collectAsStateWithLifecycle(initialValue = emptyMap())
     val done = progress.values.filter { it.completed }.map { it.lessonId }.toSet()
     val rows = buildRows(repo.lessons, done).map { it.copy(roundsDone = progress[it.meta.id]?.roundsDone ?: 0) }
-    val firstOpen = rows.indexOfFirst { it.current }
-    val listState = rememberLazyListState()
     val byUnit = rows.groupBy { it.meta.unit }
-    // pozitia in lista (antet + unitati + lectii) pentru lectia curenta
-    LaunchedEffect(firstOpen) {
-        if (firstOpen > 2) {
-            var idx = 1
-            for (u in repo.units) {
-                val ls = byUnit[u.id] ?: continue
-                val pos = ls.indexOfFirst { it.current }
-                if (pos >= 0) { listState.scrollToItem(idx + pos); break }
-                idx += 1 + ls.size
-            }
-        }
-    }
-    LazyColumn(state = listState, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (u in repo.units) {
-            val ls = byUnit[u.id] ?: continue
-            item(key = "u_" + u.id) {
-                Column(Modifier.padding(top = 18.dp, bottom = 4.dp)) {
-                    if (u.tag.isNotEmpty()) {
-                        Text(u.tag, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    }
-                    Text(u.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    if (u.subtitle.isNotEmpty()) Text(u.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val d = ls.count { it.done }
-                    if (ls.any { it.meta.id == u.id + "_test" && it.done }) {
-                        Text("✓ Stăpânită", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
-                    }
-                    LinearProgressIndicator(progress = { d.toFloat() / ls.size }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant)
-                }
-            }
-            items(ls, key = { it.meta.id }) { r -> LessonItem(r, onLesson) }
-        }
+    var openUnit by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val u = repo.units.firstOrNull { it.id == openUnit }
+    if (u != null) {
+        BackHandler { openUnit = null }
+        UnitScreen(u, repo.units.indexOf(u) + 1, byUnit[u.id] ?: emptyList(), onBack = { openUnit = null }, onLesson = onLesson)
+    } else {
+        UnitsList(repo.units, byUnit) { openUnit = it }
     }
 }
-
-fun buildRows(lessons: List<LessonMeta>, done: Set<String>): List<LessonRow> {
-    val firstNotDone = lessons.indexOfFirst { it.id !in done }
-    return lessons.mapIndexed { i, m ->
-        val isDone = m.id in done
-        LessonRow(m, isDone, current = i == firstNotDone)
-    }
-}
-
 
 @Composable
-private fun LessonItem(r: LessonRow, onLesson: (String) -> Unit) {
-    val container = when {
-        r.current -> MaterialTheme.colorScheme.primary
-        r.done -> MaterialTheme.colorScheme.secondaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val content = when {
-        r.current -> MaterialTheme.colorScheme.onPrimary
-        r.done -> MaterialTheme.colorScheme.onSecondaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Surface(
-        onClick = { onLesson(r.meta.id) },
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(if (r.current) 2.dp else 1.dp, if (r.current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = CircleShape, color = container, modifier = Modifier.size(44.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        when {
-                            r.done -> Icons.Default.Check
-                            else -> Icons.Default.PlayArrow
-                        },
-                        contentDescription = null,
-                        tint = content,
-                    )
+private fun UnitsList(units: List<UnitInfo>, byUnit: Map<String, List<LessonRow>>, onOpen: (String) -> Unit) {
+    val currentUnit = byUnit.entries.firstOrNull { (_, ls) -> ls.any { it.current } }?.key
+    LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)) {
+        item { ScreenTitle("Învață") }
+        var lastTag: String? = null
+        units.forEachIndexed { i, u ->
+            val ls = byUnit[u.id] ?: return@forEachIndexed
+            if (u.tag != lastTag) {
+                lastTag = u.tag
+                item(key = "tag_${u.id}") {
+                    SectionLabel(u.tag, upper = true, modifier = Modifier.padding(top = if (i == 0) 4.dp else 20.dp))
+                    Hairline()
                 }
             }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Lecția ${r.meta.ord}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(r.meta.title, style = MaterialTheme.typography.titleMedium)
-                if (!r.done && r.roundsDone in 1 until r.meta.rounds) {
-                    Text(
-                        "Runda ${r.roundsDone + 1} din ${r.meta.rounds}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+            item(key = u.id) {
+                val d = ls.count { it.done }
+                val mastered = ls.any { it.meta.id == u.id + "_test" && it.done }
+                ListRow(
+                    u.title, { onOpen(u.id) },
+                    meta = "$d / ${ls.size}",
+                    bold = u.id == currentUnit,
+                    leading = { NumberDot("${i + 1}", current = u.id == currentUnit, done = mastered) },
+                    below = { ProgressLine(d.toFloat() / ls.size, Modifier.fillMaxWidth(0.7f).padding(top = 6.dp), thin = true) },
+                )
             }
-            if (r.current) Text(if (r.roundsDone > 0) "Continuă" else "Începe", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun UnitScreen(u: UnitInfo, number: Int, lessons: List<LessonRow>, onBack: () -> Unit, onLesson: (String) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val d = lessons.count { it.done }
+    LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)) {
+        item {
+            Row(Modifier.padding(vertical = 8.dp).size(40.dp).clickable(onClick = onBack), verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(LineIcons.Back, c.onSurface, 24.dp, description = "Înapoi")
+            }
+            Text(
+                listOf(u.tag, "unitatea $number").filter { it.isNotEmpty() }.joinToString(" · "),
+                style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant,
+            )
+            Text(u.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 2.dp))
+            if (u.subtitle.isNotEmpty()) {
+                Text(u.subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp))
+            }
+            Row(Modifier.padding(top = 14.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ProgressLine(if (lessons.isEmpty()) 0f else d.toFloat() / lessons.size, Modifier.weight(1f))
+                Text("$d din ${lessons.size}", style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+            }
+            Hairline()
+        }
+        items(lessons, key = { it.meta.id }) { r ->
+            val inProgress = !r.done && r.roundsDone in 1 until r.meta.rounds
+            ListRow(
+                r.meta.title, { onLesson(r.meta.id) },
+                subtitle = if (inProgress) "runda ${r.roundsDone + 1} din ${r.meta.rounds}" else null,
+                chevron = false,
+                bold = r.current,
+                leading = { NumberDot("${r.meta.ord}", current = r.current, done = r.done, size = 28) },
+                trailing = if (r.current) ({ Pill(if (r.roundsDone > 0) "Continuă" else "Începe") }) else null,
+            )
         }
     }
 }

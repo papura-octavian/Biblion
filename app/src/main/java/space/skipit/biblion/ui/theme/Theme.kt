@@ -23,54 +23,66 @@ val Gentium = FontFamily(
     Font(R.font.gentium_bold, FontWeight.Bold),
 )
 
+// Alb-negru: textul si butoanele principale in negru (luminos) sau alb (intunecat), restul in gri.
+// Singurele culori: verde / rosu dupa raspuns.
 private val Light = lightColorScheme(
-    primary = Color(0xFF7A4B1F),
+    primary = Color(0xFF111111),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFF6DEC2),
-    onPrimaryContainer = Color(0xFF2B1700),
-    secondary = Color(0xFF3F6A5A),
+    primaryContainer = Color(0xFFF1F1F1),
+    onPrimaryContainer = Color(0xFF111111),
+    secondary = Color(0xFF111111),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFC6EADA),
-    onSecondaryContainer = Color(0xFF00201A),
-    tertiary = Color(0xFF5B5C8F),
-    tertiaryContainer = Color(0xFFE1E0FF),
-    background = Color(0xFFFBF7F1),
-    onBackground = Color(0xFF1F1B16),
-    surface = Color(0xFFFBF7F1),
-    onSurface = Color(0xFF1F1B16),
-    surfaceVariant = Color(0xFFEFE4D6),
-    onSurfaceVariant = Color(0xFF50453A),
-    surfaceContainer = Color(0xFFF3ECE3),
-    surfaceContainerHigh = Color(0xFFEDE5DB),
-    outline = Color(0xFF837468),
-    outlineVariant = Color(0xFFD5C4B5),
+    secondaryContainer = Color(0xFFF1F1F1),
+    onSecondaryContainer = Color(0xFF111111),
+    tertiary = Color(0xFF111111),
+    tertiaryContainer = Color(0xFFF1F1F1),
+    background = Color.White,
+    onBackground = Color(0xFF111111),
+    surface = Color.White,
+    onSurface = Color(0xFF111111),
+    surfaceVariant = Color(0xFFF2F2F2),
+    onSurfaceVariant = Color(0xFF6E6E6E),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF8F8F8),
+    surfaceContainer = Color(0xFFF5F5F5),
+    surfaceContainerHigh = Color(0xFFEFEFEF),
+    surfaceContainerHighest = Color(0xFFE9E9E9),
+    outline = Color(0xFF8A8A8A),
+    outlineVariant = Color(0xFFE6E6E6),
     error = Color(0xFFB3261E),
-    errorContainer = Color(0xFFF9DEDC),
+    errorContainer = Color(0xFFFBEDEC),
+    inverseSurface = Color(0xFF111111),
+    inverseOnSurface = Color.White,
 )
 
 private val Dark = darkColorScheme(
-    primary = Color(0xFFF0BB86),
-    onPrimary = Color(0xFF472A06),
-    primaryContainer = Color(0xFF613C17),
-    onPrimaryContainer = Color(0xFFFFDCBF),
-    secondary = Color(0xFFA9CEBE),
-    onSecondary = Color(0xFF12372D),
-    secondaryContainer = Color(0xFF294E43),
-    onSecondaryContainer = Color(0xFFC6EADA),
-    tertiary = Color(0xFFC3C3FF),
-    tertiaryContainer = Color(0xFF434476),
-    background = Color(0xFF17130F),
-    onBackground = Color(0xFFEBE1D9),
-    surface = Color(0xFF17130F),
-    onSurface = Color(0xFFEBE1D9),
-    surfaceVariant = Color(0xFF50453A),
-    onSurfaceVariant = Color(0xFFD5C4B5),
-    surfaceContainer = Color(0xFF231E19),
-    surfaceContainerHigh = Color(0xFF2E2823),
-    outline = Color(0xFF9E8E81),
-    outlineVariant = Color(0xFF50453A),
-    error = Color(0xFFF2B8B5),
-    errorContainer = Color(0xFF8C1D18),
+    primary = Color(0xFFF1F1F1),
+    onPrimary = Color(0xFF0C0C0C),
+    primaryContainer = Color(0xFF1C1C1C),
+    onPrimaryContainer = Color(0xFFF1F1F1),
+    secondary = Color(0xFFF1F1F1),
+    onSecondary = Color(0xFF0C0C0C),
+    secondaryContainer = Color(0xFF1C1C1C),
+    onSecondaryContainer = Color(0xFFF1F1F1),
+    tertiary = Color(0xFFF1F1F1),
+    tertiaryContainer = Color(0xFF1C1C1C),
+    background = Color(0xFF0C0C0C),
+    onBackground = Color(0xFFF1F1F1),
+    surface = Color(0xFF0C0C0C),
+    onSurface = Color(0xFFF1F1F1),
+    surfaceVariant = Color(0xFF1E1E1E),
+    onSurfaceVariant = Color(0xFF9A9A9A),
+    surfaceContainerLowest = Color(0xFF080808),
+    surfaceContainerLow = Color(0xFF121212),
+    surfaceContainer = Color(0xFF151515),
+    surfaceContainerHigh = Color(0xFF1C1C1C),
+    surfaceContainerHighest = Color(0xFF232323),
+    outline = Color(0xFF6A6A6A),
+    outlineVariant = Color(0xFF262626),
+    error = Color(0xFFF2A7A2),
+    errorContainer = Color(0xFF2A1515),
+    inverseSurface = Color(0xFFF1F1F1),
+    inverseOnSurface = Color(0xFF0C0C0C),
 )
 
 /** Marimea textului grecesc si a textelor din lectii (Setari -> Marimea textului). */
@@ -95,9 +107,9 @@ fun BiblionTheme(mode: Int, textScale: Float = 1f, content: @Composable () -> Un
         else -> isSystemInDarkTheme()
     }
     val feedback = if (dark) {
-        Feedback(Color(0xFF9CD69A), Color(0xFF1E3B1F), Color(0xFFF2B8B5), Color(0xFF4A1C1A))
+        Feedback(Color(0xFF7FD19A), Color(0xFF13221A), Color(0xFFF2A7A2), Color(0xFF2A1515))
     } else {
-        Feedback(Color(0xFF2E7D32), Color(0xFFD7F0D3), Color(0xFFB3261E), Color(0xFFF9DEDC))
+        Feedback(Color(0xFF1E7B3C), Color(0xFFEEF7F0), Color(0xFFB3261E), Color(0xFFFBEDEC))
     }
     androidx.compose.runtime.CompositionLocalProvider(LocalFeedback provides feedback, LocalTextScale provides textScale) {
         val scheme = if (dark) Dark else Light

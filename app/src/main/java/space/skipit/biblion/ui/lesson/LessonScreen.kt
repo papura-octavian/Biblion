@@ -48,6 +48,9 @@ import space.skipit.biblion.ui.theme.Gentium
 import space.skipit.biblion.ui.theme.gsp
 import space.skipit.biblion.ui.theme.LocalFeedback
 
+/** Butoanele: colturi usor rotunjite, nu „pastile”. */
+val BtnShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+
 @Composable
 fun LessonScreen(vm: LessonViewModel, audio: AudioPlayer, onClose: () -> Unit, onOpenReader: (String) -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
@@ -58,7 +61,7 @@ fun LessonScreen(vm: LessonViewModel, audio: AudioPlayer, onClose: () -> Unit, o
                 Icon(Icons.Default.Close, contentDescription = "Închide")
             }
             when (s.phase) {
-                Phase.EXERCISES -> LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.weight(1f).padding(end = 16.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant)
+                Phase.EXERCISES -> space.skipit.biblion.ui.common.ProgressLine(s.progress, Modifier.weight(1f).padding(end = 16.dp))
                 else -> Column(Modifier.weight(1f)) {
                     Text(s.lesson?.title ?: "", style = MaterialTheme.typography.titleMedium)
                     if (s.lesson?.isTest == true) {
@@ -129,10 +132,10 @@ private fun TheoryPager(s: LessonState, vm: LessonViewModel) {
             Spacer(Modifier.height(24.dp))
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (s.theoryIndex > 0) OutlinedButton(onClick = vm::prevTheory) { Text("Înapoi") }
-            else TextButton(onClick = vm::skipTheory) { Text("Sari la exerciții") }
+            if (s.theoryIndex > 0) OutlinedButton(onClick = vm::prevTheory, shape = BtnShape, modifier = Modifier.height(48.dp)) { Text("Înapoi") }
+            else TextButton(onClick = vm::skipTheory, shape = BtnShape, modifier = Modifier.height(48.dp)) { Text("Sari la exerciții") }
             Spacer(Modifier.weight(1f))
-            Button(onClick = vm::nextTheory) {
+            Button(onClick = vm::nextTheory, shape = BtnShape, modifier = Modifier.height(48.dp)) {
                 Text(if (s.theoryIndex + 1 < lesson.theory.size) "Înainte" else "Începe exercițiile")
             }
         }
@@ -170,10 +173,10 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
         Column(Modifier.fillMaxWidth().background(bg).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (s.checked) {
                 Text(
-                    if (s.lastCorrect) "Corect!" else "Nu chiar.",
-                    style = MaterialTheme.typography.titleLarge,
+                    if (s.lastCorrect) "Corect" else "Nu chiar",
+                    style = MaterialTheme.typography.titleMedium,
                     color = if (s.lastCorrect) fb.good else fb.bad,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 if (!s.lastCorrect && answer.correctText.isNotEmpty() && ex.type != "match") {
                     Text("Răspuns corect: ${answer.correctText}", fontFamily = Gentium, fontSize = gsp(19))
@@ -181,13 +184,17 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
                 ex.feedback?.let { f -> FeedbackRow(f, audio) }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (ex.why.isNotEmpty()) {
-                        OutlinedButton(onClick = { showWhy = true }) { Text("De ce?") }
+                        OutlinedButton(onClick = { showWhy = true }, shape = BtnShape, modifier = Modifier.height(48.dp)) { Text("De ce?") }
                     }
-                    Spacer(Modifier.weight(1f))
                     Button(
                         onClick = vm::next,
-                        colors = ButtonDefaults.buttonColors(containerColor = if (s.lastCorrect) fb.good else fb.bad),
-                    ) { Text("Continuă") }
+                        shape = BtnShape,
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (s.lastCorrect) fb.good else fb.bad,
+                            contentColor = MaterialTheme.colorScheme.background,
+                        ),
+                    ) { Text("Continuă", fontWeight = FontWeight.SemiBold) }
                 }
             } else {
                 Button(
@@ -197,8 +204,9 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
                         vm.submit(ok)
                     },
                     enabled = answer.ready,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) { Text("Verifică", fontSize = 18.sp) }
+                    shape = BtnShape,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) { Text("Verifică", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             }
         }
     }

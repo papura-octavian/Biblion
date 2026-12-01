@@ -6,6 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -82,6 +86,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
             val settings by (repo?.settings?.settings ?: kotlinx.coroutines.flow.flowOf(null)).collectAsState(initial = null)
+            // iconitele din bara de sus / de jos a telefonului urmeaza tema aplicatiei, nu pe a sistemului
+            val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val dark = when (settings?.theme) {
+                space.skipit.biblion.data.ThemeMode.LIGHT -> false
+                space.skipit.biblion.data.ThemeMode.DARK -> true
+                else -> systemDark
+            }
+            androidx.compose.runtime.LaunchedEffect(dark) {
+                val t = android.graphics.Color.TRANSPARENT
+                val style = if (dark) androidx.activity.SystemBarStyle.dark(t) else androidx.activity.SystemBarStyle.light(t, t)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
             BiblionTheme(settings?.theme ?: 0, settings?.textScale ?: 1f) {
                 val r = repo
                 val s = settings
@@ -123,18 +139,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
         }
         composable("main") {
             Scaffold(
-                bottomBar = {
-                    NavigationBar {
-                        Tab.entries.forEachIndexed { i, t ->
-                            NavigationBarItem(
-                                selected = tab == i,
-                                onClick = { tab = i },
-                                icon = { TabIcon(t) },
-                                label = { Text(t.label) },
-                            )
-                        }
-                    }
-                },
+                bottomBar = { BottomBar(tab) { tab = it } },
             ) { pad ->
                 Box(Modifier.padding(pad)) {
                     when (Tab.entries[tab]) {
@@ -229,13 +234,39 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
     }
 }
 
+/** Bara de jos: iconite subtiri si etichete mici, o linie fina deasupra; fara „pastila” Material. */
 @Composable
-private fun TabIcon(t: Tab) {
-    when (t) {
-        Tab.HOME -> Icon(Icons.Default.Home, null)
-        Tab.LEARN -> Icon(Icons.Default.Star, null)
-        Tab.READ -> Icon(painterResource(R.drawable.ic_book), null)
-        Tab.GRAMMAR -> Icon(painterResource(R.drawable.ic_table), null)
-        Tab.SETTINGS -> Icon(Icons.Default.Settings, null)
+private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
+    val c = androidx.compose.material3.MaterialTheme.colorScheme
+    Column(Modifier.background(c.background).navigationBarsPadding()) {
+        space.skipit.biblion.ui.common.Hairline()
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(64.dp)) {
+            Tab.entries.forEachIndexed { i, t ->
+                val on = i == selected
+                val color = if (on) c.onSurface else c.onSurfaceVariant
+                Column(
+                    Modifier.weight(1f).fillMaxSize().clickable { onSelect(i) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                ) {
+                    space.skipit.biblion.ui.common.LineIcon(
+                        when (t) {
+                            Tab.HOME -> space.skipit.biblion.ui.common.LineIcons.Home
+                            Tab.LEARN -> space.skipit.biblion.ui.common.LineIcons.Learn
+                            Tab.READ -> space.skipit.biblion.ui.common.LineIcons.Read
+                            Tab.GRAMMAR -> space.skipit.biblion.ui.common.LineIcons.Grammar
+                            Tab.SETTINGS -> space.skipit.biblion.ui.common.LineIcons.Settings
+                        },
+                        color, 22.dp,
+                    )
+                    Text(
+                        t.label, color = color,
+                        style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                        fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
+                        modifier = Modifier.padding(top = 3.dp),
+                    )
+                }
+            }
+        }
     }
 }
