@@ -31,12 +31,18 @@ data class MorphInfo(val code: String, val ro: String, val taught: Boolean)
 
 data class FormInfo(val form: String, val pron: String, val audio: String?)
 
-data class TheoryCard(val title: String, val body: String, val isVocab: Boolean)
+/** O poza cu cuvantul ei, in cardul „Cuvinte noi”. */
+data class TheoryPic(val image: String, val greek: String, val meaning: String)
+
+data class TheoryCard(val title: String, val body: String, val isVocab: Boolean, val pics: List<TheoryPic> = emptyList())
+
+/** O varianta intr-un exercitiu „alege poza”: poza si, optional, eticheta greaca. */
+data class PicOption(val image: String, val label: String?)
 
 data class MatchPair(val left: String?, val leftAudio: String?, val right: String)
 
 /** Linia afisata dupa verificare: cuvantul, pronuntia, sensul si audio-ul lui. */
-data class FeedbackLine(val greek: String, val pron: String, val meaning: String, val audio: String?)
+data class FeedbackLine(val greek: String, val pron: String, val meaning: String, val audio: String?, val image: String? = null)
 
 /**
  * Un exercitiu compilat de pipeline. `type` alege interfata:
@@ -66,6 +72,10 @@ data class Exercise(
     /** Sensul cuvantului, afisat sub el cand nu dezvaluie raspunsul. */
     val meaning: String,
     val feedback: FeedbackLine?,
+    /** Poza afisata deasupra intrebarii (ex. la „βλέπω ...; ναί / οὔ”). */
+    val image: String? = null,
+    /** Variantele unui exercitiu „alege poza” (tip `pics`). */
+    val pics: List<PicOption> = emptyList(),
 ) {
     companion object {
         fun fromJson(o: JSONObject) = Exercise(
@@ -96,8 +106,13 @@ data class Exercise(
             lemma = o.optStringOrNull("lemma"),
             meaning = o.optString("mean"),
             feedback = o.optJSONObject("fb")?.let {
-                FeedbackLine(it.optString("gr"), it.optString("pron"), it.optString("mean"), it.optStringOrNull("audio"))
+                FeedbackLine(it.optString("gr"), it.optString("pron"), it.optString("mean"), it.optStringOrNull("audio"),
+                    it.optStringOrNull("img"))
             },
+            image = o.optStringOrNull("img"),
+            pics = o.optJSONArray("pics")?.let { a ->
+                (0 until a.length()).map { i -> a.getJSONObject(i).let { p -> PicOption(p.getString("img"), p.optStringOrNull("label")) } }
+            } ?: emptyList(),
         )
     }
 }
@@ -130,7 +145,14 @@ data class Lesson(
                 theory = th?.let { a ->
                     (0 until a.length()).map {
                         val c = a.getJSONObject(it)
-                        TheoryCard(c.optString("title"), c.optString("body"), c.optBoolean("vocab"))
+                        TheoryCard(
+                            c.optString("title"), c.optString("body"), c.optBoolean("vocab"),
+                            c.optJSONArray("pics")?.let { a ->
+                                (0 until a.length()).map { i ->
+                                    a.getJSONObject(i).let { p -> TheoryPic(p.getString("img"), p.optString("gr"), p.optString("ro")) }
+                                }
+                            } ?: emptyList(),
+                        )
                     }
                 } ?: emptyList(),
                 vocab = o.optJSONArray("vocab").strings(),

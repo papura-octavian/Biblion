@@ -3,6 +3,8 @@ package space.skipit.biblion.ui.lesson
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -70,6 +72,12 @@ fun ExerciseHeader(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
     LaunchedEffect(ex) { if (autoPlay && ex.audio != null) audio.play(ex.audio) }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(ex.question, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        ex.image?.let { img ->
+            Spacer(Modifier.padding(6.dp))
+            space.skipit.biblion.ui.common.AssetImage(
+                img, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)),
+            )
+        }
         if (ex.greek.isNotEmpty()) {
             Spacer(Modifier.padding(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -319,3 +327,49 @@ private fun TokenChip(text: String, greek: Boolean, onClick: () -> Unit) {
 
 private fun norm(s: String, greek: Boolean): String =
     if (greek) Greek.bare(s) else s.lowercase().replace(Regex("[\\p{P}]"), "").replace(Regex("\\s+"), " ").trim()
+
+
+// ---------------------------------------------------------------- alege poza
+
+/** „Care este ἡ θύρα?”, „Ce auzi?”: patru poze (cu sau fara eticheta greaca). */
+@Composable
+fun PicturesChoice(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
+    val order = remember(ex, seed) { ex.pics.indices.shuffled(kotlin.random.Random(seed)) }
+    var selected by remember(ex, seed) { mutableIntStateOf(-1) }
+    answer.correctText = ex.pics.getOrNull(ex.answerIndex)?.label ?: ""
+    answer.evaluate = { selected == ex.answerIndex }
+    answer.ready = selected >= 0
+    val fb = LocalFeedback.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        for (row in order.chunked(2)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (i in row) {
+                    val p = ex.pics[i]
+                    val border = when {
+                        checked && i == ex.answerIndex -> fb.good
+                        checked && i == selected -> fb.bad
+                        i == selected -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.outlineVariant
+                    }
+                    Surface(
+                        onClick = { if (!checked) selected = i },
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(if (i == selected || (checked && i == ex.answerIndex)) 4.dp else 1.dp, border),
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Column {
+                            space.skipit.biblion.ui.common.AssetImage(p.image, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+                            p.label?.let {
+                                Text(
+                                    it, fontFamily = Gentium, fontSize = gsp(22), textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

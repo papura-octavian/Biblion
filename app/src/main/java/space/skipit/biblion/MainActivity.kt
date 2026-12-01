@@ -143,11 +143,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             onLesson = { nav.navigate("lesson/$it") },
                             onGame = { nav.navigate(it) },
                         )
-                        Tab.LEARN -> HomeScreen(
-                            repo, s,
-                            onLesson = { nav.navigate("lesson/$it") },
-                            onLocked = { Toast.makeText(ctx, "Termină întâi lecțiile de dinainte.", Toast.LENGTH_SHORT).show() },
-                        )
+                        Tab.LEARN -> HomeScreen(repo, onLesson = { nav.navigate("lesson/$it") })
                         Tab.READ -> ReaderScreen(readerVm, app.audio, s.showCornilescu) { v -> scope.launch { repo.settings.setCornilescu(v) } }
                         Tab.GRAMMAR -> GrammarScreen(repo) { nav.navigate("theory/$it") }
                         Tab.SETTINGS -> SettingsScreen(

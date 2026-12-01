@@ -2,6 +2,7 @@ package space.skipit.biblion.ui.settings
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -147,7 +148,7 @@ Biblion este o aplicație gratuită și open-source (licență MIT) pentru înv�
 
 **Font**: Gentium Plus, SIL International, SIL Open Font License 1.1.
 
-**Pronunția**: erasmică (cea predată la ITP București). **Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0; textul e rescris ca vocea să pronunțe erasmic. Sunetele de răspuns sunt create de autorul Biblion.
+**Pronunția**: erasmică (cea predată la ITP București). **Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0; textul e rescris ca vocea să pronunțe erasmic. Sunetele de răspuns sunt create de autorul Biblion. **Desenele** cuvintelor: generate local cu FLUX.2 [klein] 4B (licență Apache 2.0).
 
 Datele au fost pregătite în proiectul Verset-Finder al aceluiași autor.
 

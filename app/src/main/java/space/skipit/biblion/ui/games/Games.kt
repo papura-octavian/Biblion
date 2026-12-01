@@ -4,6 +4,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -159,6 +161,14 @@ fun FlashcardsScreen(vm: FlashcardsViewModel, audio: AudioPlayer, onClose: () ->
                                 }
                             } else {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                                    val img = "${card.key}.webp"
+                                    if (space.skipit.biblion.ui.common.WordImages.has(ctx, img)) {
+                                        space.skipit.biblion.ui.common.AssetImage(
+                                            img, Modifier.fillMaxWidth().aspectRatio(4f / 3f)
+                                                .clip(RoundedCornerShape(16.dp)),
+                                        )
+                                    }
                                     Text(card.lemma, fontFamily = Gentium, fontSize = gsp(30))
                                     Text(card.pron, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                                     Text(card.gloss, fontFamily = Gentium, fontSize = gsp(26), textAlign = TextAlign.Center)
@@ -223,7 +233,6 @@ class QuickListenViewModel(private val repo: Repository, private val audio: Audi
             val score = _s.value.score
             val record = score > _s.value.best
             repo.settings.setBestQuick(score)
-            repo.recordReview(score)
             _s.update { it.copy(running = false, finished = true, best = maxOf(it.best, score), newRecord = record) }
         }
     }

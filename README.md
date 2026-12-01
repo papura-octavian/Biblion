@@ -3,10 +3,11 @@
 **Βιβλίον**: o aplicație Android gratuită și open-source în care vorbitorii de limba română învață
 greaca koine a Noului Testament, de la alfabet până la citirea directă a textului.
 
-- Lecții scurte, gamificate (XP, serie de zile), complet în română.
+- Lecții scurte, complet în română, fără XP, serii de zile sau alte mecanisme de motivare. Nicio lecție nu e blocată: există un drum sugerat („Continuă”), dar poți deschide orice lecție.
 - 13 unități, 65 de lecții, ~850 de exerciții de 11 tipuri, cu buton „De ce?” la fiecare. Fiecare lecție se face în mai multe runde (3 la alfabet și accente, 2 în rest), cu alte exerciții la fiecare rundă.
 - **Pronunția erasmică** (cea predată la ITP București), în lecții și în audio.
 - După fiecare răspuns: un sunet scurt, cuvântul cu pronunția, sensul și audio-ul lui.
+- **Desene** pentru cuvintele concrete (ușă, mare, pâine, a mânca...) și exerciții cu ele: „Care este ἡ θύρα?”, „Ce auzi?”, articolul sub desen, „βλέπω τὴν θάλασσαν; ναί / οὔ”. Desenele sunt generate local, pe calculator (vezi [4.5](#45-desenele-cuvintelor)).
 - Vocabular: cele mai frecvente 150 de leme din NT + toate lemele din Ioan 1:1-5 (162 de leme), cu recapitulare prin repetiție spațiată (Leitner).
 - Citire asistată: tot Noul Testamentul (Nestle 1904); atingi un cuvânt și vezi lema, sensul, analiza gramaticală în română și audio. Opțional, Cornilescu sub fiecare verset.
 - **Complet offline**: fără cont, server, reclame sau urmărire. Aplicația nu cere nicio permisiune (nici măcar acces la internet).
@@ -205,6 +206,33 @@ tools\.venv\Scripts\python tools\audio\listen_page.py
 
 Deschide `tools\out\listen.html`: fiecare text are pronunția scrisă (cea din lecții) lângă audio, plus căutare.
 
+### 4.5. Desenele cuvintelor
+
+Desenele sunt generate **local**, pe placa video, cu modelul **FLUX.2 [klein] 4B** (Black Forest Labs, licență Apache 2.0: desenele se pot folosi liber). Merge pe o placă NVIDIA cu 8 GB și ~24 GB RAM (modelul urcă pe placă pe bucăți). Ce să deseneze pentru fiecare cuvânt scrie în `content/images.yaml`, în engleză; stilul (desen plat, simplu, fundal deschis, fără text) și, când apar oameni, „haine lungi, modeste, din vremea biblică” se adaugă automat.
+
+Instalare (o singură dată):
+
+```powershell
+py -3.13 -m venv tools\images\.venv
+tools\images\.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+tools\images\.venv\Scripts\python -m pip install diffusers transformers accelerate sentencepiece protobuf pillow pyyaml huggingface_hub
+```
+
+Generează 4 variante pe cuvânt (prima dată descarcă modelul, ~16 GB, în `tools\images\models\`):
+
+```powershell
+tools\images\.venv\Scripts\python tools\images\generate.py
+```
+
+Deschide `tools\out\images_review.html`, alege câte un desen pe cuvânt (sau „fără poză”), apasă „Copiază alegerile” și salvează textul într-un fișier, de exemplu `alegeri.txt`. Apoi:
+
+```powershell
+tools\images\.venv\Scripts\python tools\images\generate.py --apply alegeri.txt
+tools\.venv\Scripts\python tools\build_content.py
+```
+
+Desenele alese ajung în `app/src/main/assets/img/<cheie>.webp` (640×480); exercițiile cu desene se fac automat pentru cuvintele care au desen. Ca să refaci un singur cuvânt: `generate.py --only θύρα --n 6`.
+
 **Pronunția** e **erasmică**, aceeași în lecții și în audio: β = b, γ = g (γγ = ng, γκ = nk, γχ = nh, γξ = nx), δ = d, η = ē, θ = th, υ = ü, χ = h, ω = ō; αι = ai, ει = ei, οι = oi, υι = üi, ου = u, αυ = au, ευ = eu; spiritul aspru = h; iota subscris nu se citește. Toate regulile sunt într-un singur loc, în `tools/greek.py`.
 
 **Cum vorbește o voce greacă modernă erasmic**: vocile TTS vorbesc greaca de azi (η = i, β = v). De aceea textul e rescris înainte de sinteză cu litere pe care vocea modernă le citește ca în pronunția erasmică: η → ε, β → μπ, δ → ντ, αι → αϊ, ει → εϊ, υ → ιου, spiritul aspru → χ, γ înainte de e/i → γκ. Exemplu: ἀγάπη → «αγάπε», ἡμέρα → «χεμέρα», βασιλεία → «μπασιλέια». Rescrierea e în `tts_respell()` și apare în câmpul `tts` din `tools/out/audio_list.json`. Limită: vocea nu are sunetul ü, așa că υ sună aproximativ „iu”.
@@ -332,9 +360,8 @@ tools/audio/              pipeline-ul audio (Piper / eSpeak-NG + ffmpeg)
 
 - **minSdk 26 (Android 8.0)**: acoperă ~97% din telefoanele Android active; are `java.time`, iconițe adaptive și redare Opus fără biblioteci în plus. **compileSdk 37.2** (cerut de bibliotecile AndroidX actuale), targetSdk 36.
 - **Conținutul** e o bază SQLite read-only construită de pipeline, nu Room `createFromAsset`: conținutul doar se citește, iar Room ar lega schema pipeline-ului Python de entitățile Kotlin (orice coloană nouă ar cere migrări). Baza se copiază din APK o dată, la prima pornire după instalare sau actualizare.
-- **Progresul** (lecții, repetiție spațiată) e în Room; **setările**, XP-ul și seria de zile în DataStore. Backup-ul automat Android e **dezactivat**, ca nimic să nu plece de pe telefon.
+- **Progresul** (lecții, repetiție spațiată, greșeli) e în Room; **setările** în DataStore. Backup-ul automat Android e **dezactivat**, ca nimic să nu plece de pe telefon.
 - **Repetiția spațiată**: Leitner cu 5 cutii, intervale 1, 2, 4, 8, 16 zile; un răspuns greșit trimite cuvântul în cutia 1.
-- **XP**: 2 pe răspuns corect din prima, +10 la prima terminare a unei lecții, 1 pe cuvânt corect la recapitulare.
 - **Fontul** Gentium Plus (SIL, OFL) acoperă complet greaca politonică și diacriticele românești.
 - **Tastatura greacă** e în aplicație. Semnele (respirații, accente, iota subscris, diereză) se pun după literă, în ordinea canonică Unicode. Verificarea ignoră implicit accentele și respirațiile; „Verificare strictă” din Setări le cere.
 - **Textul NT complet** e inclus (content.db are 7,2 MB). APK-ul release are ~12 MB.

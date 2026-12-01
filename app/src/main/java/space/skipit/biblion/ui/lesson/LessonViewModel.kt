@@ -30,7 +30,6 @@ data class LessonState(
     val lastCorrect: Boolean = false,
     val firstTryCorrect: Int = 0,
     val answeredOnce: Set<Int> = emptySet(),
-    val xpEarned: Int = 0,
     val passed: Boolean = true,
     val strict: Boolean = false,
     /** Cheie care se schimba la fiecare exercitiu nou (reseteaza starea UI). */
@@ -181,11 +180,10 @@ class LessonViewModel(
         val lesson = s.lesson ?: return
         viewModelScope.launch {
             if (s.practice) {
-                repo.recordReview(s.firstTryCorrect)
-                _state.update { it.copy(phase = Phase.DONE, xpEarned = s.firstTryCorrect * Repository.XP_PER_REVIEW) }
+                _state.update { it.copy(phase = Phase.DONE) }
             } else {
                 val r = repo.completeRound(lesson, s.firstTryCorrect, s.roundSize)
-                _state.update { it.copy(phase = Phase.DONE, xpEarned = r.xp, passed = r.passed) }
+                _state.update { it.copy(phase = Phase.DONE, passed = r.passed) }
             }
         }
     }

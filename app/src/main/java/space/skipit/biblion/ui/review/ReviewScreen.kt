@@ -97,7 +97,6 @@ class ReviewViewModel(private val repo: Repository) : ViewModel() {
     fun next() {
         val s = _state.value
         if (s.index + 1 >= s.items.size) {
-            viewModelScope.launch { repo.recordReview(s.correct) }
             _state.value = s.copy(running = false, finished = true)
         } else _state.value = s.copy(index = s.index + 1, checked = false)
     }

@@ -3,6 +3,9 @@ package space.skipit.biblion.ui.lesson
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -119,6 +122,10 @@ private fun TheoryPager(s: LessonState, vm: LessonViewModel) {
             Text(card.title, style = MaterialTheme.typography.headlineSmall, fontFamily = Gentium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             MarkdownText(card.body)
+            if (card.pics.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                TheoryPictures(card.pics)
+            }
             Spacer(Modifier.height(24.dp))
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -150,6 +157,7 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
                 "match" -> MatchPairs(ex, answer, audio, s.checked, s.attempt)
                 "type" -> TypeAnswer(ex, answer, s.strict, s.checked, s.attempt)
                 "bank" -> WordBank(ex, answer, s.checked, s.attempt)
+                "pics" -> PicturesChoice(ex, answer, s.checked, s.attempt)
                 else -> Text("Tip de exercițiu necunoscut: ${ex.type}")
             }
         }
@@ -248,8 +256,7 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
             )
         } else if (!last) {
             Text(
-                "Mai fă lecția de încă ${s.rounds - s.round - 1} ori, cu alte exerciții, ca să rămână în minte. " +
-                    "Lecția următoare se deschide după ultima rundă.",
+                "Mai fă lecția de încă ${s.rounds - s.round - 1} ori, cu alte exerciții, ca să rămână în minte.",
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -257,7 +264,6 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
         }
         Spacer(Modifier.height(16.dp))
         Text("Corecte din prima: ${s.firstTryCorrect} din ${s.roundSize}", style = MaterialTheme.typography.titleMedium)
-        Text("+${s.xpEarned} XP", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(8.dp))
         if (!s.lesson?.vocab.isNullOrEmpty()) {
             Text(
@@ -279,19 +285,46 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
 @Composable
 fun FeedbackRow(f: space.skipit.biblion.data.FeedbackLine, audio: AudioPlayer) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        f.image?.let {
+            space.skipit.biblion.ui.common.AssetImage(
+                it, Modifier.size(64.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
+            )
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 buildString {
                     append(f.greek)
                     if (f.pron.isNotEmpty()) append("  (").append(f.pron).append(")")
                 },
-                fontFamily = Gentium, fontSize = gsp(21),
+                fontFamily = Gentium, fontSize = gsp(21), lineHeight = gsp(30),
             )
             if (f.meaning.isNotEmpty()) {
                 val plain = f.meaning.startsWith("se citește") || f.meaning.startsWith("ca în")
-                Text(if (plain) f.meaning else "= ${f.meaning}", fontFamily = Gentium, fontSize = gsp(18))
+                Text(if (plain) f.meaning else "= ${f.meaning}", fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(26))
             }
         }
         SpeakerButton(audio, f.audio, size = 44)
+    }
+}
+
+/** Pozele cuvintelor noi, cate doua pe rand, cu cuvantul si sensul sub fiecare. */
+@Composable
+fun TheoryPictures(pics: List<space.skipit.biblion.data.TheoryPic>) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        for (row in pics.chunked(2)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (p in row) {
+                    Column(Modifier.weight(1f)) {
+                        space.skipit.biblion.ui.common.AssetImage(
+                            p.image, Modifier.fillMaxWidth().aspectRatio(4f / 3f)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
+                        )
+                        Text(p.greek, fontFamily = Gentium, fontSize = gsp(20), lineHeight = gsp(28))
+                        Text(p.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
     }
 }

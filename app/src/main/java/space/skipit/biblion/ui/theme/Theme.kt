@@ -106,8 +106,14 @@ fun BiblionTheme(mode: Int, textScale: Float = 1f, content: @Composable () -> Un
             androidx.compose.material3.Surface(
                 modifier = androidx.compose.ui.Modifier.fillMaxSize(),
                 color = scheme.background,
-                content = content,
-            )
+            ) {
+                // Inaltimea randului relativa la marimea fontului: cu 24sp fix, textele marite (gsp)
+                // care trec pe doua randuri se suprapuneau.
+                androidx.compose.material3.ProvideTextStyle(
+                    MaterialTheme.typography.bodyLarge.copy(lineHeight = androidx.compose.ui.unit.TextUnit(1.35f, androidx.compose.ui.unit.TextUnitType.Em)),
+                    content,
+                )
+            }
         }
     }
 }

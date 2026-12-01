@@ -74,7 +74,14 @@ README, secțiunea „Audio”.
 `app/src/main/assets/sfx/correct.ogg` și `wrong.ogg` sunt create de autorul Biblion
 (sursele: `tools/audio/sfx-src/`) și se distribuie sub aceeași licență ca proiectul (MIT).
 
-## 8. Biblioteci Android
+## 8. Desenele cuvintelor
+
+`app/src/main/assets/img/*.webp` sunt generate local cu modelul **FLUX.2 [klein] 4B**
+(Black Forest Labs, https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), licență
+**Apache 2.0**. Modelul nu e inclus în aplicație; desenele se distribuie sub aceeași licență
+ca proiectul (MIT).
+
+## 9. Biblioteci Android
 
 AndroidX (Jetpack Compose, Room, DataStore, Navigation, Lifecycle, Media3 ExoPlayer),
 licență **Apache 2.0**.

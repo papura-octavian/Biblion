@@ -147,8 +147,8 @@ def main(check_audio=False):
             db.execute("INSERT INTO lesson VALUES(?,?,?,?,?,?,?,?)",
                        (l["id"], u["id"], l["ord"], g, l["title"], l["base_level"], l["rounds"],
                         json.dumps(l, ensure_ascii=False)))
-    # versetul zilei
     import yaml
+    # versetul zilei
     book_id = {ab: i + 1 for i, (ab, _, _) in enumerate(d.books)}
     dv = yaml.safe_load(open(os.path.join(ROOT, "content", "daily-verses.yaml"), encoding="utf-8")) or []
     for i, ref in enumerate(dv):

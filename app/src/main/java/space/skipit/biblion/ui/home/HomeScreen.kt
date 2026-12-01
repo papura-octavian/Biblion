@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -41,13 +40,13 @@ import androidx.compose.runtime.remember
 import space.skipit.biblion.data.AppSettings
 import space.skipit.biblion.data.LessonMeta
 import space.skipit.biblion.data.Repository
-import space.skipit.biblion.data.currentStreak
 import space.skipit.biblion.data.today
 
-data class LessonRow(val meta: LessonMeta, val done: Boolean, val unlocked: Boolean, val current: Boolean, val roundsDone: Int = 0)
+/** `current` = lectia sugerata (prima neterminata). Toate lectiile se pot deschide. */
+data class LessonRow(val meta: LessonMeta, val done: Boolean, val current: Boolean, val roundsDone: Int = 0)
 
 @Composable
-fun HomeScreen(repo: Repository, settings: AppSettings, onLesson: (String) -> Unit, onLocked: () -> Unit) {
+fun HomeScreen(repo: Repository, onLesson: (String) -> Unit) {
     val progressFlow: Flow<Map<String, space.skipit.biblion.data.LessonProgress>> = remember(repo) {
         repo.progress.map { l -> l.associateBy { it.lessonId } }
     }
@@ -70,7 +69,6 @@ fun HomeScreen(repo: Repository, settings: AppSettings, onLesson: (String) -> Un
         }
     }
     LazyColumn(state = listState, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { StatsCard(settings, done.size, repo.lessons.size) }
         for (u in repo.units) {
             val ls = byUnit[u.id] ?: continue
             item(key = "u_" + u.id) {
@@ -87,7 +85,7 @@ fun HomeScreen(repo: Repository, settings: AppSettings, onLesson: (String) -> Un
                     LinearProgressIndicator(progress = { d.toFloat() / ls.size }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant)
                 }
             }
-            items(ls, key = { it.meta.id }) { r -> LessonItem(r, onLesson, onLocked) }
+            items(ls, key = { it.meta.id }) { r -> LessonItem(r, onLesson) }
         }
     }
 }
@@ -96,31 +94,13 @@ fun buildRows(lessons: List<LessonMeta>, done: Set<String>): List<LessonRow> {
     val firstNotDone = lessons.indexOfFirst { it.id !in done }
     return lessons.mapIndexed { i, m ->
         val isDone = m.id in done
-        LessonRow(m, isDone, unlocked = isDone || i == firstNotDone || firstNotDone == -1, current = i == firstNotDone)
+        LessonRow(m, isDone, current = i == firstNotDone)
     }
 }
 
-@Composable
-fun StatsCard(s: AppSettings, done: Int, total: Int?) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceAround) {
-            Stat("${s.currentStreak(today())}", "zile la rând")
-            Stat("${s.xp}", "XP")
-            Stat(if (total != null) "$done/$total" else "$done", "lecții")
-        }
-    }
-}
 
 @Composable
-private fun Stat(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-    }
-}
-
-@Composable
-private fun LessonItem(r: LessonRow, onLesson: (String) -> Unit, onLocked: () -> Unit) {
+private fun LessonItem(r: LessonRow, onLesson: (String) -> Unit) {
     val container = when {
         r.current -> MaterialTheme.colorScheme.primary
         r.done -> MaterialTheme.colorScheme.secondaryContainer
@@ -132,7 +112,7 @@ private fun LessonItem(r: LessonRow, onLesson: (String) -> Unit, onLocked: () ->
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Surface(
-        onClick = { if (r.unlocked) onLesson(r.meta.id) else onLocked() },
+        onClick = { onLesson(r.meta.id) },
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(if (r.current) 2.dp else 1.dp, if (r.current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
@@ -144,8 +124,7 @@ private fun LessonItem(r: LessonRow, onLesson: (String) -> Unit, onLocked: () ->
                     Icon(
                         when {
                             r.done -> Icons.Default.Check
-                            r.unlocked -> Icons.Default.PlayArrow
-                            else -> Icons.Default.Lock
+                            else -> Icons.Default.PlayArrow
                         },
                         contentDescription = null,
                         tint = content,

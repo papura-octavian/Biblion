@@ -1,0 +1,68 @@
+# Pozele cuvintelor: desene simple, generate local pe calculator cu FLUX.2 [klein] 4B
+# (model Apache 2.0, pozele se pot folosi liber). Vezi tools/images/generate.py.
+#
+# Pentru fiecare cuvant: ce sa deseneze, in engleza (modelul intelege engleza).
+# Stilul (desen plat, simplu, fundal deschis, fara text) se adauga automat.
+# Cand pe desen sunt oameni, se adauga automat „haine lungi, modeste, din vremea biblica”.
+# Doar pozele alese de autor pe pagina de previzualizare intra in aplicatie.
+
+# cuvinte deja predate
+οὐρανός: a clear blue sky with a few white clouds
+ἀδελφός: two young brothers standing side by side, arms around each other's shoulders
+υἱός: a young boy, the son, standing next to his father who rests a hand on his shoulder
+οἶκος: a small simple stone house with a flat roof
+καρδία: a red heart symbol
+ἡμέρα: a bright sunny day over green hills
+ὁδός: a dirt road winding through the countryside
+τέκνον: a small child smiling
+πατήρ: a father holding a small child in his arms
+φῶς: bright rays of light shining down from above
+ἀνήρ: a bearded man, upper body
+γυνή: a woman with a head scarf, upper body
+χείρ: an open human hand, palm facing forward
+πόλις: an ancient walled city on a hill
+βασιλεύς: a king wearing a golden crown and a red robe
+σκοτία: a dark night landscape, almost completely dark, with only faint outlines of hills
+ὄχλος: a large crowd of people
+κόσμος: the planet Earth seen from space
+γράφω: a hand writing with a reed pen on a scroll
+ἀκούω: a person cupping a hand behind the ear to listen
+λέγω: a man speaking, mouth open, one hand raised as he talks
+ἄνθρωπος: a person standing, full body
+γῆ: a mound of brown soil, the ground
+βλέπω: a person shading the eyes with a hand, looking into the distance
+# cuvinte noi (lectia „Obiecte și acțiuni”)
+θύρα: a closed wooden door
+θάλασσα: the sea with gentle waves under a blue sky
+πλοῖον: a small wooden fishing boat with a sail on the water
+ἰχθύς: a single fish
+ὄρος: a tall mountain
+ὕδωρ: clear blue water splashing
+δένδρον: a single green tree
+ἄρτος: a round loaf of bread
+οἶνος: a cup of red wine next to a bunch of grapes
+λίθος: a pile of grey stones
+ἀστήρ: a single bright yellow star in the dark night sky
+ἥλιος: the bright yellow sun
+σελήνη: a full moon in the night sky
+πῦρ: a campfire with bright flames
+ἀγρός: a golden wheat field
+οἰκία: a small mud-brick house with a wooden door and a courtyard
+τράπεζα: a wooden table
+ποτήριον: a simple clay cup
+ἱμάτιον: a long brown wool cloak hanging on a wooden peg
+πρόβατον: a white sheep
+περιστερά: a white dove flying
+ὀφθαλμός: a human eye, close up
+πούς: a human foot wearing a simple leather sandal
+στόμα: a smiling human mouth, close up
+κεφαλή: a human head seen from the side
+βιβλίον: an old leather-bound book
+ναός: an ancient stone temple with columns
+σταυρός: a wooden cross on a hill
+λύχνος: a small ancient clay oil lamp with a flame
+ἐσθίω: a person eating bread at a table
+πίνω: a person drinking from a cup
+περιπατέω: a person walking along a path, side view
+κάθημαι: a person sitting on a stone bench
+κλαίω: a sad person crying, with tears on the cheeks

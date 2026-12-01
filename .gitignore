@@ -22,3 +22,5 @@ tools/out/
 __pycache__/
 *.pyc
 app/src/main/assets/content.db.tmp
+tools/images/.venv/
+tools/images/models/

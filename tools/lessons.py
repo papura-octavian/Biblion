@@ -147,6 +147,12 @@ def grave_to_acute(s):
     return nfc(unicodedata.normalize("NFD", s).replace("̀", "́"))
 
 
+def before_word(art):
+    """Articolul inaintea unui cuvant: accentul ascutit devine grav (τό → τὸ ὕδωρ, τήν → τὴν)."""
+    import unicodedata
+    return nfc(unicodedata.normalize("NFD", art).replace("́", "̀"))
+
+
 class CompileError(Exception):
     pass
 
@@ -169,6 +175,9 @@ class Course:
         self.learned_iota = False
         self.practice_used = set()
         self._form_freq = None
+        # pozele alese (tools/images/generate.py --apply): app/src/main/assets/img/<cheie>.webp
+        img_dir = os.path.join(ROOT, "app", "src", "main", "assets", "img")
+        self.images = {f[:-5] for f in os.listdir(img_dir) if f.endswith(".webp")} if os.path.isdir(img_dir) else set()
         ov = os.path.join(CONTENT, "glosses.yaml")
         if os.path.exists(ov):
             self.overrides = {nfc(k): v for k, v in (yaml.safe_load(open(ov, encoding="utf-8")) or {}).items()}
@@ -458,8 +467,11 @@ class Course:
         if vocab:
             rows = "\n".join(f"| {self.lemma_text(k)} | {pronounce_word(self.lemma_text(k))} | {self.gloss(k)} |"
                              for k in vocab)
-            theory.append({"title": "Cuvinte noi", "body": "| cuvânt | se citește | înseamnă |\n" + rows,
-                           "vocab": True})
+            card = {"title": "Cuvinte noi", "body": "| cuvânt | se citește | înseamnă |\n" + rows, "vocab": True}
+            pics = [{"img": self.image(k), "gr": self.with_article(k), "ro": self.gloss(k)} for k in vocab if self.image(k)]
+            if pics:
+                card["pics"] = pics
+            theory.append(card)
         ex = []
         # ce se invata in aceasta lectie (alfabet)
         new_letters = [nfc(str(x)) for x in l.get("letters", []) or []]
@@ -473,6 +485,8 @@ class Course:
         ex += self.alphabet_exercises(where, new_letters, new_combos, l, u)
         if vocab and l.get("auto_vocab", True):
             ex += self.vocab_exercises(where, vocab, u)
+        if vocab:
+            ex += self.picture_exercises(where, vocab)
         for i, spec in enumerate(l.get("exercises", []) or []):
             if not isinstance(spec, dict) or len([k for k in spec if k != "why"]) != 1:
                 raise CompileError(f"{where} ex {i+1}: exercițiu invalid {spec}")
@@ -664,6 +678,11 @@ class Course:
         k = it["k"]
         if k in ("match", "match_audio", "sentence", "mc"):
             return
+        if k.startswith("pic_") and it.get("lemma"):
+            key = it["lemma"]
+            it["fb"] = {"gr": self.with_article(key), "pron": pronounce_word(self.lemma_text(key)), "mean": self.gloss(key),
+                        "audio": self.lemma_audio(key), "img": self.image(key)}
+            return
         if k in ("letter", "audio_letter", "upper"):
             g = it.get("gr") or it["opts"][it["ans"]]
             info = LETTER.get(g.lower()) or UPPER.get(g)
@@ -692,8 +711,104 @@ class Course:
             audio = self.lemma_audio(key)
         audio = audio or self.word_audio(w)
         it["fb"] = {"gr": w, "pron": pronounce_word(w), "mean": mean, "audio": audio}
+        if key and self.image(key):
+            it["fb"]["img"] = self.image(key)
         if k in self.SHOW_MEANING and mean:
             it["mean"] = mean
+
+    # ------------------------------------------------------------ poze
+    def image(self, key):
+        return f"{key}.webp" if key in self.images else None
+
+    def with_article(self, key):
+        """Cuvantul cu articolul la nominativ (ἡ θύρα), pentru substantive; altfel doar lema."""
+        lem = self.lemma_text(key)
+        if self.d.pos(key) == "N":
+            g = self.d.gender(key)
+            art = M.ARTICLE.get(("N", "S", g))
+            if art:
+                return f"{before_word(art)} {lem}"
+        return lem
+
+    def picture_pool(self, key):
+        """Alte cuvinte cu poza, pentru variantele gresite (nu cu acelasi sens)."""
+        aw = self._gwords(self.gloss(key))
+        return [k for k in sorted(self.images) if k != key and not (self._gwords(self.gloss(k)) & aw)]
+
+    def picture_exercises(self, where, vocab):
+        out = []
+        with_pic = [k for k in vocab if self.image(k)]
+        for i, k in enumerate(with_pic):
+            pool = self.picture_pool(k)
+            if len(pool) < 3:
+                continue
+            w = f"{where} pic {k}"
+            out.append(self.ex_pic_choose(w, k, pool, greek_prompt=(i % 2 == 0)))
+            out.append(self.ex_pic_listen(w, k, pool))
+            if self.d.pos(k) == "N":
+                for ex in (self.ex_pic_article(w, k), self.ex_pic_yesno(w, k, pool, yes=(i % 2 == 1))):
+                    if ex:
+                        out.append(ex)
+        return out
+
+    def _pic_options(self, where, key, pool, n=4):
+        r = self.rng(where, "pics")
+        others = pool[:]
+        r.shuffle(others)
+        return [key] + others[:n - 1]
+
+    def ex_pic_choose(self, where, key, pool, greek_prompt=True):
+        """Care este ἡ θύρα? (poze fara eticheta) sau Care este „ușa”? (poze cu eticheta greaca)."""
+        keys = self._pic_options(where, key, pool)
+        if greek_prompt:
+            q = f"Care este {self.with_article(key)}?"
+            pics = [{"img": self.image(k)} for k in keys]
+        else:
+            q = f"Care este „{self.gloss(key)}”?"
+            pics = [{"img": self.image(k), "label": self.with_article(k)} for k in keys]
+        return {"k": "pic_choose", "t": "pics", "q": q, "audio": self.lemma_audio(key) if greek_prompt else None,
+                "pics": pics, "ans": 0, "lemma": key,
+                "why": f"{self.with_article(key)} ({pronounce_word(self.lemma_text(key))}) înseamnă „{self.gloss(key)}”."}
+
+    def ex_pic_listen(self, where, key, pool):
+        keys = self._pic_options(where + " l", key, pool)
+        return {"k": "pic_listen", "t": "pics", "q": "Ce auzi?", "audio": self.lemma_audio(key),
+                "pics": [{"img": self.image(k)} for k in keys], "ans": 0, "lemma": key,
+                "why": f"Ai auzit {self.lemma_text(key)} ({pronounce_word(self.lemma_text(key))}) = „{self.gloss(key)}”."}
+
+    def ex_pic_article(self, where, key):
+        g = self.d.gender(key)
+        art = M.ARTICLE.get(("N", "S", g))
+        if not art:
+            return None
+        lem = self.lemma_text(key)
+        return {"k": "pic_article", "t": "mc", "q": "Completează", "img": self.image(key), "gr": "___ " + lem,
+                "opts": ["ὁ", "ἡ", "τό"], "ans": ["ὁ", "ἡ", "τό"].index(art), "greekOpts": True, "fixedOrder": True,
+                "lemma": key,
+                "why": f"{lem} („{self.gloss(key)}”) este {GEN_RO[g]}, deci articolul este {art}. "
+                       f"În dicționar: {self.dict_entry(key)}."}
+
+    def ex_pic_yesno(self, where, key, pool, yes):
+        """βλέπω τὴν θάλασσαν; cu o poza: ναί (da) sau οὔ (nu)."""
+        g = self.d.gender(key)
+        acc = self.d.find_form(key, f"N-AS{g}")
+        art = M.ARTICLE.get(("A", "S", g))
+        if not acc or not art:
+            return None
+        shown = key if yes else self.rng(where, "yn").choice(pool)
+        acc = grave_to_acute(acc)
+        q_gr = f"βλέπω {before_word(art)} {acc};"
+        right = "ναί" if yes else "οὔ"
+        sens = self.gloss(key).split(";")[0].split(",")[0]
+        why = f"βλέπω {before_word(art)} {acc}; = „Văd {sens}?” (βλέπω = văd; {acc} e acuzativul lui {self.lemma_text(key)}). "
+        if yes:
+            why += f"Da: în poză este {self.with_article(key)}."
+        else:
+            why += f"Nu: în poză este {self.with_article(shown)} („{self.gloss(shown)}”)."
+        return {"k": "pic_yesno", "t": "mc", "q": "Răspunde", "img": self.image(shown), "gr": q_gr,
+                "opts": ["ναί", "οὔ"], "ans": 0 if yes else 1, "greekOpts": True, "fixedOrder": True,
+                "audio": self.add_audio(f"sent_{hashlib.sha1(q_gr.encode()).hexdigest()[:10]}.ogg", q_gr),
+                "lemma": key, "why": why + " ναί = da, οὔ = nu."}
 
     # ------------------------------------------------------------ tipuri
     def ex_letter(self, where, letter, allow, l, u):
@@ -916,7 +1031,7 @@ class Course:
         else:
             label = f"{M.CASE[d['case']]} {M.NUM[d['number']]}"
             art = M.ARTICLE.get((d["case"], d["number"], d.get("gender")), "") if d["pos"] in ("N", "A") else ""
-            shown = (art + " " if art and arg.get("article", True) else "") + stem + "___"
+            shown = (before_word(art) + " " if art and arg.get("article", True) else "") + stem + "___"
             hint = self.ending_hint(key, d) if d["pos"] == "N" else f"Adjectivul se acordă: {M.describe(code)}."
         return {"k": "ending", "t": "mc", "q": f"Completează terminația ({label})", "gr": shown,
                 "opts": opts, "greekOpts": True, "ans": 0, "code": code, "form": form, "lemma": key,

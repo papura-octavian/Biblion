@@ -8,11 +8,11 @@ import java.time.LocalDate
 
 fun today(): Long = LocalDate.now().toEpochDay()
 
-/** Rezultatul unei runde: XP-ul castigat si, la teste, daca a fost trecut. */
-data class RoundResult(val xp: Int, val passed: Boolean = true)
+/** Rezultatul unei runde: la teste, daca a fost trecut. */
+data class RoundResult(val passed: Boolean = true)
 
 /**
- * Logica de progres: lectii terminate, XP, serie de zile, repetitie spatiata,
+ * Logica de progres: lectii terminate, repetitie spatiata,
  * exercitii gresite si backup in fisier. Totul ramane local pe telefon.
  */
 class Repository(
@@ -31,8 +31,8 @@ class Repository(
     suspend fun progressOf(id: String): LessonProgress? = user.progress().get(id)
 
     /**
-     * Termina o runda dintr-o lectie: salveaza scorul, adauga XP, actualizeaza seria si
-     * (dupa prima runda) pune cuvintele noi in repetitia spatiata. Lectia devine
+     * Termina o runda dintr-o lectie: salveaza scorul si (dupa prima runda) pune
+     * cuvintele noi in repetitia spatiata. Lectia devine
      * „terminata” cand s-au facut toate rundele. Un test final se considera trecut doar
      * cu scorul minim (ex. 80%); altfel nu se marcheaza si poate fi reluat.
      */
@@ -41,7 +41,6 @@ class Repository(
         val passed = !lesson.isTest || (total > 0 && correct.toDouble() / total >= lesson.pass)
         val rounds = (old?.roundsDone ?: 0) + if (passed) 1 else 0
         val nowCompleted = passed && rounds >= lesson.rounds
-        val firstCompletion = nowCompleted && old?.completed != true
         user.progress().upsert(
             LessonProgress(
                 lessonId = lesson.id,
@@ -52,18 +51,16 @@ class Repository(
                 roundsDone = rounds,
             ),
         )
-        val xp = correct * XP_PER_CORRECT + if (firstCompletion) XP_LESSON_BONUS else 0
-        settings.recordActivity(xp, today())
         val t = today()
         for (k in lesson.vocab) {
             if (user.srs().get(k) == null) user.srs().upsert(SrsCard(k, box = 1, dueDay = t + 1, reviews = 0, correct = 0))
         }
-        return RoundResult(xp, passed)
+        return RoundResult(passed)
     }
 
     /**
      * Onboarding: lectiile de baza pentru nivelul ales devin terminate (deblocate,
-     * dar pot fi refacute). Nu se acorda XP pentru ele.
+     * dar pot fi refacute).
      */
     suspend fun applyLevel(level: Int) {
         settings.setLevel(level)
@@ -94,10 +91,6 @@ class Repository(
         user.srs().upsert(c.copy(box = box, dueDay = due, reviews = c.reviews + 1, correct = c.correct + if (correct) 1 else 0))
     }
 
-    suspend fun recordReview(correct: Int) {
-        if (correct > 0) settings.recordActivity(correct * XP_PER_REVIEW, today())
-    }
-
     suspend fun resetAll() {
         user.progress().clear()
         user.srs().clear()
@@ -108,7 +101,7 @@ class Repository(
     suspend fun currentSettings() = settings.settings.first()
 
     // ------------------------------------------------------------ backup in fisier
-    /** Tot progresul, ca JSON (lectii, recapitulare, greseli, setari si XP). */
+    /** Tot progresul, ca JSON (lectii, recapitulare, greseli, setari). */
     suspend fun exportBackup(): String {
         val o = JSONObject()
         o.put("app", "Biblion")
@@ -171,9 +164,6 @@ class Repository(
     }
 
     companion object {
-        const val XP_PER_CORRECT = 2
-        const val XP_LESSON_BONUS = 10
-        const val XP_PER_REVIEW = 1
         const val MAX_BOX = 5
         /** Zile pana la urmatoarea repetare, pentru cutiile 1..5. */
         val INTERVALS = longArrayOf(1, 2, 4, 8, 16)

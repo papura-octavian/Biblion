@@ -108,7 +108,6 @@ fun Dashboard(
         Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        StatsCard(settings, s.doneLessons, null)
         s.next?.let { n ->
             Surface(
                 onClick = { onLesson(n.id) },
