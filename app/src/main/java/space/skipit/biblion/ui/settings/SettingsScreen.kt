@@ -22,7 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import space.skipit.biblion.data.AppSettings
 import space.skipit.biblion.data.ThemeMode
+import space.skipit.biblion.ui.common.ListRow
 import space.skipit.biblion.ui.common.MarkdownText
 
 @Composable
@@ -90,17 +90,15 @@ fun SettingsScreen(
         Text("Ἐν ἀρχῇ ἦν ὁ Λόγος", fontFamily = space.skipit.biblion.ui.theme.Gentium,
             fontSize = (22 * scale).sp, modifier = Modifier.fillMaxWidth())
         HorizontalDivider()
-        Text("Backup", style = MaterialTheme.typography.titleMedium)
-        Text("Nu există cont: progresul stă doar pe telefon. Salvează-l într-un fișier ca să nu-l pierzi " +
-            "dacă schimbi telefonul, apoi încarcă-l pe telefonul nou.",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton(onClick = { exportLauncher.launch("biblion-progres-${java.time.LocalDate.now()}.json") },
-            modifier = Modifier.fillMaxWidth()) { Text("Salvează progresul într-un fișier") }
-        OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
-            modifier = Modifier.fillMaxWidth()) { Text("Încarcă progresul dintr-un fișier") }
-        HorizontalDivider()
-        OutlinedButton(onClick = onAbout, modifier = Modifier.fillMaxWidth()) { Text("Despre Biblion și surse") }
-        OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) { Text("Șterge progresul") }
+        Column {
+            Text("Progres", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
+            ListRow("Salvează progresul", subtitle = "Într-un fișier, ca să-l muți pe alt telefon",
+                onClick = { exportLauncher.launch("biblion-progres-${java.time.LocalDate.now()}.json") })
+            ListRow("Încarcă progresul", subtitle = "Dintr-un fișier salvat înainte",
+                onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) })
+            ListRow("Șterge progresul", onClick = { confirmReset = true })
+            ListRow("Despre Biblion și surse", onClick = onAbout)
+        }
     }
     pendingImport?.let { uri ->
         AlertDialog(
@@ -166,8 +164,10 @@ fun AboutScreen(onBack: () -> Unit) {
             val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }
             Text("Versiunea $version", color = MaterialTheme.colorScheme.onSurfaceVariant)
             MarkdownText(ABOUT.trim())
-            OutlinedButton(onClick = { open("https://github.com/papura-octavian/Biblion") }, modifier = Modifier.fillMaxWidth()) { Text("Codul sursă pe GitHub") }
-            OutlinedButton(onClick = { open("https://skipit.space") }, modifier = Modifier.fillMaxWidth()) { Text("skipit.space") }
+            Column {
+                ListRow("Codul sursă pe GitHub", onClick = { open("https://github.com/papura-octavian/Biblion") })
+                ListRow("skipit.space", onClick = { open("https://skipit.space") })
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
