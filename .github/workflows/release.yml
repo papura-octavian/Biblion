@@ -9,6 +9,9 @@
 # Un push care schimba doar documentatia (*.md) nu face release.
 # Se poate porni si de mana: Actions -> Release APK -> Run workflow.
 #
+# APK-ul are mereu acelasi nume, Biblion.apk, ca linkul spre ultima versiune sa nu se schimbe:
+#   https://github.com/papura-octavian/Biblion/releases/latest/download/Biblion.apk
+#
 # Secrete necesare (Settings -> Secrets and variables -> Actions):
 #   BIBLION_KEYSTORE_BASE64     keystore-ul release, codat base64
 #   BIBLION_KEYSTORE_PASSWORD   parola keystore-ului
@@ -100,7 +103,7 @@ jobs:
           set -e
           APK=app/build/outputs/apk/release/app-release.apk
           test -f "$APK" || { echo "APK-ul nu e semnat: verifica secretele"; exit 1; }
-          cp "$APK" "Biblion-v${{ steps.ver.outputs.version }}.apk"
+          cp "$APK" Biblion.apk
 
       - name: Publica in GitHub Release
         if: steps.ver.outputs.skip != 'true'
@@ -110,9 +113,9 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Biblion v${{ steps.ver.outputs.version }}
           body: |
-            Descarcă **Biblion-v${{ steps.ver.outputs.version }}.apk** de mai jos și deschide-l pe telefon ca să-l instalezi sau să actualizezi aplicația (progresul se păstrează).
+            Descarcă **Biblion.apk** de mai jos și deschide-l pe telefon ca să-l instalezi sau să actualizezi aplicația (progresul se păstrează).
 
             Ce e nou:
             ${{ steps.ver.outputs.notes }}
-          files: Biblion-v${{ steps.ver.outputs.version }}.apk
+          files: Biblion.apk
           make_latest: true

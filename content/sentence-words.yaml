@@ -1,0 +1,86 @@
+# Cuvintele folosite in propozitiile generate automat (tools/sentences.py).
+#
+# Pentru fiecare substantiv:
+#   ro: forma romaneasca cu articol („casa”, „pâinea”), folosita ca subiect sau complement
+#   in: cum se spune „ἐν + cuvantul” („în casă”, „pe munte”); doar pentru locuri
+#   tags: ce fel de cuvant e, ca propozitiile sa aiba sens:
+#     person  – poate face actiuni (omul vede, Petru are)
+#     seen    – se poate vedea (văd marea)
+#     object  – se poate tine / avea / lua (am cartea)
+#     food    – se mananca;  drink – se bea;  heard – se aude
+#     place   – loc in care poti fi („în casă”); are nevoie de `in`
+#     human   – om obisnuit (mananca, bea, ia, umbla); Dumnezeu, Domnul si ingerii doar vad si aud
+# Un cuvant intra in propozitii doar dupa ce a fost predat (vocab: dintr-o lectie).
+
+nouns:
+  # nume (fara articol in greaca)
+  Ἰησοῦς: {ro: Isus, tags: [person, human]}
+  Πέτρος: {ro: Petru, tags: [person, human]}
+  Παῦλος: {ro: Pavel, tags: [person, human]}
+  Ἰωάννης: {ro: Ioan, tags: [person, human]}
+  # oameni
+  θεός: {ro: Dumnezeu, tags: [person]}
+  κύριος: {ro: Domnul, tags: [person]}
+  ἄνθρωπος: {ro: omul, tags: [person, human, seen]}
+  ἀδελφός: {ro: fratele, tags: [person, human, seen]}
+  υἱός: {ro: fiul, tags: [person, human, seen]}
+  ἄγγελος: {ro: îngerul, tags: [person, seen]}
+  δοῦλος: {ro: robul, tags: [person, human, seen]}
+  μαθητής: {ro: ucenicul, tags: [person, human, seen]}
+  προφήτης: {ro: proorocul, tags: [person, human, seen]}
+  πατήρ: {ro: tatăl, tags: [person, human, seen]}
+  τέκνον: {ro: copilul, tags: [person, human, seen]}
+  ἀνήρ: {ro: bărbatul, tags: [person, human, seen]}
+  γυνή: {ro: femeia, tags: [person, human, seen]}
+  βασιλεύς: {ro: împăratul, tags: [person, human, seen]}
+  ὄχλος: {ro: mulțimea, tags: [seen]}
+  # lucruri si locuri
+  λόγος: {ro: cuvântul, tags: [heard]}
+  φωνή: {ro: glasul, tags: [heard]}
+  οὐρανός: {ro: cerul, tags: [seen]}
+  γῆ: {ro: pământul, tags: [seen]}
+  κόσμος: {ro: lumea, tags: [seen]}
+  οἶκος: {ro: casa, in: în casă, tags: [seen, place]}
+  οἰκία: {ro: casa, in: în casă, tags: [seen, place]}
+  ὁδός: {ro: drumul, in: pe drum, tags: [seen, place]}
+  πόλις: {ro: cetatea, in: în cetate, tags: [seen, place]}
+  ἔργον: {ro: lucrul, tags: [seen]}
+  φῶς: {ro: lumina, tags: [seen]}
+  θάλασσα: {ro: marea, in: în mare, tags: [seen, place]}
+  ὄρος: {ro: muntele, in: pe munte, tags: [seen, place]}
+  ὕδωρ: {ro: apa, tags: [seen, drink]}
+  δένδρον: {ro: copacul, tags: [seen]}
+  λίθος: {ro: piatra, tags: [seen, object]}
+  ἀγρός: {ro: câmpul, in: în câmp, tags: [seen, place]}
+  πῦρ: {ro: focul, tags: [seen]}
+  ἥλιος: {ro: soarele, tags: [seen]}
+  σελήνη: {ro: luna, tags: [seen]}
+  ἀστήρ: {ro: steaua, tags: [seen]}
+  θύρα: {ro: ușa, tags: [seen]}
+  τράπεζα: {ro: masa, tags: [seen]}
+  ἄρτος: {ro: pâinea, tags: [seen, object, food]}
+  οἶνος: {ro: vinul, tags: [seen, drink]}
+  ποτήριον: {ro: paharul, tags: [seen, object]}
+  λύχνος: {ro: candela, tags: [seen, object]}
+  ἱμάτιον: {ro: haina, tags: [seen, object]}
+  βιβλίον: {ro: cartea, tags: [seen, object]}
+  ἰχθύς: {ro: peștele, tags: [seen, object, food]}
+  πλοῖον: {ro: corabia, in: în corabie, tags: [seen, place]}
+  πρόβατον: {ro: oaia, tags: [seen]}
+  περιστερά: {ro: porumbelul, tags: [seen]}
+  ναός: {ro: templul, in: în templu, tags: [seen, place]}
+  σταυρός: {ro: crucea, tags: [seen]}
+
+# Verbele: forma la persoana 1 („văd”) si 3 („vede”) singular, ce fel de complement cer.
+# `obj`: eticheta complementului (vezi mai sus); `place: true` = „verb + ἐν + loc”;
+# `subj`: cine poate fi subiect (implicit `person`).
+verbs:
+  βλέπω: {ro1: văd, ro3: vede, obj: seen}
+  ἔχω: {ro1: am, ro3: are, obj: object, subj: [human]}
+  ἀκούω: {ro1: aud, ro3: aude, obj: heard}
+  πίνω: {ro1: beau, ro3: bea, obj: drink, subj: [human]}
+  ἐσθίω: {ro1: mănânc, ro3: mănâncă, obj: food, subj: [human]}
+  λαμβάνω: {ro1: iau, ro3: ia, obj: object, subj: [human]}
+  περιπατέω: {ro3: umblă, place: true, subj: [human]}
+  κάθημαι: {ro3: șade, place: true, subj: [human]}
+  εἰμί: {ro3: este, place: true, subj: [human]}

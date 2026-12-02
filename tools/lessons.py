@@ -174,6 +174,7 @@ class Course:
         self.learned_rough = False
         self.learned_iota = False
         self.practice_used = set()
+        self._sentences = None
         self._form_freq = None
         # pozele alese (tools/images/generate.py --apply): app/src/main/assets/img/<cheie>.webp
         img_dir = os.path.join(ROOT, "app", "src", "main", "assets", "img")
@@ -509,6 +510,12 @@ class Course:
                 if spec.get("why"):
                     it["why"] = spec["why"].strip()
             ex += items
+        # propozitii din cuvintele predate pana acum, mai ales cu cele noi (vezi tools/sentences.py)
+        if not l.get("text") and u.get("sentences", True):
+            n_sent = int(l.get("sentences", 6 if vocab else 3))
+            if n_sent:
+                known = {k for k, _ in self.vocab_order}
+                ex += self.sentence_maker().make(where, known, set(vocab), n_sent)
         if l.get("practice"):
             ex += self.practice_exercises(where, int(l["practice"]), new_letters, new_combos, l)
         ex += text_ex
@@ -516,14 +523,22 @@ class Course:
             self.err(where, "lecția nu are exerciții")
         for it in ex:
             self.enrich(it)
+            if not vocab and u.get("tag") == "Citirea":
+                it.pop("mean", None)
         rounds = int(l.get("rounds", u.get("rounds", 2)))
-        per_round = min(int(l.get("per_round", u.get("per_round", 12))), len(ex))
+        per_round = min(int(l.get("per_round", u.get("per_round", 14))), len(ex))
         out = {"id": l["id"], "unit": u["id"], "ord": li + 1, "title": l["title"],
                "base_level": u.get("base_level", 0), "theory": theory, "vocab": vocab, "exercises": ex,
                "rounds": rounds, "perRound": per_round}
         if l.get("reader"):
             out["reader"] = l["reader"]
         return out
+
+    def sentence_maker(self):
+        if self._sentences is None:
+            from sentences import SentenceMaker
+            self._sentences = SentenceMaker(self)
+        return self._sentences
 
     def vocab_exercises(self, where, vocab, u):
         r = self.rng(where, "vocab")
@@ -631,11 +646,13 @@ class Course:
             cands.append(f)
             if len(cands) >= 6 * n:
                 break
-        fresh = [f for f in cands if f not in self.practice_used] or cands
         r = self.rng(where, "practice")
-        pick = fresh[:max(n, 1) * 2]
+        old = [f for f in cands if f in self.practice_used]
+        new = [f for f in cands if f not in self.practice_used]
+        r.shuffle(old)
+        n_new = min(len(new), max(2, n - len(old)))
+        pick = new[:n_new] + old[:n - n_new]
         r.shuffle(pick)
-        pick = pick[:n]
         self.practice_used |= set(pick)
         if len(pick) < n:
             self.warnings.append(f"{where}: doar {len(pick)} cuvinte de exersare (cerute {n})")
@@ -676,7 +693,7 @@ class Course:
 
     def enrich(self, it):
         k = it["k"]
-        if k in ("match", "match_audio", "sentence", "mc"):
+        if k in ("match", "match_audio", "sentence", "listen_build", "mc"):
             return
         if k.startswith("pic_") and it.get("lemma"):
             key = it["lemma"]

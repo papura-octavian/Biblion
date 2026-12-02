@@ -154,7 +154,7 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            val autoPlay = ex.type == "type" && ex.greek.isEmpty() || ex.kind == "audio_letter"
+            val autoPlay = ex.type == "type" && ex.greek.isEmpty() || ex.kind == "audio_letter" || ex.kind == "listen_build"
             ExerciseHeader(ex, audio, autoPlay)
             when (ex.type) {
                 "mc" -> MultipleChoice(ex, answer, s.checked, s.attempt)

@@ -130,10 +130,25 @@ class LessonViewModel(
         val n = lesson.exercises.size
         if (n == 0) return emptyList()
         val per = lesson.perRound.coerceIn(1, n)
-        val order = lesson.exercises.indices.shuffled(Random(lesson.id.hashCode()))
-        val start = (roundsDone * per) % n
-        val pick = (0 until per).map { order[(start + it) % n] }.distinct()
-        return pick.shuffled(Random(lesson.id.hashCode() * 31 + roundsDone))
+        // fiecare runda ia din fiecare treapta (recunoastere, producere, propozitii) cate o felie,
+        // proportional; in runda, ordinea merge de la usor la greu (ca in Scripturial)
+        val byStage = lesson.exercises.indices.groupBy { stage(lesson.exercises[it].kind) }.toSortedMap()
+        val out = mutableListOf<Int>()
+        for ((st, idx) in byStage) {
+            val share = maxOf(1, Math.round(per * idx.size.toFloat() / n))
+            val order = idx.shuffled(Random(lesson.id.hashCode() + st))
+            val start = (roundsDone * share) % idx.size
+            out += (0 until minOf(share, idx.size)).map { order[(start + it) % idx.size] }
+                .shuffled(Random(lesson.id.hashCode() * 31 + roundsDone + st))
+        }
+        return out.distinct()
+    }
+
+    /** 0 = recunosti, 1 = produci, 2 = propozitii. */
+    private fun stage(kind: String): Int = when (kind) {
+        "sentence", "listen_build", "pic_yesno" -> 2
+        "ro_gr", "listen", "type", "pic_listen", "pic_article", "verb", "ending", "hear", "audio_letter" -> 1
+        else -> 0
     }
 
     fun nextTheory() = _state.update {
@@ -159,7 +174,8 @@ class LessonViewModel(
             }
         }
         var queue = s.queue
-        if (!correct && first) queue = queue + idx  // se repeta la final
+        // greseala: exercitiul revine la final, pana iese corect (de cel mult 3 ori, ca sa nu blocheze lectia)
+        if (!correct && s.queue.count { it == idx } <= 3) queue = queue + idx
         _state.value = s.copy(
             checked = true,
             lastCorrect = correct,

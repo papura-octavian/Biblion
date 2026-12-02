@@ -4,7 +4,7 @@
 greaca koine a Noului Testament, de la alfabet până la citirea directă a textului.
 
 - Lecții scurte, complet în română, fără XP, serii de zile sau alte mecanisme de motivare. Nicio lecție nu e blocată: există un drum sugerat („Continuă”), dar poți deschide orice lecție.
-- 13 unități, 65 de lecții, ~850 de exerciții de 11 tipuri, cu buton „De ce?” la fiecare. Fiecare lecție se face în mai multe runde (3 la alfabet și accente, 2 în rest), cu alte exerciții la fiecare rundă.
+- 15 unități, 91 de lecții, ~1700 de exerciții, cu propoziții scurte construite din cuvintele învățate, cu buton „De ce?” la fiecare. Fiecare lecție se face în mai multe runde (3 la alfabet și accente, 2 în rest), cu alte exerciții la fiecare rundă.
 - **Pronunția erasmică** (cea predată la ITP București), în lecții și în audio.
 - După fiecare răspuns: un sunet scurt, cuvântul cu pronunția, sensul și audio-ul lui.
 - **Desene** pentru cuvintele concrete (ușă, mare, pâine, a mânca...) și exerciții cu ele: „Care este ἡ θύρα?”, „Ce auzi?”, articolul sub desen, „βλέπω τὴν θάλασσαν; ναί / οὔ”. Desenele sunt generate local, pe calculator (vezi [4.5](#45-desenele-cuvintelor)).
@@ -257,7 +257,7 @@ APK-ul semnat: `app\build\outputs\apk\release\app-release.apk` (~14 MB). De obic
 
 ### 5.3. Release automat pe GitHub (la fiecare push)
 
-La **fiecare push pe `main`**, GitHub Actions (`.github/workflows/release.yml`) calculează versiunea nouă, construiește APK-ul semnat și publică un Release nou (`v1.0.1`, `v1.0.2`...) cu fișierul `Biblion-vX.Y.Z.apk` și lista commit-urilor noi. Nu mai schimbi nimic de mână în `app/build.gradle.kts`.
+La **fiecare push pe `main`**, GitHub Actions (`.github/workflows/release.yml`) calculează versiunea nouă, construiește APK-ul semnat și publică un Release nou (`v1.0.1`, `v1.0.2`...) cu fișierul `Biblion.apk` și lista commit-urilor noi. Nu mai schimbi nimic de mână în `app/build.gradle.kts`.
 
 Cum crește versiunea, după mesajele commit-urilor de la release-ul trecut:
 
@@ -266,6 +266,12 @@ Cum crește versiunea, după mesajele commit-urilor de la release-ul trecut:
 | nimic special | 1.4.2 → **1.4.3** |
 | `[minor]` (ceva nou, mai mare) | 1.4.2 → **1.5.0** |
 | `[major]` (o schimbare mare) | 1.4.2 → **2.0.0** |
+
+**Linkul spre ultima versiune nu se schimbă niciodată** (fișierul se numește mereu `Biblion.apk`), deci îl pui o singură dată pe skipit.space:
+
+```
+https://github.com/papura-octavian/Biblion/releases/latest/download/Biblion.apk
+```
 
 Exemplu: `git commit -m "[major] Interfață nouă"`. Un push care schimbă doar fișiere `.md` (documentație) nu face release. Poți porni un release și de mână: pe GitHub, **Actions → Release APK → Run workflow**.
 
@@ -322,6 +328,33 @@ Câmpuri utile la nivel de lecție (sau de unitate, pentru toate lecțiile ei):
 | `mc` | întrebare liberă: `{q, options, answer, why}` | scris de mână |
 
 Orice exercițiu acceptă `why:` scris de mână. Explicațiile pentru formele din **Citire** care nu se predau în v1 sunt în `content/reader-notes.yaml`. Sensurile românești lipsă sau prea lungi se completează în `content/glosses.yaml`.
+
+**Propoziții generate automat.** În fiecare lecție cu cuvinte noi, compilatorul face 6 propoziții scurte din cuvintele predate până atunci, de preferință cu cele noi. În lecțiile fără cuvinte noi face 3 propoziții de recapitulare. Tiparele sunt:
+
+| tipar | exemplu |
+|---|---|
+| X καὶ Y | ὁ ἄρτος καὶ ὁ οἶνος → Pâinea și vinul |
+| verb + complement | βλέπω τὴν θάλασσαν. → Văd marea. |
+| subiect + verb + complement | ὁ ἄνθρωπος ἐσθίει τὸν ἄρτον. → Omul mănâncă pâinea. |
+| subiect + verb + ἐν + loc | Πέτρος ἐστὶν ἐν τῇ οἰκίᾳ. → Petru este în casă. |
+
+Fiecare propoziție apare pe rând în trei feluri:
+
+- tradusă din greacă;
+- tradusă în greacă, unde orice ordine a părților e corectă;
+- „Ce auzi?”, construită din plăcuțe după audio.
+
+Articolul cu substantivul formează o singură plăcuță, iar printre plăcuțe sunt și câteva în plus.
+
+**De unde vin formele.** Formele grecești vin doar din Nestle1904, iar accentele se pun ca într-o propoziție (grav înaintea altui cuvânt, regulile encliticei ἐστιν). Formele românești („casa”, „în casă”, „pe munte”) și ce poate face fiecare cuvânt (se vede, se mănâncă, e loc...) sunt în `content/sentence-words.yaml`.
+
+**Cum controlezi propozițiile.**
+
+- Un cuvânt nou intră în propoziții când îl adaugi în `sentence-words.yaml`.
+- Numărul de propoziții dintr-o lecție se schimbă cu `sentences: 4`.
+- Le oprești cu `sentences: 0` (pe lecție) sau `sentences: false` (pe unitate).
+- Codul e în `tools/sentences.py`.
+
 
 ---
 

@@ -78,6 +78,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        hideSystemBars()
         val app = application as BiblionApp
         setContent {
             // continutul (7 MB) se copiaza din APK la prima pornire: pe un fir de fundal
@@ -112,6 +113,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Ecran complet: bara de sus si butoanele Android apar doar daca tragi de la marginea ecranului. */
+    private fun hideSystemBars() {
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    // dupa ce revii in aplicatie (sau dupa un dialog), barele se ascund din nou
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemBars()
+    }
+
     override fun onDestroy() {
         if (isFinishing) (application as BiblionApp).audio.release()
         super.onDestroy()
@@ -140,15 +155,27 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             }
         }
         composable("main") {
+            // cele cinci tab-uri sunt pagini: treci intre ele cu swipe stanga / dreapta
+            val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = tab) { Tab.entries.size }
+            androidx.compose.runtime.LaunchedEffect(pager) {
+                androidx.compose.runtime.snapshotFlow { pager.settledPage }.collect { tab = it }
+            }
+            // schimbari venite din alta parte (ex. „Citește textul în Citire” dintr-o lectie)
+            androidx.compose.runtime.LaunchedEffect(tab) {
+                if (pager.settledPage != tab && !pager.isScrollInProgress) pager.scrollToPage(tab)
+            }
             Scaffold(
-                bottomBar = { BottomBar(tab) { tab = it } },
+                bottomBar = { BottomBar(pager.targetPage) { i -> scope.launch { pager.animateScrollToPage(i) } } },
             ) { pad ->
                 // continutul trece pe sub bara de jos (care pluteste); listele isi lasa spatiu la final
                 Box(Modifier.padding(top = pad.calculateTopPadding())) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     space.skipit.biblion.ui.common.LocalBottomBarInset provides pad.calculateBottomPadding(),
                 ) {
-                    when (Tab.entries[tab]) {
+                    androidx.compose.foundation.pager.HorizontalPager(
+                        pager, beyondViewportPageCount = 1, key = { it },
+                    ) { page ->
+                    when (Tab.entries[page]) {
                         Tab.HOME -> Dashboard(
                             dashVm, s, app.audio,
                             onLesson = { nav.navigate("lesson/$it") },
@@ -195,6 +222,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             },
                             onAbout = { nav.navigate("about") },
                         )
+                    }
                     }
                 }
                 }
