@@ -120,7 +120,11 @@ def voice_doc(d):
         "- **Microfonul:** orice microfon bun sau telefonul, la 15-20 cm de gură, puțin în lateral (ca să nu",
         "  sufli în el la p, t, f). Aceeași poziție și același volum de la început până la sfârșit.",
         "- **Formatul:** WAV (sau FLAC), 44,1 sau 48 kHz, mono. Fără efecte, fără reducere de zgomot automată.",
-        "- **Cum citești:** natural, calm, cu pronunția erasmică (o ai sub fiecare rând). Nu te grăbi.",
+        "- **Cum citești:** natural, calm, cu pronunția erasmică: citește rândul cu → de sub textul grecesc. Nu te grăbi.",
+        "- **Partea 1 vs. versete:** în partea 1 (sunetele) spui cuvintele separat, cu o mică pauză între ele.",
+        "  Versetele (de la partea 2) le citești **ca pe o propoziție**, legat, ca și cum ai citi cu voce tare",
+        "  din Biblie: fără pauze între cuvinte, doar unde e virgulă sau punct. Dacă e greu, citește rândul o",
+        "  dată în gând, apoi înregistrează-l.",
         "- **Pauze:** după fiecare rând numerotat fă o pauză de 2 secunde. Nu citi numerele. Așa pot tăia",
         "  automat înregistrarea pe rânduri.",
         "- **Greșeli:** dacă greșești, fă o pauză și citește tot rândul din nou. Păstrez varianta a doua.",
@@ -149,7 +153,7 @@ def voice_doc(d):
     ]
     for s in sounds:
         n += 1
-        out += [f"{n}. {s}  ", f"   *{read_line(s)}*", ""]
+        out += [f"{n}. {s}  ", f"   → *{read_line(s)}*", ""]
     for i, (ab, c, v1, v2, title) in enumerate(PASSAGES, 2):
         out += [f"## Partea {i}: {title}", ""]
         for v in range(v1, v2 + 1):
@@ -158,7 +162,7 @@ def voice_doc(d):
                 continue
             gr = r[0]
             n += 1
-            out += [f"{n}. {gr}  ", f"   *{read_line(gr)}*", ""]
+            out += [f"{n}. {gr}  ", f"   → *{read_line(gr)}*", ""]
     out += [
         "## Ce faci cu înregistrările",
         "",
