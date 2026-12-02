@@ -162,12 +162,23 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             androidx.compose.runtime.LaunchedEffect(pager) {
                 androidx.compose.runtime.snapshotFlow { pager.settledPage }.collect { tab = it }
             }
+            // cat timp pager-ul aluneca spre tab-ul apasat in bara de jos, nu prinde atingerile:
+            // altfel un swipe pornit imediat (ca sa derulezi lista) opreste alunecarea la jumatate
+            // si pager-ul se intoarce la tab-ul de dinainte
+            var jumps by androidx.compose.runtime.remember { mutableIntStateOf(0) }
             // schimbari venite din alta parte (ex. „Citește textul în Citire” dintr-o lectie)
             androidx.compose.runtime.LaunchedEffect(tab) {
                 if (pager.settledPage != tab && !pager.isScrollInProgress) pager.scrollToPage(tab)
             }
             Scaffold(
-                bottomBar = { BottomBar(pager.targetPage) { i -> scope.launch { pager.animateScrollToPage(i) } } },
+                bottomBar = {
+                    BottomBar(pager.targetPage) { i ->
+                        scope.launch {
+                            jumps++
+                            try { pager.animateScrollToPage(i) } finally { jumps-- }
+                        }
+                    }
+                },
             ) { pad ->
                 // continutul trece pe sub bara de jos (care pluteste); listele isi lasa spatiu la final
                 Box(Modifier.padding(top = pad.calculateTopPadding())) {
@@ -175,7 +186,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                     space.skipit.biblion.ui.common.LocalBottomBarInset provides pad.calculateBottomPadding(),
                 ) {
                     androidx.compose.foundation.pager.HorizontalPager(
-                        pager, beyondViewportPageCount = 1, key = { it },
+                        pager, beyondViewportPageCount = 1, key = { it }, userScrollEnabled = jumps == 0,
                     ) { page ->
                     when (Tab.entries[page]) {
                         Tab.HOME -> Dashboard(
