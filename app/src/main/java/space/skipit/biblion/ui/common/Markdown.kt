@@ -1,5 +1,6 @@
 package space.skipit.biblion.ui.common
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -17,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -53,6 +55,7 @@ fun MarkdownText(body: String, modifier: Modifier = Modifier) {
 private fun TableView(rows: List<List<String>>) {
     val cols = rows.maxOf { it.size }
     val line = MaterialTheme.colorScheme.outlineVariant
+    val audio = space.skipit.biblion.audio.LocalAudio.current
     Column(Modifier.fillMaxWidth().border(1.dp, line, RoundedCornerShape(8.dp))) {
         rows.forEachIndexed { r, row ->
             Row(
@@ -60,12 +63,16 @@ private fun TableView(rows: List<List<String>>) {
                     .background(if (r == 0) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface),
             ) {
                 for (c in 0 until cols) {
+                    // o forma greaca din tabel se aude la atingere (daca are audio)
+                    val plain = row.getOrElse(c) { "" }.replace("*", "")
+                    val speakable = r > 0 && audio?.canSpeak(plain) == true
                     Text(
                         inline(row.getOrElse(c) { "" }),
                         fontFamily = Gentium,
                         fontSize = if (cols > 4) gsp(14) else gsp(17),
                         fontWeight = if (r == 0) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier.weight(1f).fillMaxHeight()
+                            .then(if (speakable) Modifier.clickable { audio?.speak(plain) } else Modifier)
                             .border(0.5.dp, line)
                             .padding(horizontal = if (cols > 4) 4.dp else 10.dp, vertical = 8.dp),
                     )

@@ -107,7 +107,9 @@ class MainActivity : ComponentActivity() {
                 if (r == null || s == null) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 } else {
-                    BiblionNav(r, s, app)
+                    androidx.compose.runtime.CompositionLocalProvider(space.skipit.biblion.audio.LocalAudio provides app.audio) {
+                        BiblionNav(r, s, app)
+                    }
                 }
             }
         }

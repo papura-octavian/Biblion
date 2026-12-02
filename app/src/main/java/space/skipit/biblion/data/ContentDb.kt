@@ -87,6 +87,11 @@ class ContentDb(context: Context) {
     fun form(form: String): FormInfo? =
         query("SELECT pron, audio FROM form WHERE form = ?", form) { FormInfo(form, it.getString(0), it.getString(1)) }.firstOrNull()
 
+    /** Toate formele si lemele care au audio: textul grecesc -> fisierul. */
+    fun wordAudio(): List<Pair<String, String>> =
+        query("SELECT lemma, audio FROM lemma WHERE audio IS NOT NULL") { it.getString(0) to it.getString(1) } +
+            query("SELECT form, audio FROM form WHERE audio IS NOT NULL") { it.getString(0) to it.getString(1) }
+
     fun note(key: String): String? = query("SELECT text FROM note WHERE key = ?", key) { it.getString(0) }.firstOrNull()
 
     /** Versetul zilei: unul din lista din content/daily-verses.yaml, in functie de zi. */

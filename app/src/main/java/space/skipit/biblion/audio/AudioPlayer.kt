@@ -11,7 +11,21 @@ import androidx.media3.exoplayer.ExoPlayer
  * din assets/audio (ExoPlayer) si sunetele scurte de raspuns din assets/sfx (SoundPool).
  * Nu exista TTS si nici retea: doar fisiere incluse in APK.
  */
-class AudioPlayer(private val context: Context) {
+/** Playerul aplicatiei, ca orice cuvant grecesc de pe ecran sa se poata asculta la atingere. */
+val LocalAudio = androidx.compose.runtime.staticCompositionLocalOf<AudioPlayer?> { null }
+
+class AudioPlayer(
+    private val context: Context,
+    /** Forma greaca (cuvant sau lema) -> fisierul audio; vine din content.db. */
+    private val wordIndex: () -> List<Pair<String, String>> = { emptyList() },
+) {
+    private val words: Map<String, String> by lazy {
+        val out = HashMap<String, String>()
+        for ((form, file) in wordIndex()) {
+            if (file in available) out.putIfAbsent(wordKey(form), file)
+        }
+        out
+    }
     private var player: ExoPlayer? = null
     private val available: Set<String> by lazy {
         context.assets.list("audio")?.toSet() ?: emptySet()
@@ -40,6 +54,26 @@ class AudioPlayer(private val context: Context) {
         p.play()
     }
 
+    /**
+     * Fisierele audio pentru un text grecesc: tot cuvantul, sau cuvintele pe rand
+     * („τὸν ἄρτον” -> τόν + ἄρτον). Cuvintele fara audio sunt sarite.
+     */
+    fun greekFiles(text: String): List<String> =
+        text.split(Regex("\\s+")).mapNotNull { w -> wordKey(w).takeIf { it.isNotEmpty() }?.let { words[it] } }
+
+    fun canSpeak(text: String?): Boolean = text != null && greekFiles(text).isNotEmpty()
+
+    /** Pronunta un text grecesc (un cuvant sau cateva), daca exista audio pentru el. */
+    fun speak(text: String?) {
+        val files = text?.let(::greekFiles).orEmpty()
+        if (files.isEmpty()) return
+        val p = player ?: ExoPlayer.Builder(context).build().also { player = it }
+        p.stop()
+        p.setMediaItems(files.map { MediaItem.fromUri("asset:///audio/$it") })
+        p.prepare()
+        p.play()
+    }
+
     /** Incarca sunetele de raspuns din timp, ca sa porneasca imediat. */
     fun preloadEffects() {
         for (name in listOf("correct", "wrong")) {
@@ -59,4 +93,11 @@ class AudioPlayer(private val context: Context) {
         player?.release()
         player = null
     }
+}
+
+/** Cheia unui cuvant: fara punctuatie, accent grav -> ascutit, litere mici. */
+private fun wordKey(w: String): String {
+    val d = java.text.Normalizer.normalize(w, java.text.Normalizer.Form.NFD).replace('̀', '́')
+        .filter { it.isLetter() || Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
+    return java.text.Normalizer.normalize(d, java.text.Normalizer.Form.NFC).lowercase()
 }

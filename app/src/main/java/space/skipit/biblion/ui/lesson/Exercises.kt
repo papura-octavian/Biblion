@@ -1,5 +1,6 @@
 package space.skipit.biblion.ui.lesson
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +60,13 @@ class AnswerState {
     var correctText: String = ""
 }
 
+/**
+ * Exercitiu de ascultare („Ce auzi?”): acolo cuvintele grecesti din variante nu se pronunta
+ * la atingere pana la verificare, altfel s-ar auzi raspunsul.
+ */
+private val Exercise.listening: Boolean
+    get() = (greek.isEmpty() && audio != null) || pairs.any { it.left == null }
+
 @Composable
 fun SpeakerButton(audio: AudioPlayer, file: String?, size: Int = 48) {
     if (!audio.has(file)) return
@@ -87,7 +95,13 @@ fun ExerciseHeader(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
                     fontSize = if (ex.greek.length > 24) gsp(26) else gsp(38),
                     lineHeight = if (ex.greek.length > 24) gsp(34) else gsp(46),
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f, fill = false).then(
+                        when {
+                            audio.has(ex.audio) -> Modifier.clickable { audio.play(ex.audio) }
+                            audio.canSpeak(ex.greek) -> Modifier.clickable { audio.speak(ex.greek) }
+                            else -> Modifier
+                        },
+                    ),
                 )
                 SpeakerButton(audio, ex.audio)
             }
@@ -120,6 +134,7 @@ fun MultipleChoice(ex: Exercise, answer: AnswerState, checked: Boolean, seed: In
     answer.evaluate = { selected == ex.answerIndex }
     answer.ready = selected >= 0
     val fb = LocalFeedback.current
+    val audio = space.skipit.biblion.audio.LocalAudio.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (i in order) {
             val isSel = i == selected
@@ -130,6 +145,7 @@ fun MultipleChoice(ex: Exercise, answer: AnswerState, checked: Boolean, seed: In
                 else -> MaterialTheme.colorScheme.surface
             }
             OptionCard(ex.options[i], ex.greekOptions, color, isSel || (checked && i == ex.answerIndex)) {
+                if (ex.greekOptions && (checked || !ex.listening)) audio?.speak(ex.options[i])
                 if (!checked) selected = i
             }
         }
@@ -220,9 +236,9 @@ fun MatchPairs(ex: Exercise, answer: AnswerState, audio: AudioPlayer, checked: B
                     p.left ?: "", greek = p.left != null, color = leftColor, emphasized = selLeft == li,
                     modifier = Modifier.weight(1f).fillMaxHeight(), speaker = p.left == null,
                 ) {
+                    if (p.leftAudio != null) audio.play(p.leftAudio) else audio.speak(p.left)
                     if (leftDone || checked) return@OptionCard
                     wrongFlash = null
-                    p.leftAudio?.let { audio.play(it) }
                     selLeft = li
                     if (selRight >= 0) tryMatch(li, selRight)
                 }
@@ -237,6 +253,8 @@ fun MatchPairs(ex: Exercise, answer: AnswerState, audio: AudioPlayer, checked: B
                     ex.pairs[ri].right, greek = ex.greekRight, color = rightColor, emphasized = selRight == ri,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 ) {
+                    // la „Ascultă și potrivește” cuvantul grecesc se aude doar dupa ce e potrivit
+                    if (ex.greekRight && (rightDone || checked || !ex.listening)) audio.speak(ex.pairs[ri].right)
                     if (rightDone || checked) return@OptionCard
                     wrongFlash = null
                     selRight = ri
@@ -297,6 +315,8 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
         val got = norm(chosen.joinToString(" ") { ex.tokens[it] }, ex.greekTokens)
         ex.answers.any { norm(it.joinToString(" "), ex.greekTokens) == got }
     }
+    val audio = space.skipit.biblion.audio.LocalAudio.current
+    fun say(i: Int) { if (ex.greekTokens && (checked || !ex.listening)) audio?.speak(ex.tokens[i]) }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Surface(
             shape = RoundedCornerShape(14.dp),
@@ -309,7 +329,7 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 for (i in chosen.toList()) {
-                    TokenChip(ex.tokens[i], ex.greekTokens) { if (!checked) chosen.remove(i) }
+                    TokenChip(ex.tokens[i], ex.greekTokens) { say(i); if (!checked) chosen.remove(i) }
                 }
             }
         }
@@ -318,7 +338,7 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
                 if (i in chosen) {
                     OutlinedButton(onClick = {}, enabled = false) { Text(" ".repeat(ex.tokens[i].length.coerceAtMost(8))) }
                 } else {
-                    TokenChip(ex.tokens[i], ex.greekTokens) { if (!checked) chosen += i }
+                    TokenChip(ex.tokens[i], ex.greekTokens) { say(i); if (!checked) chosen += i }
                 }
             }
         }
@@ -347,6 +367,7 @@ fun PicturesChoice(ex: Exercise, answer: AnswerState, checked: Boolean, seed: In
     answer.evaluate = { selected == ex.answerIndex }
     answer.ready = selected >= 0
     val fb = LocalFeedback.current
+    val audio = space.skipit.biblion.audio.LocalAudio.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         for (row in order.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -359,7 +380,7 @@ fun PicturesChoice(ex: Exercise, answer: AnswerState, checked: Boolean, seed: In
                         else -> MaterialTheme.colorScheme.outlineVariant
                     }
                     Surface(
-                        onClick = { if (!checked) selected = i },
+                        onClick = { audio?.speak(p.label); if (!checked) selected = i },
                         shape = RoundedCornerShape(16.dp),
                         border = BorderStroke(if (i == selected || (checked && i == ex.answerIndex)) 4.dp else 1.dp, border),
                         color = MaterialTheme.colorScheme.surface,

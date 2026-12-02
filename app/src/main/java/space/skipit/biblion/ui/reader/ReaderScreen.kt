@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,10 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -28,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -134,8 +137,21 @@ fun loadWordDetail(repo: Repository, verse: Verse, wordIndex: Int, form: String)
 @Composable
 fun ReaderScreen(vm: ReaderViewModel, audio: AudioPlayer, showRo: Boolean, onToggleRo: (Boolean) -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
+    // alegerea cartii / capitolului: ecran in aplicatie (nu meniu popup, care arata barele sistemului)
+    var picker by remember { mutableStateOf<PickerStep?>(null) }
+    picker?.let { step ->
+        androidx.activity.compose.BackHandler { picker = if (step is PickerStep.Chapters && step.fromBooks) PickerStep.Books else null }
+        BookPicker(
+            s, step,
+            onStep = { picker = it },
+            onPick = { b, c -> picker = null; vm.select(b, c) },
+            onClose = { picker = null },
+        )
+        return
+    }
     Column {
-        ReaderBar(s, vm, showRo, onToggleRo)
+        ReaderBar(s, vm, showRo, onToggleRo, onBooks = { picker = PickerStep.Books },
+            onChapters = { s.book?.let { picker = PickerStep.Chapters(it, fromBooks = false) } })
         HorizontalDivider()
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + space.skipit.biblion.ui.common.LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             items(s.verses, key = { it.number }) { v ->
@@ -155,34 +171,123 @@ fun ReaderScreen(vm: ReaderViewModel, audio: AudioPlayer, showRo: Boolean, onTog
 }
 
 @Composable
-private fun ReaderBar(s: ReaderState, vm: ReaderViewModel, showRo: Boolean, onToggleRo: (Boolean) -> Unit) {
-    var bookMenu by remember { mutableStateOf(false) }
-    var chapterMenu by remember { mutableStateOf(false) }
+private fun ReaderBar(
+    s: ReaderState, vm: ReaderViewModel, showRo: Boolean, onToggleRo: (Boolean) -> Unit,
+    onBooks: () -> Unit, onChapters: () -> Unit,
+) {
     val book = s.book
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { if (book != null && s.chapter > 1) vm.select(book, s.chapter - 1) }) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Capitolul anterior")
         }
-        Column {
-            OutlinedButton(onClick = { bookMenu = true }) { Text(book?.name ?: "…") }
-            DropdownMenu(expanded = bookMenu, onDismissRequest = { bookMenu = false }) {
-                s.books.forEach { b -> DropdownMenuItem(text = { Text(b.name) }, onClick = { bookMenu = false; vm.select(b, 1) }) }
-            }
-        }
-        Spacer(Modifier.padding(4.dp))
-        Column {
-            OutlinedButton(onClick = { chapterMenu = true }) { Text("${s.chapter}") }
-            DropdownMenu(expanded = chapterMenu, onDismissRequest = { chapterMenu = false }) {
-                (1..(book?.chapters ?: 1)).forEach { c ->
-                    DropdownMenuItem(text = { Text("Capitolul $c") }, onClick = { chapterMenu = false; book?.let { vm.select(it, c) } })
-                }
-            }
-        }
+        BarPill(book?.name ?: "…", onBooks, Modifier.widthIn(max = 190.dp))
+        Spacer(Modifier.width(6.dp))
+        BarPill("${s.chapter}", onChapters)
         IconButton(onClick = { if (book != null && s.chapter < book.chapters) vm.select(book, s.chapter + 1) }) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Capitolul următor")
         }
         Spacer(Modifier.weight(1f))
         FilterChip(selected = showRo, onClick = { onToggleRo(!showRo) }, label = { Text("RO") })
+    }
+}
+
+/** Butonul rotunjit din bara Citirii: „Ioan ⌄”, „1 ⌄”. */
+@Composable
+private fun BarPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier,
+    ) {
+        Row(Modifier.padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(text, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(4.dp))
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+sealed interface PickerStep {
+    data object Books : PickerStep
+    data class Chapters(val book: Book, val fromBooks: Boolean) : PickerStep
+}
+
+/** Grupele de carti din lista (dupa abrevieri). */
+private val BOOK_GROUPS = listOf(
+    "Evangheliile și Faptele" to setOf("mt", "mk", "lk", "jo", "act"),
+    "Epistolele lui Pavel" to setOf("rm", "1co", "2co", "gl", "eph", "ph", "cl", "1ts", "2ts", "1tm", "2tm", "tt", "phm"),
+    "Celelalte epistole și Apocalipsa" to setOf("hb", "jm", "1pe", "2pe", "1jo", "2jo", "3jo", "jd", "re"),
+)
+
+/** Ecranul de alegere: lista cartilor, apoi capitolele cartii alese, ca cercuri numerotate. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BookPicker(
+    s: ReaderState, step: PickerStep, onStep: (PickerStep) -> Unit,
+    onPick: (Book, Int) -> Unit, onClose: () -> Unit,
+) {
+    val bottom = space.skipit.biblion.ui.common.LocalBottomBarInset.current
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = {
+                if (step is PickerStep.Chapters && step.fromBooks) onStep(PickerStep.Books) else onClose()
+            }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Înapoi") }
+            Text(
+                when (step) {
+                    PickerStep.Books -> "Alege cartea"
+                    is PickerStep.Chapters -> step.book.name
+                },
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+            )
+        }
+        HorizontalDivider()
+        when (step) {
+            PickerStep.Books -> LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp + bottom)) {
+                for ((title, abbrevs) in BOOK_GROUPS) {
+                    val books = s.books.filter { it.abbrev in abbrevs }
+                    if (books.isEmpty()) continue
+                    item(key = title) {
+                        space.skipit.biblion.ui.common.SectionLabel(title, upper = true, modifier = Modifier.padding(top = 12.dp))
+                    }
+                    items(books, key = { it.abbrev }) { b ->
+                        space.skipit.biblion.ui.common.ListRow(
+                            b.name, bold = b.id == s.book?.id,
+                            meta = if (b.chapters == 1) "1 capitol" else "${b.chapters} capitole",
+                            onClick = { if (b.chapters == 1) onPick(b, 1) else onStep(PickerStep.Chapters(b, fromBooks = true)) },
+                        )
+                    }
+                }
+            }
+            is PickerStep.Chapters -> Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 20.dp + bottom),
+            ) {
+                space.skipit.biblion.ui.common.SectionLabel("Capitolul", upper = true)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (c in 1..step.book.chapters) {
+                        val current = step.book.id == s.book?.id && c == s.chapter
+                        val shape = androidx.compose.foundation.shape.CircleShape
+                        Surface(
+                            onClick = { onPick(step.book, c) },
+                            shape = shape,
+                            color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                            border = if (current) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.size(52.dp),
+                        ) {
+                            androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    "$c", style = MaterialTheme.typography.titleMedium,
+                                    color = if (current) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -227,6 +332,7 @@ internal fun WordSheet(d: WordDetail, audio: AudioPlayer, onDismiss: () -> Unit)
     val audioFile = d.formInfo?.audio ?: d.lemma?.audio?.takeIf { d.lemma.lemma == d.form }
     LaunchedEffect(d) { audio.play(audioFile) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+        space.skipit.biblion.ui.common.HideSystemBarsInDialog()
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

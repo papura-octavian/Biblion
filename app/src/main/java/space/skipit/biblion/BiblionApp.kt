@@ -11,5 +11,5 @@ class BiblionApp : Application() {
     val repository: Repository by lazy {
         Repository(ContentDb(this), UserDb.create(this), SettingsStore(this))
     }
-    val audio: AudioPlayer by lazy { AudioPlayer(this) }
+    val audio: AudioPlayer by lazy { AudioPlayer(this) { repository.content.wordAudio() } }
 }

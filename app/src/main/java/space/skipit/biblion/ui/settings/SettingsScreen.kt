@@ -104,7 +104,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { pendingImport = null },
             title = { Text("Încarci progresul din fișier?") },
-            text = { Text("Progresul de acum de pe telefon (lecții, XP, recapitulare, setări) va fi înlocuit cu cel din fișier.") },
+            text = { space.skipit.biblion.ui.common.HideSystemBarsInDialog(); Text("Progresul de acum de pe telefon (lecții, XP, recapitulare, setări) va fi înlocuit cu cel din fișier.") },
             confirmButton = { TextButton(onClick = { pendingImport = null; onImport(uri) }) { Text("Încarcă") } },
             dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Renunță") } },
         )
@@ -113,7 +113,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Ștergi tot progresul?") },
-            text = { Text("Lecțiile terminate, XP-ul, seria de zile și cuvintele din recapitulare se șterg definitiv. Vei alege din nou nivelul.") },
+            text = { space.skipit.biblion.ui.common.HideSystemBarsInDialog(); Text("Lecțiile terminate, XP-ul, seria de zile și cuvintele din recapitulare se șterg definitiv. Vei alege din nou nivelul.") },
             confirmButton = { TextButton(onClick = { confirmReset = false; onReset() }) { Text("Șterge") } },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Renunță") } },
         )

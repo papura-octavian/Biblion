@@ -1,5 +1,6 @@
 package space.skipit.biblion.ui.lesson
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -103,7 +104,7 @@ fun LessonScreen(vm: LessonViewModel, audio: AudioPlayer, onClose: () -> Unit, o
         AlertDialog(
             onDismissRequest = { confirmExit = false },
             title = { Text("Ieși din lecție?") },
-            text = { Text("Progresul din această lecție nu se salvează.") },
+            text = { space.skipit.biblion.ui.common.HideSystemBarsInDialog(); Text("Progresul din această lecție nu se salvează.") },
             confirmButton = { TextButton(onClick = onClose) { Text("Ieși") } },
             dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Continuă lecția") } },
         )
@@ -227,6 +228,7 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
             onDismissRequest = { showWhy = false },
             title = { Text("De ce?") },
             text = {
+                space.skipit.biblion.ui.common.HideSystemBarsInDialog()
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(ex.why, fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(26))
                 }
@@ -317,6 +319,11 @@ fun FeedbackRow(f: space.skipit.biblion.data.FeedbackLine, audio: AudioPlayer) {
                     if (f.pron.isNotEmpty()) append("  (").append(f.pron).append(")")
                 },
                 fontFamily = Gentium, fontSize = gsp(21), lineHeight = gsp(30),
+                modifier = when {
+                    audio.has(f.audio) -> Modifier.clickable { audio.play(f.audio) }
+                    audio.canSpeak(f.greek) -> Modifier.clickable { audio.speak(f.greek) }
+                    else -> Modifier
+                },
             )
             if (f.meaning.isNotEmpty()) {
                 val plain = f.meaning.startsWith("se citește") || f.meaning.startsWith("ca în")
@@ -330,11 +337,12 @@ fun FeedbackRow(f: space.skipit.biblion.data.FeedbackLine, audio: AudioPlayer) {
 /** Pozele cuvintelor noi, cate doua pe rand, cu cuvantul si sensul sub fiecare. */
 @Composable
 fun TheoryPictures(pics: List<space.skipit.biblion.data.TheoryPic>) {
+    val audio = space.skipit.biblion.audio.LocalAudio.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         for (row in pics.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (p in row) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).clickable { audio?.speak(p.greek) }) {
                         space.skipit.biblion.ui.common.AssetImage(
                             p.image, Modifier.fillMaxWidth().aspectRatio(4f / 3f)
                                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),

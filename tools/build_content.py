@@ -18,6 +18,7 @@ from greek import pronounce_word, nfc, tts_respell, strip_punct  # noqa: E402
 import morph as M  # noqa: E402
 from vfdata import Data  # noqa: E402
 from lessons import Course, LETTERS, LETTER_AUDIO, COMBOS, combo_audio, audio_lemma, audio_word, ROOT  # noqa: E402
+from sentences import to_acute  # noqa: E402
 
 ASSETS = os.path.join(ROOT, "app", "src", "main", "assets")
 AUDIO_DIR = os.path.join(ASSETS, "audio")
@@ -85,6 +86,23 @@ def main(check_audio=False):
         course.add_audio(f"verse_{ab}_{c}_{v}.ogg", text)
         for f, _, _ in ws:
             course.word_audio(f)
+    # cuvintele grecesti care se pot atinge in lectii (variante, perechi, placute, poze) se aud
+    # la atingere: fiecare forma din NT primeste audio (aplicatia potriveste si accentul grav)
+    nt_forms = {f for _, _, chapters in d.books for ch in chapters for _, _, ws in ch for f, _, _ in ws}
+    for u in course.units:
+        for les in u["lessons"]:
+            for e in les["exercises"]:
+                texts = list(e.get("opts", [])) if e.get("greekOpts") else []
+                texts += [p["l"] for p in e.get("pairs", []) if p.get("l")]
+                texts += [p["r"] for p in e.get("pairs", []) if e.get("greekRight")]
+                texts += list(e.get("tokens", [])) if e.get("greekTokens") else []
+                texts += [p["label"] for p in e.get("pics", []) or [] if p.get("label")]
+                for w in (w for t in texts for w in t.split()):
+                    w = w.strip(".,;·:!?")
+                    for cand in (w, to_acute(w)):
+                        if cand in nt_forms:
+                            course.word_audio(cand)
+                            break
     audio_list = [{"file": f, "text": t, "tts": tts_respell(t)} for f, t in sorted(course.audio.items())]
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "audio_list.json"), "w", encoding="utf-8") as fo:
