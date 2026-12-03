@@ -19,7 +19,7 @@ import unicodedata
 import yaml
 
 import morph as M
-from greek import nfc
+from greek import nfc, pronounce
 
 ACUTE, GRAVE, CIRC = "́", "̀", "͂"
 DIAER = "̈"
@@ -281,6 +281,34 @@ class SentenceMaker:
             i += n
         return [[t for g in order for t in g] for order in itertools.permutations(groups)]
 
+    def item(self, r, c, text, tiles, ro_text, audio, d, noun_pool):
+        why = self.why(c)
+        # plăcuțe în plus: alt substantiv cunoscut, in acelasi caz, si un cuvant romanesc in plus
+        others = [k for k in noun_pool if k not in c["uses"] and not self.nouns[k]["name"]]
+        r.shuffle(others)
+        # dupa verificare, jos: propozitia, cum se citeste si traducerea (fara „De ce?”)
+        fb = {"gr": text, "pron": pronounce(text), "mean": ro_text, "audio": audio}
+        if d == "gr_ro":
+            ro_tokens = c["ro"].split()
+            extra = [self.nouns[k]["ro"] for k in others[:2] if " " not in self.nouns[k]["ro"]]
+            return {"k": "sentence", "t": "bank", "dir": "gr_ro", "ref": "", "audio": audio,
+                    "q": "Tradu în română", "gr": text, "tokens": ro_tokens + extra,
+                    "answers": [ro_tokens], "why": why, "fb": fb}
+        case = "A" if c["kind"] in ("v1", "v3", "v1and") else "N"
+        extra = []
+        for k in others:
+            p = self.np(k, case)
+            if p:
+                extra.append(" ".join(accent_sentence(p["gr"] + ["x"])[:-1]) if len(p["gr"]) > 1 else p["gr"][0])
+            if len(extra) >= (2 if d == "ro_gr" else 1):
+                break
+        answers = self.perms(c, tiles) if d == "ro_gr" else [tiles]
+        return {"k": "sentence" if d == "ro_gr" else "listen_build", "t": "bank", "dir": "ro_gr",
+                "ref": "", "audio": audio if d == "listen" else None,
+                "q": "Tradu în greacă" if d == "ro_gr" else "Ce auzi? Construiește propoziția",
+                "gr": ro_text if d == "ro_gr" else "", "tokens": tiles + extra, "greekTokens": True,
+                "answers": answers, "why": why + f" Propoziția: {text}", "fb": fb}
+
     def make(self, where, known, new, n):
         cands = self.candidates(known)
         if not cands:
@@ -313,40 +341,26 @@ class SentenceMaker:
                     break
                 if len(picked) >= n:
                     break
-        dirs = ["gr_ro", "ro_gr", "listen", "gr_ro", "ro_gr", "listen", "gr_ro", "ro_gr"]
+        # „Ce auzi?” cat mai des: prima propozitie se aude, iar la final unele propozitii scrise
+        # revin si ca ascultare (vezi mai jos), ca fiecare lectie sa aiba macar doua
+        dirs = ["listen", "gr_ro", "ro_gr"]
         out = []
         noun_pool = [k for k in self.nouns if k in known]
+        rendered = []
         for i, c in enumerate(picked):
             self.used.add((c["kind"], c["ro"]))
             text, tiles, ro_text = self.render(c)
             audio = self.c.add_audio(f"sent_{hashlib.sha1(text.encode()).hexdigest()[:10]}.ogg", text)
-            why = self.why(c)
-            d = dirs[i % len(dirs)]
-            # plăcuțe în plus: alt substantiv cunoscut, in acelasi caz, si un cuvant romanesc in plus
-            others = [k for k in noun_pool if k not in c["uses"] and not self.nouns[k]["name"]]
-            r.shuffle(others)
-            if d == "gr_ro":
-                ro_tokens = c["ro"].split()
-                extra = [self.nouns[k]["ro"] for k in others[:2] if " " not in self.nouns[k]["ro"]]
-                item = {"k": "sentence", "t": "bank", "dir": "gr_ro", "ref": "", "audio": audio,
-                        "q": "Tradu în română", "gr": text, "tokens": ro_tokens + extra,
-                        "answers": [ro_tokens], "why": why}
-            else:
-                case = "A" if c["kind"] in ("v1", "v3", "v1and") else "N"
-                extra = []
-                for k in others:
-                    p = self.np(k, case)
-                    if p:
-                        extra.append(" ".join(accent_sentence(p["gr"] + ["x"])[:-1]) if len(p["gr"]) > 1 else p["gr"][0])
-                    if len(extra) >= (2 if d == "ro_gr" else 1):
-                        break
-                answers = self.perms(c, tiles) if d == "ro_gr" else [tiles]
-                item = {"k": "sentence" if d == "ro_gr" else "listen_build", "t": "bank", "dir": "ro_gr",
-                        "ref": "", "audio": audio if d == "listen" else None,
-                        "q": "Tradu în greacă" if d == "ro_gr" else "Ce auzi? Construiește propoziția",
-                        "gr": ro_text if d == "ro_gr" else "", "tokens": tiles + extra, "greekTokens": True,
-                        "answers": answers, "why": why + f" Propoziția: {text}"}
-            out.append(item)
+            rendered.append((c, text, tiles, ro_text, audio))
+            out.append(self.item(r, c, text, tiles, ro_text, audio, dirs[i % len(dirs)], noun_pool))
+        heard = sum(1 for it in out if it["k"] == "listen_build")
+        want = len(picked) // 2 + 1 if picked else 0
+        for i, (c, text, tiles, ro_text, audio) in enumerate(rendered):
+            if heard >= want:
+                break
+            if dirs[i % len(dirs)] != "listen":
+                out.append(self.item(r, c, text, tiles, ro_text, audio, "listen", noun_pool))
+                heard += 1
         return out
 
 

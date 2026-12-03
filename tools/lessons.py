@@ -30,7 +30,7 @@ import yaml
 
 import morph as M
 import traps as T
-from greek import bare, nfc, pronounce_word, pron_breakdown, pron_rules, is_greek_word, strip_punct, split_words
+from greek import bare, nfc, pronounce, pronounce_word, pron_breakdown, pron_rules, is_greek_word, strip_punct, split_words
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
@@ -453,7 +453,34 @@ class Course:
                     ex.append(self.ex_form_meaning(f"{where} {f}", f, k))
             except CompileError:
                 continue
+        ex += self.text_listen(where, ab, ch, vs)
         return cards, ex
+
+    def text_listen(self, where, ab, ch, vs, n=3):
+        """„Ce auzi?” cu bucati din text: un verset scurt intreg sau o parte de propozitie (3-8 cuvinte)."""
+        out = []
+        for v in vs:
+            gr, ro, _ = self.d.verse(ab, ch, v)
+            parts = [gr] if len(split_words(gr)) <= 8 else re.findall(r"[^,·.;]+[,·.;]?", gr)
+            for part in parts:
+                words = [strip_punct(t) for t in split_words(part)]
+                if not 3 <= len(words) <= 8:
+                    continue
+                text = part.strip()
+                ref = f"{ab} {ch}:{v}"
+                audio = self.add_audio(f"sent_{hashlib.sha1(text.encode()).hexdigest()[:10]}.ogg", text)
+                whole = part.strip() == gr.strip()
+                out.append({"k": "listen_build", "t": "bank", "dir": "ro_gr", "ref": ref, "audio": audio,
+                            "q": "Ce auzi? Construiește propoziția", "gr": "",
+                            "tokens": words + self._listen_extra(f"{where} {v} {len(out)}", words, ref),
+                            "greekTokens": True, "answers": [words],
+                            "why": f"Ai auzit: {text} ({self.book_name(ab)} {ch}:{v}).",
+                            "fb": {"gr": text, "pron": pronounce(text),
+                                   "mean": ro if whole else f"Versetul întreg: {ro}", "audio": audio}})
+                break  # o bucata din fiecare verset
+            if len(out) >= n:
+                break
+        return out
 
     def ex_form_meaning(self, where, form, key):
         g = self.gloss(key)
@@ -1185,9 +1212,33 @@ class Course:
             item["greekTokens"] = True
             item["tokens"] = [strip_punct(t) for t in split_words(gr)] + [nfc(x) for x in extra]
             item["answers"] = [[strip_punct(t) for t in split_words(gr)]]
+        audio = self.add_audio(f"sent_{hashlib.sha1(gr.encode()).hexdigest()[:10]}.ogg", gr)
         if ref:
-            item["audio"] = self.add_audio(f"sent_{hashlib.sha1(gr.encode()).hexdigest()[:10]}.ogg", gr)
-        return item
+            item["audio"] = audio
+        # dupa verificare, jos: textul grecesc, cum se citeste si traducerea (fara „De ce?”)
+        ro_text = " ".join(arg["ro"][0]) if not isinstance(arg["ro"][0], str) else arg["ro"][0]
+        item["fb"] = {"gr": gr, "pron": pronounce(gr), "mean": ro_text, "audio": audio}
+        # aceeasi propozitie si ca „Ce auzi? Construiește propoziția”
+        words = [strip_punct(t) for t in split_words(gr)]
+        extra = self._listen_extra(where, words, ref)
+        heard = {"k": "listen_build", "t": "bank", "dir": "ro_gr", "ref": ref or "", "audio": audio,
+                 "q": "Ce auzi? Construiește propoziția", "gr": "", "tokens": words + extra, "greekTokens": True,
+                 "answers": [words], "why": (why + " " if why else "") + f"Propoziția: {gr}", "fb": item["fb"]}
+        return [item, heard]
+
+    def _listen_extra(self, where, words, ref):
+        """O placuta in plus pentru „Ce auzi?”: un cuvant din acelasi verset sau unul deja invatat."""
+        r = self.rng(where, "listen extra")
+        have = {bare(w) for w in words}
+        pool = []
+        if ref:
+            m = re.match(r"(\w+) (\d+):(\d+)", ref)
+            _, _, ws = self.d.verse(m.group(1), int(m.group(2)), int(m.group(3)))
+            pool = [grave_to_acute(strip_punct(f)) for f, _, _ in ws]
+        pool = [w for w in pool if bare(w) not in have and len(bare(w)) > 2]
+        if not pool:
+            pool = [self.lemma_text(k) for k, _ in self.vocab_order if bare(self.lemma_text(k)) not in have]
+        return self.pick(r, pool, set(), 1)
 
     def ex_mc(self, where, arg, allow, l, u):
         opts = [str(o) for o in arg["options"]]

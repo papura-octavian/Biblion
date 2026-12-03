@@ -192,7 +192,9 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
                     fontWeight = FontWeight.SemiBold,
                 )
                 if (!s.lastCorrect && answer.correctText.isNotEmpty() && ex.type != "match") {
-                    Text("Răspuns corect: ${answer.correctText}", fontFamily = Gentium, fontSize = gsp(19))
+                    // daca randul de jos arata deja propozitia corecta, nu o mai scriem de doua ori
+                    val same = ex.feedback?.greek?.trim() == answer.correctText.trim()
+                    Text(if (same) "Răspuns corect:" else "Răspuns corect: ${answer.correctText}", fontFamily = Gentium, fontSize = gsp(19))
                 }
                 ex.feedback?.let { f -> FeedbackRow(f, audio) }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -326,7 +328,8 @@ fun FeedbackRow(f: space.skipit.biblion.data.FeedbackLine, audio: AudioPlayer) {
                 },
             )
             if (f.meaning.isNotEmpty()) {
-                val plain = f.meaning.startsWith("se citește") || f.meaning.startsWith("ca în")
+                val plain = f.meaning.startsWith("se citește") || f.meaning.startsWith("ca în") ||
+                    f.meaning.startsWith("Versetul întreg")
                 Text(if (plain) f.meaning else "= ${f.meaning}", fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(26))
             }
         }
