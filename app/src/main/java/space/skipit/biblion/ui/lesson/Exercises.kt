@@ -135,6 +135,9 @@ fun MultipleChoice(ex: Exercise, answer: AnswerState, checked: Boolean, seed: In
     answer.ready = selected >= 0
     val fb = LocalFeedback.current
     val audio = space.skipit.biblion.audio.LocalAudio.current
+    // variantele-capcana (λόγως, ὀδός) nu au audio: daca s-ar auzi doar unele, s-ar ghici raspunsul,
+    // asa ca atunci variantele se aud doar dupa verificare
+    val allSpeak = remember(ex) { ex.greekOptions && ex.options.all { audio?.canSpeak(it) == true } }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (i in order) {
             val isSel = i == selected
@@ -145,7 +148,7 @@ fun MultipleChoice(ex: Exercise, answer: AnswerState, checked: Boolean, seed: In
                 else -> MaterialTheme.colorScheme.surface
             }
             OptionCard(ex.options[i], ex.greekOptions, color, isSel || (checked && i == ex.answerIndex)) {
-                if (ex.greekOptions && (checked || !ex.listening)) audio?.speak(ex.options[i])
+                if (ex.greekOptions && (checked || (!ex.listening && allSpeak))) audio?.speak(ex.options[i])
                 if (!checked) selected = i
             }
         }

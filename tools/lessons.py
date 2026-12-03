@@ -29,6 +29,7 @@ import zlib
 import yaml
 
 import morph as M
+import traps as T
 from greek import bare, nfc, pronounce_word, pron_breakdown, pron_rules, is_greek_word, strip_punct, split_words
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -303,6 +304,30 @@ class Course:
         r.shuffle(pool)
         return pool[:k]
 
+    def with_traps(self, r, answer, traps, pool, k=3, n=2):
+        """Raspunsul + pana la n capcane (variante care seamana, vezi traps.py) + restul la intamplare."""
+        chosen = [t for t in dict.fromkeys(traps) if t and t != answer][:n]
+        return [answer] + chosen + self.pick(r, pool, {answer, *chosen}, k - len(chosen))
+
+    def spelling_traps(self, r, word, audible=False, n=2):
+        tr = T.spelling_traps(word, audible)[:4]
+        return r.sample(tr, min(n, len(tr)))
+
+    def look_alike_glosses(self, r, key, pool_keys):
+        """Sensul unui cuvant care se scrie asemanator (λόγος / λαός), ca sa nu ghicesti dupa forma."""
+        import difflib
+        b = bare(self.lemma_text(key))
+        aw = self._gwords(self.gloss(key))
+        sim = []
+        for k in dict.fromkeys(pool_keys):
+            if k == key or not self.gloss(k) or self._gwords(self.gloss(k)) & aw:
+                continue
+            ratio = difflib.SequenceMatcher(None, b, bare(self.lemma_text(k))).ratio()
+            if ratio >= 0.5:
+                sim.append((ratio, k))
+        sim.sort(reverse=True)
+        return [self.gloss(k) for _, k in sim[:3]][:1] if sim else []
+
     def morph_of(self, where, form, lemma_hint=None, code=None, finite=False):
         """(lema, cod) pentru o forma; verifica ca forma exista in NT cu acel cod."""
         form = strip_punct(form)
@@ -434,7 +459,8 @@ class Course:
         g = self.gloss(key)
         r = self.rng(where)
         pool = [self.gloss(k) for k in self.all_vocab if k != key]
-        opts = [g] + self.pick_gloss(r, pool, g, 3)
+        trap = self.look_alike_glosses(r, key, self.all_vocab)
+        opts = [g] + trap + self.pick_gloss(r, [p for p in pool if p not in trap], g, 3 - len(trap))
         lem = self.lemma_text(key)
         return {"k": "gr_ro", "t": "mc", "q": "Ce înseamnă?", "gr": form, "audio": self.word_audio(form),
                 "opts": opts, "ans": 0, "form": form, "lemma": key,
@@ -673,7 +699,7 @@ class Course:
         word = nfc(word)
         r = self.rng(where)
         near = [x for x in pool if x != word and abs(len(x) - len(word)) <= 2]
-        opts = [word] + self.pick(r, near if len(near) >= 3 else pool, {word}, 3)
+        opts = self.with_traps(r, word, self.spelling_traps(r, word, audible=True), near if len(near) >= 3 else pool)
         return {"k": "hear", "t": "mc", "q": "Ascultă și alege cuvântul", "audio": self.word_audio(word),
                 "opts": opts, "greekOpts": True, "ans": 0, "form": word,
                 "why": f"Ai auzit „{pronounce_word(word)}”, adică {word}: {pron_breakdown(word)}."}
@@ -834,7 +860,8 @@ class Course:
             sound, note, example = COMBOS[letter]
             pool = [c[0] for c in COMBOS.values()] + ["a", "o", "e", "i", "u"]
             r = self.rng(where)
-            opts = [sound] + self.pick(r, pool, {sound}, 3)
+            tr = T.COMBO_TRAPS.get(letter, [])
+            opts = self.with_traps(r, sound, r.sample(tr, len(tr)), pool)
             return {"k": "letter", "t": "mc", "q": "Cum se citește combinația?", "gr": letter,
                     "audio": self.add_audio(combo_audio(letter), example), "opts": opts, "ans": 0,
                     "why": f"{letter} se citește „{sound}”. {note}".strip()}
@@ -844,7 +871,8 @@ class Course:
         sound = info[4]
         r = self.rng(where)
         pool = sorted({x[4] for x in LETTERS})
-        opts = [sound] + self.pick(r, pool, {sound}, 3)
+        tr = (T.UPPER_SOUND_TRAPS if letter != letter.lower() else T.LETTER_SOUND_TRAPS).get(letter, [])
+        opts = self.with_traps(r, sound, tr[:1] + r.sample(tr[1:], len(tr) - 1), pool)
         return {"k": "letter", "t": "mc", "q": "Ce sunet are litera?", "gr": letter,
                 "audio": LETTER_AUDIO.get(info[0]) if info[0] in LETTER_AUDIO else None,
                 "opts": opts, "ans": 0,
@@ -855,7 +883,8 @@ class Course:
         info = LETTER[letter]
         r = self.rng(where)
         pool = [x[0] for x in LETTERS]
-        opts = [letter] + self.pick(r, pool, {letter}, 3)
+        alike = T.name_alike(letter)
+        opts = self.with_traps(r, letter, r.sample(alike, len(alike)), pool)
         self.add_audio(LETTER_AUDIO[letter], info[2])
         return {"k": "audio_letter", "t": "mc", "q": "Ascultă și alege litera", "audio": LETTER_AUDIO[letter],
                 "opts": opts, "greekOpts": True, "ans": 0,
@@ -867,7 +896,7 @@ class Course:
         if not info:
             raise CompileError(f"{where}: „{letter}” nu e majusculă grecească")
         r = self.rng(where)
-        opts = [info[0]] + self.pick(r, [x[0] for x in LETTERS], {info[0]}, 3)
+        opts = self.with_traps(r, info[0], T.UPPER_SHAPE_TRAPS.get(letter, []), [x[0] for x in LETTERS])
         return {"k": "upper", "t": "mc", "q": "Care e litera mică pentru această majusculă?", "gr": letter,
                 "opts": opts, "greekOpts": True, "ans": 0,
                 "why": f"{info[1]} este majuscula lui {info[0]} ({info[3]}). {info[5]}".strip()}
@@ -888,11 +917,14 @@ class Course:
         r = self.rng(where)
         pool = [pronounce_word(w) for w in self._pool_words(l, u)]
         near = [x for x in pool if abs(len(x) - len(p)) <= 2]
-        opts = [p] + self.pick(r, near if len(set(near)) > 4 else pool, {p}, 3)
+        traps = T.pick_pron_traps(word, r)
+        opts = self.with_traps(r, p, [t for t, _ in traps], near if len(set(near)) > 4 else pool)
+        notes = list(dict.fromkeys(nt for t, nt in traps if nt and t in opts))
         return {"k": "read", "t": "mc", "q": "Cum se citește?", "gr": word, "audio": self.word_audio(word),
                 "opts": opts, "ans": 0,
                 "why": f"{word} se citește „{p}”: {pron_breakdown(word)}." +
-                       ("" if not pron_rules(word) else " Reguli: " + "; ".join(pron_rules(word)) + ".")}
+                       ("" if not pron_rules(word) else " Reguli: " + "; ".join(pron_rules(word)) + ".") +
+                       ("" if not notes else " Atenție: " + "; ".join(notes) + ".")}
 
     def ex_gr_ro(self, where, word, allow, l, u):
         key = self.need_lemma(where, str(word))
@@ -902,7 +934,9 @@ class Course:
         pos = self.d.pos(key)
         same = [self.gloss(k) for k in self.all_vocab if self.d.pos(k) == pos and k != key]
         other = [self.gloss(k) for k in self.all_vocab if k != key]
-        opts = [g] + self.pick_gloss(r, same if len(set(same)) >= 6 else other, g, 3)
+        trap = self.look_alike_glosses(r, key, self.all_vocab)
+        opts = [g] + trap + self.pick_gloss(r, [p for p in (same if len(set(same)) >= 6 else other) if p not in trap],
+                                            g, 3 - len(trap))
         e = self.d.lex(key)
         why = f"{w} (se citește „{pronounce_word(w)}”) înseamnă „{g}”. Apare de {self.d.freq[key]} ori în Noul Testament."
         return {"k": "gr_ro", "t": "mc", "q": "Ce înseamnă?", "gr": w, "audio": self.lemma_audio(key),
@@ -917,7 +951,7 @@ class Course:
         ok = [k for k in self.all_vocab if k != key and not (self._gwords(self.gloss(k)) & aw)]
         same = [self.lemma_text(k) for k in ok if self.d.pos(k) == pos]
         other = [self.lemma_text(k) for k in ok]
-        opts = [w] + self.pick(r, same if len(set(same)) >= 6 else other, {w}, 3)
+        opts = self.with_traps(r, w, self.spelling_traps(r, w), same if len(set(same)) >= 6 else other)
         return {"k": "ro_gr", "t": "mc", "q": f"Cum se spune în greacă „{self.gloss(key)}”?", "opts": opts,
                 "greekOpts": True, "ans": 0, "lemma": key,
                 "why": f"„{self.gloss(key)}” = {w} (se citește „{pronounce_word(w)}”)."}
