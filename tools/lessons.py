@@ -305,9 +305,21 @@ class Course:
         return pool[:k]
 
     def with_traps(self, r, answer, traps, pool, k=3, n=2):
-        """Raspunsul + pana la n capcane (variante care seamana, vezi traps.py) + restul la intamplare."""
-        chosen = [t for t in dict.fromkeys(traps) if t and t != answer][:n]
-        return [answer] + chosen + self.pick(r, pool, {answer, *chosen}, k - len(chosen))
+        """Raspunsul + pana la n capcane (variante care seamana, vezi traps.py) + restul la intamplare.
+        Nicio varianta nu e acelasi cuvant cu alte semne deasupra (accent, spirit): din auz sau
+        dintr-o privire asa ceva e mult prea greu. Capcanele sunt doar pe litere."""
+        key = T.marks_off(answer)
+        chosen = [t for t in dict.fromkeys(traps) if t and t != answer and T.marks_off(t) != key][:n]
+        keys = {key, *(T.marks_off(t) for t in chosen)}
+        pool = [p for p in dict.fromkeys(pool) if p and T.marks_off(p) not in keys]
+        out = [answer] + chosen
+        for p in self.pick(r, pool, set(out), len(pool)):
+            if len(out) > k:
+                break
+            if T.marks_off(p) not in keys:  # nici doua variante gresite care difera doar prin semne
+                keys.add(T.marks_off(p))
+                out.append(p)
+        return out
 
     def spelling_traps(self, r, word, audible=False, n=2):
         tr = T.spelling_traps(word, audible)[:4]

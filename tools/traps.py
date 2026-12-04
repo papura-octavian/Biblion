@@ -9,14 +9,16 @@ seamana cu raspunsul si prind greselile tipice ale cuiva care abia invata alfabe
   - e / ē si o / ō incurcate  (ἡμέρα -> „heméra”)
   - citirea din greaca moderna  (η -> i, β -> v, αι -> e, ει -> i)
   - diftongi si grupuri citite litera cu litera  (ου -> ou, γγ -> gg)
-  - accentul pe alta silaba
+
+NU folosim variante care difera doar prin semne (accent mutat, spirit schimbat pe cuvantul
+grecesc, epí / épi): sunt prea grele si nu ajuta. Spiritul conteaza doar la citire (h-ul).
 
 Fiecare functie intoarce capcanele in ordinea preferata (cele mai „viclene” intai);
 alegerea finala o face Course.with_traps din lessons.py.
 """
 import unicodedata
 
-from greek import (ACCENTS, COMBINING_ACUTE, COMBINING_CIRC, ROUGH, SMOOTH, IOTA_SUB, _mark, bare,
+from greek import (COMBINING_ACUTE, COMBINING_CIRC, IOTA_SUB, _mark, bare,
                    erasmian_units, nfc, pronounce_word, strip_punct)
 
 # ------------------------------------------------------------------ literele care pacalesc ochiul
@@ -61,7 +63,7 @@ def pron_traps(word):
     word = strip_punct(word)
     units, up = erasmian_units(word)
     right = pronounce_word(word)
-    by_kind = {k: [] for k in ("look", "breath", "length", "modern", "split", "accent")}
+    by_kind = {k: [] for k in ("look", "breath", "length", "modern", "split")}
 
     def add(kind, us, note=""):
         t = _assemble(us, up)
@@ -111,14 +113,6 @@ def pron_traps(word):
             us = units[:]
             us[i] = (g, SPLIT[snd], acc)
             add("split", us, f"{g} se citește {snd}")
-    # accentul pe alta silaba (cea mai apropiata intai)
-    vow = [i for i, (_, snd, _) in enumerate(units) if any(c in _VOWEL_SND for c in snd)]
-    stressed = [i for i in vow if units[i][2]]
-    if stressed and len(vow) > 1:
-        s = stressed[0]
-        for i in sorted((v for v in vow if v != s), key=lambda v: abs(v - s)):
-            us = [(g, snd, k == i) for k, (g, snd, _) in enumerate(units)]
-            add("accent", us)
     return by_kind
 
 
@@ -126,7 +120,7 @@ def pick_pron_traps(word, r, k=2):
     """Alege k capcane din categorii diferite: intai litere/spirit, apoi restul."""
     by_kind = pron_traps(word)
     first = [kd for kd in ("look", "breath") if by_kind[kd]]
-    rest = [kd for kd in ("length", "modern", "split", "accent") if by_kind[kd]]
+    rest = [kd for kd in ("length", "modern", "split") if by_kind[kd]]
     r.shuffle(first)
     r.shuffle(rest)
     out = []
@@ -138,7 +132,6 @@ def pick_pron_traps(word, r, k=2):
 
 
 # ------------------------------------------------------------------ greaca scrisa gresit
-_VOWELS_GR = "αεηιουω"
 _SWAP = {"ο": "ω", "ω": "ο", "ε": "η", "η": "ε", "ν": "υ", "υ": "ν", "κ": "χ", "χ": "κ"}
 _NO_CIRC = set("εο")  # ε si ο nu pot avea circumflex
 
@@ -159,7 +152,7 @@ def _join(cs):
 
 
 def spelling_traps(word, audible=False):
-    """Cuvantul scris aproape corect: ο/ω, ε/η, ν/υ, κ/χ, spiritul, accentul, σ/ς.
+    """Cuvantul scris aproape corect, doar pe litere: ο/ω, ε/η, ν/υ, κ/χ, σ/ς.
     Cu audible=True raman doar variantele care se si aud altfel (pentru „Ascultă și alege”)."""
     word = nfc(strip_punct(word))
     right_pron = pronounce_word(word)
@@ -192,32 +185,23 @@ def spelling_traps(word, audible=False):
             v = [c[:] for c in cs]
             v[i] = [nb.upper() if b != lo else nb, nm]
             add(_join(v))
-    # spiritul: aspru <-> lin
-    for i, (b, m) in enumerate(cs[:2]):
-        if ROUGH in m or SMOOTH in m:
-            v = [c[:] for c in cs]
-            v[i][1] = m.replace(ROUGH, "\0").replace(SMOOTH, ROUGH).replace("\0", SMOOTH)
-            add(_join(v))
-            break
-    # accentul pe alta vocala (nu pe prima litera a unui diftong)
-    acc_i = next((i for i, (_, m) in enumerate(cs) if any(a in m for a in ACCENTS)), None)
-    if acc_i is not None:
-        spots = []
-        for i, (b, m) in enumerate(cs):
-            lo = b.lower()
-            nxt = cs[i + 1][0].lower() if i + 1 < len(cs) else ""
-            if lo in _VOWELS_GR and i != acc_i and not (nxt in "ιυ" and lo in "αεοηυ" and lo + nxt != "υυ"):
-                spots.append(i)
-        for i in sorted(spots, key=lambda j: abs(j - acc_i))[:2]:
-            v = [[b, "".join(ch for ch in m if ch not in ACCENTS)] for b, m in cs]
-            v[i][1] += COMBINING_ACUTE
-            add(_join(v))
     # sigma: ς la sfarsit -> σ (se vede, nu se aude)
     if cs and cs[-1][0] == "ς":
         v = [c[:] for c in cs]
         v[-1][0] = "σ"
         add(_join(v))
     return out
+
+
+def marks_off(s):
+    """Textul fara accente si spirite, cu litere mici; pastreaza literele (ς ramane ς, ē ramane ē, ü ramane ü).
+    Doua variante cu acelasi marks_off difera doar prin semne: nu le punem impreuna intr-un exercitiu."""
+    d = unicodedata.normalize("NFD", s)
+    if any("Ͱ" <= ch <= "Ͽ" or "ἀ" <= ch <= "῿" for ch in s):
+        d = "".join(ch for ch in d if not unicodedata.combining(ch))  # greaca: toate semnele
+    else:
+        d = "".join(ch for ch in d if ch not in "\u0301\u0300\u0342")  # citirea: doar accentul
+    return unicodedata.normalize("NFC", d).lower()
 
 
 # ------------------------------------------------------------------ litere
