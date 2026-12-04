@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fara permisiunea INTERNET: aplicatia functioneaza complet offline. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Internetul e folosit doar ca sa verifice daca exista o versiune noua pe GitHub si s-o descarce
+         (update/Updater.kt). Lectiile, audio si textul raman complet offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ca sa poata deschide ecranul Android de instalare pentru actualizarea descarcata -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Adaugate automat de Media3; aplicatia nu are nevoie de ele (audio scurt, local). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
@@ -25,5 +30,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- APK-ul descarcat e dat installer-ului Android prin acest provider (doar folderul cache/updates) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
     </application>
 </manifest>

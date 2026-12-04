@@ -51,6 +51,8 @@ fun SettingsScreen(
     onStrict: (Boolean) -> Unit,
     onCornilescu: (Boolean) -> Unit,
     onSounds: (Boolean) -> Unit,
+    onCheckUpdates: (Boolean) -> Unit,
+    onCheckNow: () -> Unit,
     onTextScale: (Float) -> Unit,
     onExport: (android.net.Uri) -> Unit,
     onImport: (android.net.Uri) -> Unit,
@@ -97,6 +99,15 @@ fun SettingsScreen(
             ListRow("Încarcă progresul", subtitle = "Dintr-un fișier salvat înainte",
                 onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) })
             ListRow("Șterge progresul", onClick = { confirmReset = true })
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Actualizări", style = MaterialTheme.typography.titleMedium)
+            SwitchRow(
+                "Verifică la pornire",
+                "O dată pe zi întreabă GitHub dacă a apărut o versiune nouă. Doar pentru asta folosește Biblion internetul.",
+                s.checkUpdates, onCheckUpdates,
+            )
+            ListRow("Caută acum o versiune nouă", onClick = onCheckNow)
             ListRow("Despre Biblion și surse", onClick = onAbout)
         }
     }
@@ -132,7 +143,7 @@ private fun SwitchRow(title: String, desc: String, value: Boolean, onChange: (Bo
 }
 
 private const val ABOUT = """
-Biblion este o aplicație gratuită și open-source (licență MIT) pentru învățarea limbii grecești a Noului Testament, în limba română. Funcționează complet offline: fără cont, fără reclame, fără urmărire.
+Biblion este o aplicație gratuită și open-source (licență MIT) pentru învățarea limbii grecești a Noului Testament, în limba română. Funcționează complet offline: fără cont, fără reclame, fără urmărire. Internetul e folosit doar ca să verifice, o dată pe zi, dacă a apărut o versiune nouă pe GitHub (se poate opri din Setări).
 
 **Surse și atribuiri**
 

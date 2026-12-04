@@ -147,6 +147,12 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
     val readerVm: ReaderViewModel = viewModel { ReaderViewModel(repo) }
     val dashVm: DashboardViewModel = viewModel { DashboardViewModel(repo) }
     fun toast(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+    // actualizari: la pornire (dupa alegerea nivelului) intreaba GitHub, cel mult o data pe zi
+    val updates = androidx.compose.runtime.remember { space.skipit.biblion.update.UpdateState(ctx.applicationContext, repo.settings, scope) }
+    androidx.compose.runtime.LaunchedEffect(s.level != Level.NONE) {
+        if (s.level != Level.NONE) updates.checkOnStart(s.checkUpdates)
+    }
+    space.skipit.biblion.update.UpdatePrompt(updates)
     NavHost(nav, startDestination = start) {
         composable("onboarding") {
             OnboardingScreen { level ->
@@ -203,6 +209,8 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             onStrict = { v -> scope.launch { repo.settings.setStrict(v) } },
                             onCornilescu = { v -> scope.launch { repo.settings.setCornilescu(v) } },
                             onSounds = { v -> scope.launch { repo.settings.setSounds(v) } },
+                            onCheckUpdates = { v -> scope.launch { repo.settings.setCheckUpdates(v) } },
+                            onCheckNow = { updates.checkNow(::toast) },
                             onTextScale = { v -> scope.launch { repo.settings.setTextScale(v) } },
                             onExport = { uri ->
                                 scope.launch {
