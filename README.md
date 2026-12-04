@@ -10,7 +10,7 @@ greaca koine a Noului Testament, de la alfabet până la citirea directă a text
 - **Desene** pentru cuvintele concrete (ușă, mare, pâine, a mânca...) și exerciții cu ele: „Care este ἡ θύρα?”, „Ce auzi?”, articolul sub desen, „βλέπω τὴν θάλασσαν; ναί / οὔ”. Desenele sunt generate local, pe calculator (vezi [4.5](#45-desenele-cuvintelor)).
 - Vocabular: cele mai frecvente 150 de leme din NT + toate lemele din Ioan 1:1-5 (162 de leme), cu recapitulare prin repetiție spațiată (Leitner).
 - Citire asistată: tot Noul Testamentul (Nestle 1904); atingi un cuvânt și vezi lema, sensul, analiza gramaticală în română și audio. Opțional, Cornilescu sub fiecare verset.
-- **Complet offline**: fără cont, server, reclame sau urmărire. Lecțiile, textul și audio sunt în aplicație. Internetul e folosit doar ca să verifice, o dată pe zi, dacă a apărut o versiune nouă pe GitHub și s-o descarce dacă vrei (se poate opri din Setări → Actualizări).
+- **Complet offline**: fără cont, server, reclame sau urmărire. Lecțiile, textul și audio sunt în aplicație. Internetul e folosit doar ca să verifice, la fiecare deschidere, dacă a apărut o versiune nouă pe GitHub și s-o descarce dacă vrei (se poate opri din Setări → Actualizări).
 
 Licență: [MIT](LICENSE). Datele au licențele lor: vezi [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

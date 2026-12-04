@@ -21,10 +21,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import space.skipit.biblion.data.SettingsStore
 import space.skipit.biblion.ui.common.HideSystemBarsInDialog
 import java.io.File
-import java.time.LocalDate
 
 /** Ce arata dialogul de actualizare. */
 sealed interface UpdateStep {
@@ -36,36 +34,19 @@ sealed interface UpdateStep {
 }
 
 @Stable
-class UpdateState(private val ctx: Context, private val settings: SettingsStore, private val scope: CoroutineScope) {
+class UpdateState(private val ctx: Context, private val scope: CoroutineScope) {
     var step: UpdateStep by mutableStateOf(UpdateStep.Hidden)
         private set
     private var job: Job? = null
 
-    /** La pornire: cel mult o data pe zi, doar daca utilizatorul n-a oprit verificarea. */
+    /** La fiecare deschidere a aplicatiei, daca utilizatorul n-a oprit „Actualizări automate”. Fara internet: nimic. */
     fun checkOnStart(enabled: Boolean) {
         if (!enabled || Updater.isDebugBuild(ctx)) return
         scope.launch {
-            val today = LocalDate.now().toEpochDay()
-            if (settings.lastUpdateCheck() == today) return@launch
             Updater.cleanup(ctx)
             runCatching { Updater.check(ctx) }.onSuccess { r ->
-                // fara internet nu se marcheaza ziua: se reincearca la urmatoarea pornire
-                settings.setLastUpdateCheck(today)
                 if (r != null && step == UpdateStep.Hidden) step = UpdateStep.Available(r)
             }
-        }
-    }
-
-    /** Din Setări: verifica acum; raspunsul vine prin onResult daca nu e nimic de instalat. */
-    fun checkNow(onResult: (String) -> Unit) {
-        scope.launch {
-            runCatching { Updater.check(ctx) }
-                .onSuccess { r ->
-                    settings.setLastUpdateCheck(LocalDate.now().toEpochDay())
-                    if (r != null) step = UpdateStep.Available(r)
-                    else onResult("Ai ultima versiune (${Updater.installedVersion(ctx)}).")
-                }
-                .onFailure { onResult("Nu am putut verifica. Ești conectat la internet?") }
         }
     }
 

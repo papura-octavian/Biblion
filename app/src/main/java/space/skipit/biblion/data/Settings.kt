@@ -35,7 +35,7 @@ data class AppSettings(
     /** Marimea textului grecesc si a textelor din lectii (1.0 = normal). */
     val textScale: Float = 1.0f,
     val bestQuickListen: Int = 0,
-    /** La pornire, cel mult o data pe zi, intreaba GitHub daca exista o versiune noua. */
+    /** La fiecare deschidere a aplicatiei intreaba GitHub daca exista o versiune noua. */
     val checkUpdates: Boolean = true,
 )
 
@@ -49,7 +49,6 @@ class SettingsStore(private val context: Context) {
         val textScale = androidx.datastore.preferences.core.floatPreferencesKey("text_scale")
         val bestQuick = intPreferencesKey("best_quick_listen")
         val checkUpdates = booleanPreferencesKey("check_updates")
-        val lastUpdateCheck = androidx.datastore.preferences.core.longPreferencesKey("last_update_check")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p: Preferences ->
@@ -72,10 +71,6 @@ class SettingsStore(private val context: Context) {
     suspend fun setSounds(v: Boolean) = context.dataStore.edit { it[K.sounds] = v }
     suspend fun setTextScale(v: Float) = context.dataStore.edit { it[K.textScale] = v }
     suspend fun setCheckUpdates(v: Boolean) = context.dataStore.edit { it[K.checkUpdates] = v }
-
-    /** Ziua (epoch day) ultimei verificari de actualizari; 0 = niciodata. */
-    suspend fun lastUpdateCheck(): Long = context.dataStore.data.first()[K.lastUpdateCheck] ?: 0L
-    suspend fun setLastUpdateCheck(day: Long) = context.dataStore.edit { it[K.lastUpdateCheck] = day }
     suspend fun setBestQuick(v: Int) = context.dataStore.edit { p -> if (v > (p[K.bestQuick] ?: 0)) p[K.bestQuick] = v }
 
     /** Toate valorile, pentru export (backup in fisier). */

@@ -147,10 +147,15 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
     val readerVm: ReaderViewModel = viewModel { ReaderViewModel(repo) }
     val dashVm: DashboardViewModel = viewModel { DashboardViewModel(repo) }
     fun toast(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
-    // actualizari: la pornire (dupa alegerea nivelului) intreaba GitHub, cel mult o data pe zi
-    val updates = androidx.compose.runtime.remember { space.skipit.biblion.update.UpdateState(ctx.applicationContext, repo.settings, scope) }
+    // actualizari: la fiecare deschidere (dupa alegerea nivelului) intreaba GitHub daca e o versiune noua;
+    // `checked` supravietuieste rotirii ecranului, ca sa nu intrebe din nou doar pentru ca s-a rotit
+    val updates = androidx.compose.runtime.remember { space.skipit.biblion.update.UpdateState(ctx.applicationContext, scope) }
+    var updateChecked by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(s.level != Level.NONE) {
-        if (s.level != Level.NONE) updates.checkOnStart(s.checkUpdates)
+        if (s.level != Level.NONE && !updateChecked) {
+            updateChecked = true
+            updates.checkOnStart(s.checkUpdates)
+        }
     }
     space.skipit.biblion.update.UpdatePrompt(updates)
     NavHost(nav, startDestination = start) {
@@ -210,7 +215,6 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             onCornilescu = { v -> scope.launch { repo.settings.setCornilescu(v) } },
                             onSounds = { v -> scope.launch { repo.settings.setSounds(v) } },
                             onCheckUpdates = { v -> scope.launch { repo.settings.setCheckUpdates(v) } },
-                            onCheckNow = { updates.checkNow(::toast) },
                             onTextScale = { v -> scope.launch { repo.settings.setTextScale(v) } },
                             onExport = { uri ->
                                 scope.launch {
