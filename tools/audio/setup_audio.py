@@ -1,6 +1,7 @@
 """Descarca uneltele pentru audio (o singura data), in tools/audio/ (ignorat de git):
 
   - vocile Piper pentru greaca (rhasspy/piper-voices pe Hugging Face)
+  - vocea ebraica Phonikud (Phonikud/phonikud-tts-checkpoints pe Hugging Face), in models/he
   - eSpeak-NG pentru Windows (extras din MSI, fara instalare in sistem)
   - ffmpeg (BtbN/FFmpeg-Builds pe GitHub), pentru conversia in Opus
 
@@ -23,6 +24,9 @@ VOICES = {
     "rapunzelina": f"{HF}/rapunzelina/low/el_GR-rapunzelina-low",
     "joy": f"{HF}/joy/medium/el_GR-joy-medium",
 }
+# vocea ebraica aleasa (vezi generate.py, DEFAULT_VOICE) si configuratia ei
+HE_HF = "https://huggingface.co/Phonikud/phonikud-tts-checkpoints/resolve/main"
+HE_FILES = ("model.onnx", "model.config.json")
 ESPEAK_MSI = "https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi"
 FFMPEG_ZIP = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-lgpl.zip"
 
@@ -44,6 +48,9 @@ def main():
     for name, base in VOICES.items():
         for ext in (".onnx", ".onnx.json"):
             fetch(base + ext, os.path.join(MODELS, os.path.basename(base) + ext))
+    os.makedirs(os.path.join(MODELS, "he"), exist_ok=True)
+    for f in HE_FILES:
+        fetch(f"{HE_HF}/{f}", os.path.join(MODELS, "he", f))
     # eSpeak-NG: extragere administrativa din MSI (nu instaleaza nimic in Windows)
     espeak_dir = os.path.join(BIN, "espeak-ng")
     if not os.path.exists(espeak_dir):

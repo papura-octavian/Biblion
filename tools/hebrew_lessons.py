@@ -17,7 +17,7 @@ from collections import Counter
 
 from hebrew import (DAGESH, FURTIVE, LETTER_AUDIO, LETTER_SPOKEN, LETTERS, MAPPIQ, PREFIX_RO, QAMATS_O, VOWELS,
                     graphemes, is_letter, is_point, nfc, pron_breakdown, pron_traps, pronounce, pronounce_word,
-                    spelling_traps, split_prefixes, split_words, strip_points)
+                    spelling_traps, split_prefixes, split_words, stress_like, strip_points)
 
 # regulile care se predau ca „semne” (graphemes() le intoarce ca atare)
 RULES = {"dagheș": DAGESH, "qamaț qatan": QAMATS_O, "patah furtiv": FURTIVE, "mappiq": MAPPIQ,
@@ -95,8 +95,10 @@ class HebrewCourse:
     TEST_SIZE = 15
     TEST_PASS = 0.8
 
-    def __init__(self, db, units):
+    def __init__(self, db, units, stress=None):
+        """stress: cheie -> lema din lexicon cu semnul de accent (ole), pentru vocea lemelor."""
         self.db, self.units_in = db, units
+        self.stress = stress or {}
         self.audio = {}          # fisier -> (text afisat, text pentru voce)
         self.vocab_order = []    # (cheie, lectia in care se preda)
         self.forms = set()       # textele care primesc pronuntie si audio in tabela form
@@ -118,7 +120,9 @@ class HebrewCourse:
 
     def word_audio(self, w):
         self.forms.add(w)
-        return self.add_audio(form_audio(w), w)
+        self.candidates()
+        key = self._form_key.get(w, ("", ""))[0]
+        return self.add_audio(form_audio(w), w, spoken(stress_like(w, self.stress.get(key, ""))))
 
     def candidates(self):
         """Formele din VT, de la cea mai frecventa: (forma, cheie). Doar cele fara prefix, fara sufix,
@@ -387,7 +391,7 @@ class HebrewCourse:
         for k in keys:
             lem, gloss, freq = self.lex[k]
             p = pronounce_word(lem)
-            aud = self.add_audio(f"lemma_{k}.ogg", lem)
+            aud = self.add_audio(f"lemma_{k}.ogg", lem, spoken(stress_like(lem, self.stress.get(k, ""))))
             fb = {"gr": lem, "pron": p, "mean": gloss, "audio": aud}
             glosses = []
             for k2 in known + frequent:
@@ -446,7 +450,8 @@ class HebrewCourse:
                 if e:
                     out.append(e)
         text = clean(gr).replace("׃", "").strip()
-        aud = self.add_audio(f"verse_{ab}_{c}_{v}.ogg", text)
+        tts = " ".join(stress_like(f, self.stress.get(k, "")) for f, k, _ in words) + "."
+        aud = self.add_audio(f"verse_{ab}_{c}_{v}.ogg", text, spoken(tts))
         tokens = [f for f, _, _ in words]
         extra = [self.lex[k][0] for k, _ in self.vocab_order if self.lex[k][0] not in tokens][:2]
         out.append({"k": "listen_build", "t": "bank", "dir": "ro_gr", "ref": title, "audio": aud,

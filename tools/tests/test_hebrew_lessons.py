@@ -95,6 +95,14 @@ class TestHebrewLessons(unittest.TestCase):
                     near = sum(x != y for x, y in zip(strip_points(o), "יהוה")) + abs(len(strip_points(o)) - 4)
                     self.assertGreater(near, 1, (e["k"], o))
 
+    def test_voice_text_has_stress(self):
+        # vocea primeste accentul (U+05AB): din lexicon pentru leme, din accentele WLC pentru forme
+        course = HebrewCourse(self.db, [_fixture()], stress={"H0001": "אָ֫ב"})
+        course.compile()
+        self.assertEqual(course.audio["lemma_H0001.ogg"], ("אָב", "אָ֫ב"))
+        from hebrew_lessons import form_audio
+        self.assertEqual(course.audio[form_audio("אָב")], ("אָב", "אָ֫ב"))
+
     def test_untaught_word_is_error(self):
         u = _fixture()
         u["lessons"][1]["exercises"] = [{"read": "שָׁלוֹם"}]

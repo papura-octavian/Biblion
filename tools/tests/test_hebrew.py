@@ -149,5 +149,28 @@ class TestTraps(unittest.TestCase):
             self.assertEqual(len(t), len("șalom"))
 
 
+class TestStress(unittest.TestCase):
+    # accentul pentru voce: semnul U+05AB (ole, ca in lexicon) pe litera silabei accentuate, cand nu e ultima
+    def test_stress_like(self):
+        from hebrew import stress_like
+        H = "֫"
+        self.assertEqual(stress_like("הָאָרֶץ", "אֶ֫רֶץ"), "הָאָ" + H + "רֶץ")      # lema cu ole, forma cu articol
+        self.assertEqual(stress_like("מֶלֶךְ", "מֶ֫לֶךְ"), "מֶ" + H + "לֶךְ")
+        self.assertEqual(stress_like("אֲרָצוֹת", "אֶ֫רֶץ"), "אֲרָצוֹת")            # alta terminatie: accentul se muta
+        self.assertEqual(stress_like("הַשָּׁמַיִם", "שָׁמַיִם"), "הַשָּׁמַ" + H + "יִם")  # -aim: mereu pe penultima
+        self.assertEqual(stress_like("בָּרָא", "בָּרָא"), "בָּרָא")
+        self.assertEqual(stress_like("בַּיִת"), "בַּ" + H + "יִת")
+
+    def test_letter_names_stressed(self):
+        # numele cu doua silabe se accentueaza pe prima (Alef, nu alEf): vocea are nevoie de semn
+        from hebrew import LETTER_SPOKEN
+        H = "֫"
+        for x in ("א", "ג", "ד", "ז", "ל", "ס", "ע", "צ"):
+            self.assertIn(H, LETTER_SPOKEN[x], x)
+            self.assertEqual(LETTER_SPOKEN[x].index(H), 2 if x not in "גד" else 3, x)
+        for x in ("בּ", "מ", "ת", "שׁ"):
+            self.assertNotIn(H, LETTER_SPOKEN[x], x)
+
+
 if __name__ == "__main__":
     unittest.main()

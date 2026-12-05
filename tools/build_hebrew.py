@@ -112,7 +112,8 @@ def build(out, units_dir=None, audio_list=None):
         except Exception:  # noqa: BLE001
             errors.append(f"versetul zilei: referința „{ref}” nu există")
     # lectiile
-    course = HebrewCourse(db, _units(units_dir or os.path.join(CONTENT, "units")))
+    stress = {k: e[0].split(",")[0].strip() for k, e in lexicon.items() if e and e[0]}
+    course = HebrewCourse(db, _units(units_dir or os.path.join(CONTENT, "units")), stress=stress)
     units, lesson_errors, warnings = course.compile()
     errors += lesson_errors
 

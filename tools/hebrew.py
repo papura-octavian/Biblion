@@ -328,10 +328,11 @@ LETTERS = [
 ]
 
 # numele literei in ebraica, cu vocale: textul pe care il spune vocea
+# (U+05AB marcheaza accentul pe prima silaba: Alef, Dalet, Ghimel...)
 LETTER_SPOKEN = {
-    "א": "אָלֶף", "בּ": "בֵּית", "ב": "וֵית", "ג": "גִּימֶל", "ד": "דָּלֶת", "ה": "הֵא", "ו": "וָו", "ז": "זַיִן",
-    "ח": "חֵית", "ט": "טֵית", "י": "יוֹד", "כּ": "כַּף", "כ": "כָף", "ל": "לָמֶד", "מ": "מֵם", "נ": "נוּן",
-    "ס": "סָמֶךְ", "ע": "עַיִן", "פּ": "פֵּא", "פ": "פֵא", "צ": "צָדִי", "ק": "קוֹף", "ר": "רֵישׁ", "שׁ": "שִׁין",
+    "א": "אָ֫לֶף", "בּ": "בֵּית", "ב": "וֵית", "ג": "גִּ֫ימֶל", "ד": "דָּ֫לֶת", "ה": "הֵא", "ו": "וָו", "ז": "זַ֫יִן",
+    "ח": "חֵית", "ט": "טֵית", "י": "יוֹד", "כּ": "כַּף", "כ": "כָף", "ל": "לָ֫מֶד", "מ": "מֵם", "נ": "נוּן",
+    "ס": "סָ֫מֶךְ", "ע": "עַ֫יִן", "פּ": "פֵּא", "פ": "פֵא", "צ": "צָ֫דִי", "ק": "קוֹף", "ר": "רֵישׁ", "שׁ": "שִׁין",
     "שׂ": "שִׂין", "ת": "תָּו",
 }
 
@@ -447,3 +448,34 @@ def pron_traps(word: str, rnd, n: int) -> list:
                 out.append(t)
     rnd.shuffle(out)
     return out[:n]
+
+
+# ---------------------------------------------------------------------------
+# Accentul, pentru voce. Textul WLC din Verset-Finder nu are accentele de cantare, dar lexiconul marcheaza
+# cu ole (U+05AB) lemele accentuate pe penultima (אֶ֫רֶץ); celelalte au accentul pe ultima silaba,
+# unde il pune si vocea singura.
+
+HATAMA = "֫"
+
+
+def stress_like(form: str, lemma: str = "") -> str:
+    """Forma cu U+05AB pe silaba accentuata cand aceasta nu e ultima.
+
+    Accentul vine de pe lema (ole) daca forma se termina cu literele lemei (הָאָרֶץ ca אֶ֫רֶץ);
+    terminatiile -aim, -ait, -ain (שָׁמַיִם, בַּיִת) au mereu accentul pe penultima."""
+    us = _units(form)
+    n = len(us)
+    idx = None
+    if lemma and HATAMA in lemma:
+        lb, li = "", None
+        for ch in nfc(lemma.split(",")[0]):
+            if is_letter(ch):
+                lb += _BASE.get(ch, ch)
+            elif ch == HATAMA and lb:
+                li = len(lb) - 1
+        fb = "".join(_BASE.get(u.ch, u.ch) for u in us)
+        if li is not None and fb.endswith(lb):
+            idx = len(fb) - (len(lb) - li)
+    if idx is None and n >= 3 and us[-2].ch == "י" and us[-2].has(HIRIQ) and (us[-3].has(PATAH) or us[-3].has(QAMATS)):
+        idx = n - 3
+    return nfc("".join(u.src + (HATAMA if i == idx else "") for i, u in enumerate(us)))

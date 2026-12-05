@@ -1,3 +1,5 @@
 piper-tts==1.8.0
 faster-whisper
 numpy
+# ebraica: fonemizarea pentru vocea Phonikud (phonikud cere oficial Python <3.13; merge si pe 3.13:
+#   pip install --ignore-requires-python phonikud==0.4.1)
