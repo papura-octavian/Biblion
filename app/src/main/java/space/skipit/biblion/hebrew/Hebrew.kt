@@ -62,6 +62,48 @@ object Hebrew {
         else -> PREFIX_RO[code] ?: ""
     }
 
+    private const val FINALS = "ךםןףץ"
+    private const val PLAIN = "כמנפצ"
+
+    private fun base(ch: Char): Char = FINALS.indexOf(ch).let { if (it >= 0) PLAIN[it] else ch }
+
+    /** כ מ נ פ צ de la sfarsitul fiecarui cuvant devin ך ם ן ף ץ (tastatura nu are formele finale). */
+    fun withFinals(text: String): String {
+        val sb = StringBuilder(text)
+        for (i in sb.indices) {
+            val k = PLAIN.indexOf(sb[i])
+            if (k < 0) continue
+            // sfarsitul cuvantului: dupa litera (si semnele ei) nu mai urmeaza alta litera
+            var j = i + 1
+            while (j < sb.length && isPoint(sb[j])) j++
+            if (j >= sb.length || !isLetter(sb[j])) sb.setCharAt(i, FINALS[k])
+        }
+        return sb.toString()
+    }
+
+    private fun words(text: String, keep: (Char) -> Boolean): String =
+        nfc(text).replace(MAQAF, ' ').split(Regex("\\s+"))
+            .map { w -> w.filter(keep).map(::base).joinToString("") }
+            .filter { it.isNotEmpty() }.joinToString(" ")
+
+    /** Doar literele (formele finale ca cele obisnuite); spatiile si maqaf-ul devin un spatiu. */
+    fun consonants(text: String): String = words(text, ::isLetter)
+
+    /** Semnele care schimba sunetul: vocalele si șva (05B0-05BB), dagheș (05BC), punctele lui ש, qamaț qatan. */
+    private fun soundMark(ch: Char) = ch in 'ְ'..'ּ' || ch == 'ׁ' || ch == 'ׂ' || ch == 'ׇ'
+
+    // qamaț qatan si holam-ul pentru vav se scriu cu tastele obisnuite (qamaț, holam)
+    private fun strict(text: String): String =
+        nfc(words(Normalizer.normalize(text, Normalizer.Form.NFD), { isLetter(it) || soundMark(it) })
+            .replace('ׇ', 'ָ').replace('ֺ', 'ֹ'))
+
+    /**
+     * Raspunsul scris e corect? Modul obisnuit compara doar literele; modul strict si vocalele,
+     * dagheș-ul si punctele lui ש (fara meteg si accente). Ordinea semnelor apasate nu conteaza.
+     */
+    fun matches(input: String, expected: String, strict: Boolean): Boolean =
+        if (strict) strict(input) == strict(expected) else consonants(input) == consonants(expected)
+
     /** O bucata de pe ecran: textul ei; daca e cuvant, indexul lui in verset si forma fara semne de punctuatie. */
     data class Piece(val text: String, val word: Int?, val form: String)
 
