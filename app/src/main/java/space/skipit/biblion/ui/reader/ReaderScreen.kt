@@ -58,6 +58,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import space.skipit.biblion.audio.AudioPlayer
 import space.skipit.biblion.data.Book
+import space.skipit.biblion.data.Language
+import space.skipit.biblion.data.WordRef
+import space.skipit.biblion.hebrew.Hebrew
+import space.skipit.biblion.ui.theme.EzraSil
 import space.skipit.biblion.data.FormInfo
 import space.skipit.biblion.data.LemmaInfo
 import space.skipit.biblion.data.MorphInfo
@@ -73,6 +77,9 @@ data class WordDetail(
     val lemma: LemmaInfo?,
     val morph: MorphInfo?,
     val note: String?,
+    /** Ebraica: bucatile cuvantului (prefixele, apoi restul) cu sensul fiecareia; gol la greaca. */
+    val parts: List<Pair<String, String>> = emptyList(),
+    val language: Language = Language.GRC,
 )
 
 data class ReaderState(
@@ -87,12 +94,13 @@ data class ReaderState(
 class ReaderViewModel(private val repo: Repository) : ViewModel() {
     private val _state = MutableStateFlow(ReaderState())
     val state: StateFlow<ReaderState> = _state.asStateFlow()
+    val language: Language get() = repo.language
 
     init {
         viewModelScope.launch {
             val books = withContext(Dispatchers.IO) { repo.content.books() }
             _state.value = ReaderState(books = books)
-            open("jo", 1, 1..5)
+            if (repo.language == Language.HE) open("gn", 1, 1..5) else open("jo", 1, 1..5)
         }
     }
 
@@ -131,7 +139,18 @@ fun loadWordDetail(repo: Repository, verse: Verse, wordIndex: Int, form: String)
     val ref = verse.words.getOrNull(wordIndex) ?: return null
     val c = repo.content
     val note = c.note(form) ?: c.note("${ref.lemma}|${ref.morph}")
-    return WordDetail(form, c.form(form), c.lemma(ref.lemma), c.morph(ref.morph), note)
+    val lemma = c.lemma(ref.lemma)
+    val parts = if (repo.language == Language.HE && ref.prefixes.isNotEmpty()) hebrewParts(form, ref, lemma) else emptyList()
+    return WordDetail(form, c.form(form), lemma, c.morph(ref.morph), note, parts, repo.language)
+}
+
+/** „בְּ — în, cu”, „רֵאשִׁית — început; cel dintâi”: prefixele cu sensul lor (dupa analiza OSHB), apoi restul. */
+private fun hebrewParts(form: String, ref: WordRef, lemma: LemmaInfo?): List<Pair<String, String>> {
+    val pieces = Hebrew.splitPrefixes(form, ref.prefixes)
+    val segments = ref.morph.drop(1).split('/')
+    return pieces.mapIndexed { i, piece ->
+        piece to if (i < ref.prefixes.length) Hebrew.prefixMeaning(ref.prefixes[i], segments.getOrNull(i)) else lemma?.gloss.orEmpty()
+    }
 }
 
 @Composable
@@ -155,12 +174,13 @@ fun ReaderScreen(vm: ReaderViewModel, audio: AudioPlayer, showRo: Boolean, onTog
         HorizontalDivider()
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + space.skipit.biblion.ui.common.LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             items(s.verses, key = { it.number }) { v ->
-                VerseView(v, highlighted = s.highlight?.contains(v.number) == true, showRo = showRo, audio = audio) { i, f -> vm.tapWord(v, i, f) }
+                VerseView(v, vm.language, highlighted = s.highlight?.contains(v.number) == true, showRo = showRo, audio = audio) { i, f -> vm.tapWord(v, i, f) }
             }
             item {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Text: Nestle 1904 (domeniu public) · Morfologie: Nestle1904 (CC0) · Lexicon: STEPBible (CC BY 4.0) · Traducere: Cornilescu (RCCV)",
+                    if (vm.language == Language.HE) "$HEBREW_SOURCES · Traducere: Cornilescu (RCCV)"
+                    else "Text: Nestle 1904 (domeniu public) · Morfologie: Nestle1904 (CC0) · Lexicon: STEPBible (CC BY 4.0) · Traducere: Cornilescu (RCCV)",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -215,8 +235,16 @@ sealed interface PickerStep {
     data class Chapters(val book: Book, val fromBooks: Boolean) : PickerStep
 }
 
-/** Grupele de carti din lista (dupa abrevieri). */
+/** Atribuirile textului ebraic (foaia cuvantului si finalul capitolului). */
+const val HEBREW_SOURCES = "Text: WLC (domeniu public) · Morfologie: OSHB (CC BY 4.0) · Lexicon: STEPBible (CC BY 4.0)"
+
+/** Grupele de carti din lista (dupa abrevieri): NT si VT; se arata doar cele care exista in continut. */
 private val BOOK_GROUPS = listOf(
+    "Pentateuhul" to setOf("gn", "ex", "lv", "nm", "dt"),
+    "Cărțile istorice" to setOf("js", "jud", "rt", "1sm", "2sm", "1kgs", "2kgs", "1ch", "2ch", "ezr", "ne", "et"),
+    "Cărțile poetice" to setOf("job", "ps", "prv", "ec", "so"),
+    "Profeții mari" to setOf("is", "jr", "lm", "ez", "dn"),
+    "Profeții mici" to setOf("ho", "jl", "am", "ob", "jn", "mi", "na", "hk", "zp", "hg", "zc", "ml"),
     "Evangheliile și Faptele" to setOf("mt", "mk", "lk", "jo", "act"),
     "Epistolele lui Pavel" to setOf("rm", "1co", "2co", "gl", "eph", "ph", "cl", "1ts", "2ts", "1tm", "2tm", "tt", "phm"),
     "Celelalte epistole și Apocalipsa" to setOf("hb", "jm", "1pe", "2pe", "1jo", "2jo", "3jo", "jd", "re"),
@@ -293,13 +321,24 @@ private fun BookPicker(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun VerseView(v: Verse, highlighted: Boolean, showRo: Boolean, audio: AudioPlayer, onTap: (Int, String) -> Unit) {
+internal fun VerseView(v: Verse, language: Language, highlighted: Boolean, showRo: Boolean, audio: AudioPlayer, onTap: (Int, String) -> Unit) {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = if (highlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surface,
     ) {
         Column(Modifier.padding(8.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
+            if (language == Language.HE) {
+                // de la dreapta la stanga: numarul versetului in dreapta, cuvintele curg spre stanga
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+                ) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        Text("${v.number}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp, end = 8.dp))
+                        HebrewWords(v.gr, Modifier.weight(1f), onTap = onTap)
+                        if (audio.has(v.audio)) SpeakerButton(audio, v.audio, size = 40)
+                    }
+                }
+            } else Row(verticalAlignment = Alignment.Top) {
                 Text("${v.number}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp, end = 8.dp))
                 FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     var wi = 0
@@ -328,6 +367,7 @@ internal fun VerseView(v: Verse, highlighted: Boolean, showRo: Boolean, audio: A
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WordSheet(d: WordDetail, audio: AudioPlayer, onDismiss: () -> Unit) {
+    if (d.language == Language.HE) return HebrewWordSheet(d, onDismiss)
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val audioFile = d.formInfo?.audio ?: d.lemma?.audio?.takeIf { d.lemma.lemma == d.form }
     LaunchedEffect(d) { audio.play(audioFile) }
@@ -380,5 +420,74 @@ private fun Label(t: String) = Text(t, style = MaterialTheme.typography.labelLar
 private fun Note(t: String) {
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
         Text(t, fontFamily = Gentium, fontSize = gsp(17), lineHeight = gsp(24), modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+}
+
+/**
+ * Cuvintele unui verset ebraic (in directia data de parinte, RTL): grupurile dintre spatii,
+ * fiecare cu bucatile lui legate prin maqaf; fiecare bucata cu litere se poate apasa separat.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun HebrewWords(text: String, modifier: Modifier = Modifier, size: Int = 26, onTap: (Int, String) -> Unit) {
+    val chunks = remember(text) { Hebrew.chunks(text) }
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        for (chunk in chunks) {
+            Row {
+                for (p in chunk) {
+                    val word = p.word
+                    Text(
+                        p.text,
+                        fontFamily = EzraSil,
+                        fontSize = gsp(size),
+                        lineHeight = gsp(size) * 1.5f,
+                        modifier = if (word != null) Modifier.clickable { onTap(word, p.form) } else Modifier,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Foaia unui cuvant ebraic: partile lui, lema, sensul, analiza OSHB in romana. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun HebrewWordSheet(d: WordDetail, onDismiss: () -> Unit) {
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+        space.skipit.biblion.ui.common.HideSystemBarsInDialog()
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(d.form, fontFamily = EzraSil, fontSize = gsp(36), lineHeight = gsp(36) * 1.5f)
+            if (d.parts.isNotEmpty()) {
+                Label("Părțile cuvântului")
+                for ((piece, meaning) in d.parts) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(piece, fontFamily = EzraSil, fontSize = gsp(24), lineHeight = gsp(24) * 1.5f)
+                        Text(" — ${meaning.ifEmpty { "…" }}", fontFamily = Gentium, fontSize = gsp(18))
+                    }
+                }
+            }
+            HorizontalDivider()
+            d.lemma?.let { l ->
+                Label("Forma de dicționar")
+                Text(l.dict, fontFamily = EzraSil, fontSize = gsp(26), lineHeight = gsp(26) * 1.5f)
+                Text("se citește „${l.pron}” · apare de ${l.freq} ori în VT", style = MaterialTheme.typography.bodySmall, color = muted)
+                Label("Sens")
+                Text(l.gloss.ifEmpty { "(fără sens în română în datele sursă)" }, fontFamily = Gentium, fontSize = gsp(20))
+            }
+            d.morph?.let { m ->
+                Label("Analiză gramaticală")
+                Text(m.ro, fontFamily = Gentium, fontSize = gsp(19))
+            }
+            d.lemma?.expl?.takeIf { it.isNotBlank() }?.let {
+                Label("Știai că...")
+                Text(it, fontFamily = Gentium, fontSize = gsp(17), lineHeight = gsp(24))
+            }
+            Text(HEBREW_SOURCES, style = MaterialTheme.typography.bodySmall, color = muted)
+        }
     }
 }

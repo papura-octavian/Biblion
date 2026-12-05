@@ -13,7 +13,8 @@ data class LessonMeta(
 
 data class Book(val id: Int, val abbrev: String, val name: String, val chapters: Int)
 
-data class WordRef(val lemma: String, val morph: String)
+/** Un cuvant din verset: lema, codul analizei si (la ebraica) prefixele lipite de el, ex. „cb”. */
+data class WordRef(val lemma: String, val morph: String, val prefixes: String = "")
 
 data class Verse(val number: Int, val gr: String, val ro: String, val words: List<WordRef>, val audio: String?)
 

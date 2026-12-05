@@ -63,7 +63,7 @@ class ContentDb(context: Context, asset: String) {
     ) { c ->
         val words = c.getString(3).split(' ').filter { it.isNotEmpty() }.map {
             val p = it.split('|')
-            WordRef(p[0], p.getOrElse(1) { "" })
+            WordRef(p[0], p.getOrElse(1) { "" }, p.getOrElse(2) { "" })
         }
         Verse(c.getInt(0), c.getString(1), c.getString(2), words, c.getString(4))
     }
