@@ -1,0 +1,34 @@
+# Ce se mai vede pe pozele cuvintelor, pe lângă cuvântul lor. Legăturile merg în ambele sensuri.
+#
+# Folosit ca exercițiile cu poze să aibă un singur răspuns bun:
+#   - „βλέπω τὸν οὐρανόν;” nu primește răspunsul „nu” pe poza mării (acolo se vede și cerul);
+#   - la „τί ἐστιν;” și la „Care este …?” nu apare ca variantă greșită ceva ce se vede și pe poza bună.
+
+# Pe toate pozele cu oameni se vede un om. La „Văd …?” și „Ce este?” ele nu se amestecă între ele
+# (la „Care este ὁ υἱός?” da: acolo alegi poza cuvântului, iar pozele se deosebesc clar).
+oameni: [ἄνθρωπος, ἀνήρ, γυνή, τέκνον, υἱός, ἀδελφός, πατήρ, βασιλεύς, ὄχλος]
+# ce se vede pe orice poză cu oameni
+pe_oameni: [κεφαλή, ὀφθαλμός, στόμα, χείρ, πούς, ἱμάτιον]
+
+se_vede:
+  ἡμέρα: [ἥλιος, οὐρανός, φῶς, ὄρος, γῆ, ἀγρός, δένδρον]
+  σκοτία: [οὐρανός, ὄρος, γῆ, σελήνη, ἀστήρ]
+  ἀστήρ: [οὐρανός, φῶς]
+  ἥλιος: [οὐρανός, φῶς]
+  σελήνη: [οὐρανός, φῶς]
+  φῶς: [οὐρανός]
+  θάλασσα: [ὕδωρ, οὐρανός]
+  πλοῖον: [ὕδωρ, θάλασσα]
+  κόσμος: [γῆ, θάλασσα, ὕδωρ]
+  ὄρος: [γῆ, λίθος]
+  ἀγρός: [γῆ]
+  ὁδός: [γῆ, ἀγρός, ὄρος]
+  πόλις: [οἶκος, οἰκία, θύρα, λίθος, ὄρος, γῆ]
+  σταυρός: [ὄρος, γῆ]
+  οἶκος: [θύρα, λίθος]
+  οἰκία: [θύρα]
+  ναός: [λίθος, οἶκος, οἰκία]
+  οἶνος: [ποτήριον]
+  ποτήριον: [ὕδωρ]
+  λύχνος: [πῦρ, φῶς]
+  πῦρ: [φῶς]

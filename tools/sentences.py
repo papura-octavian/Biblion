@@ -152,13 +152,15 @@ class SentenceMaker:
             dat = self.d.find_form(k, f"N-DS{g}")
             self.nouns[k] = {"lemma": course.lemma_text(k), "ro": n["ro"], "in": n.get("in"),
                              "tags": set(n.get("tags") or []), "g": g, "name": name,
+                             "who": set(n.get("who") or ["human"]),
                              "acc": single_accent(acc) if acc else None, "dat": single_accent(dat) if dat else None}
         for lemma, v in (spec.get("verbs") or {}).items():
             k = self.d.resolve(nfc(lemma))
             if not k:
                 course.err("sentence-words", f"lema necunoscută: {lemma}")
                 continue
-            f1 = self.d.find_form(k, "V-PAI-1S")
+            # persoana 1 = chiar forma din dictionar (ἐσθίω), chiar daca in NT nu apare exact asa
+            f1 = self.d.find_form(k, "V-PAI-1S") or course.lemma_text(k)
             f3 = self.d.find_form(k, "V-PAI-3S") or self.d.find_form(k, "V-PNI-3S")
             self.verbs[k] = {"lemma": course.lemma_text(k), "ro1": v.get("ro1"), "ro3": v.get("ro3"),
                              "obj": v.get("obj"), "place": bool(v.get("place")),
@@ -206,7 +208,7 @@ class SentenceMaker:
                 po = self.np(o, "A")
                 if verb1:
                     add("v1", [verb1, po], f"{v['ro1']} {po['ro']}", [vk, o])
-                if verb3:
+                if verb3 and self.c.learned_3sg:  # „el vede” abia dupa lectia cu persoana a 3-a
                     for s in keys:
                         if N[s]["tags"] & v["subj"] and s != o:
                             ps = self.np(s, "N")
@@ -225,11 +227,14 @@ class SentenceMaker:
                     continue
                 verb3 = {"gr": [v["f3"]], "ro": v["ro3"], "verb": vk}
                 is_be = v["lemma"] == "εἰμί"
+                if not is_be and not self.c.learned_3sg:  # ἐστίν se invata separat, celelalte cu persoana a 3-a
+                    continue
                 subjects = [k for k in keys if N[k]["tags"] & v["subj"]
-                            or (is_be and N[k]["tags"] & {"object", "food", "drink"})]
+                            or (is_be and N[k]["tags"] & {"object", "food", "drink", "fish", "boat", "heaven"})]
                 for s in subjects:
                     for p in places:
-                        if p == s:
+                        # doar ce poate fi acolo: nu „pâinea este în mare”
+                        if p == s or not (N[s]["tags"] & N[p]["who"]):
                             continue
                         ps, pp = self.np(s, "N"), self.np(p, "D")
                         prep = {"gr": ["ἐν"] + pp["gr"], "ro": pp["ro"], "role": "ἐν + dativ: unde",

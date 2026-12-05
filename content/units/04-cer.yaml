@@ -1,0 +1,199 @@
+# Unitate pe teme: natura, articolele ἡ și τό, verbul „este” și întrebarea unității „Ce este asta?”.
+id: c04
+title: Cer și pământ
+subtitle: Natura, verbul „este” și întrebarea „Ce este asta?”
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c04l1
+    title: Cerul
+    theory:
+      - title: Sus, pe cer
+        body: |
+          | greacă | se citește | înseamnă |
+          | ὁ οὐρανός | ho uranós | cerul |
+          | ὁ ἥλιος | ho hḗlios | soarele |
+          | ἡ σελήνη | hē selḗnē | luna |
+          | ὁ ἀστήρ | ho astḗr | steaua |
+
+          > ἥλιος are spirit aspru: se citește „hḗlios”.
+      - title: Articolul ἡ
+        body: |
+          Pe lângă ὁ, greaca are și un articol **feminin**: ἡ (se citește „hē”).
+
+          | masculin | feminin |
+          | ὁ ἥλιος (soarele) | ἡ σελήνη (luna) |
+
+          Genul nu ține de sens: în greacă și „steaua” e masculin (ὁ ἀστήρ). De aceea înveți fiecare cuvânt **cu articolul lui**.
+      - title: Pe cine? Ce?
+        body: |
+          | cine? ce? | pe cine? ce? |
+          | ὁ οὐρανός | τὸν οὐρανόν |
+          | ὁ ἥλιος | τὸν ἥλιον |
+          | ὁ ἀστήρ | τὸν ἀστέρα |
+
+          βλέπω τὸν ἀστέρα = Văd steaua. Magii au spus despre Isus: „i-am văzut steaua” (Matei 2:2).
+
+          > ἀστήρ are altă terminație: τὸν ἀστέρα. Pe astfel de cuvinte le vei învăța mai târziu.
+    vocab: [οὐρανός, ἥλιος, σελήνη, ἀστήρ]
+    exercises:
+      - read: ἥλιος
+      - read: σελήνη
+      - yesno: 2
+
+  - id: c04l2
+    title: Pământul
+    theory:
+      - title: Jos, pe pământ
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἡ γῆ | hē gḗ | pământul |
+          | ἡ θάλασσα | hē thálassa | marea |
+          | τὸ ὄρος | to óros | muntele |
+          | ὁ λίθος | ho líthos | piatra |
+          | τὸ δένδρον | to déndron | copacul |
+          | τὸ ὕδωρ | to hǘdōr | apa |
+      - title: Articolul τό
+        body: |
+          Al treilea gen este **neutrul**, cu articolul τό (în propoziție τὸ).
+
+          | masculin | feminin | neutru |
+          | ὁ | ἡ | τό |
+          | ὁ λίθος | ἡ γῆ | τὸ ὄρος |
+
+          > Și aici genul diferă de română: ὁ λίθος („piatra”) e masculin. Învață cuvântul **cu articolul**.
+      - title: Pe cine? Ce? la feminin și neutru
+        body: |
+          | cine? ce? | pe cine? ce? |
+          | ἡ γῆ | τὴν γῆν |
+          | ἡ θάλασσα | τὴν θάλασσαν |
+          | τὸ ὄρος | τὸ ὄρος |
+          | τὸ ὕδωρ | τὸ ὕδωρ |
+
+          La feminin: ἡ → τήν și se adaugă **-ν**. La neutru nu se schimbă nimic.
+    vocab: [γῆ, θάλασσα, ὄρος, λίθος, δένδρον, ὕδωρ]
+    teaches_article: true   # de aici apar exercițiile „Completează ___ ἄνθρωπος” cu poze
+    exercises:
+      # cuvintele lecției primesc automat „Completează ___ λίθος” cu poza; aici, cele din lecția trecută
+      - article: σελήνη
+      - article: ἥλιος
+      - article: ἀστήρ
+      - yesno: 3
+
+  - id: c04l3
+    title: Ce este?
+    theory:
+      - title: Ce este? Este...
+        body: |
+          | greacă | se citește | înseamnă |
+          | τί; | tí | ce? |
+          | τίς; | tís | cine? |
+          | ἐστίν | estín | este |
+
+          τί ἐστιν; = Ce este?
+
+          λίθος ἐστίν. = Este (o) piatră.
+
+          τίς ἐστιν; = Cine este?
+
+          ἀδελφός ἐστιν. = Este fratele.
+
+          > ἐστίν e o formă a verbului εἰμί („a fi”). Pe celelalte forme ale lui le vei învăța mai târziu.
+      - title: Un cuvânt care se sprijină
+        body: |
+          ἐστίν se „sprijină” pe cuvântul dinainte, de aceea accentul lui se mută: λίθος ἐστίν, dar ἥλιός ἐστιν, θεός ἐστιν.
+
+          Nu trebuie să știi regula acum: e destul să recunoști cuvântul ἐστιν / ἐστίν.
+      - title: Ce este asta?
+        body: |
+          Aceasta e **întrebarea unității**: te uiți la poză, auzi τί ἐστιν; și alegi răspunsul.
+    vocab: [εἰμί, τίς]
+    allow: [ἥλιός]   # „ἥλιός ἐστιν”: al doilea accent vine de la ἐστιν
+    exercises:
+      - what: 6
+      - yesno: 2
+
+  - id: c04l4
+    title: Viață și lumină
+    theory:
+      - title: Cuvinte mari
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἡ ζωή | hē zōḗ | viața |
+          | ἡ ἀγάπη | hē agápē | dragostea |
+          | τὸ φῶς | to fṓs | lumina |
+          | ὁ κόσμος | ho kósmos | lumea |
+
+          > κόσμος însemna la început „ordine, podoabă” (de aici „cosmetică”); în Noul Testament e mai ales „lumea”.
+      - title: δέ = iar, dar
+        body: |
+          δέ leagă propozițiile, ca „iar” sau „dar”. Nu stă niciodată primul: e de obicei **al doilea** cuvânt.
+
+          ὁ δὲ Ἰησοῦς = iar Isus
+
+          > În propoziție, δέ se scrie δὲ (ca la καί, accentul devine grav).
+    vocab: [ζωή, ἀγάπη, φῶς, κόσμος, δέ]
+    exercises:
+      - mc:
+          q: Ce înseamnă ὁ δὲ Ἰησοῦς?
+          options: [iar Isus, Isus nu, și Isus vede]
+          answer: iar Isus
+          why: δέ („iar, dar”) stă al doilea în propoziție, după articol. ὁ δὲ Ἰησοῦς = „iar Isus”.
+      - what: 2
+
+  - id: c04l5
+    title: Din Biblie
+    theory:
+      - title: Dumnezeu este dragoste
+        body: |
+          ὁ θεὸς ἀγάπη ἐστίν. (1 Ioan 4:8)
+
+          Se citește: **ho theós agápē estín**. Cuvânt cu cuvânt: ὁ θεὸς = Dumnezeu, ἀγάπη = dragoste, ἐστίν = este.
+
+          „Dumnezeu este dragoste.”
+      - title: Dumnezeu este lumină
+        body: |
+          ὁ θεὸς φῶς ἐστιν. (1 Ioan 1:5)
+
+          „Dumnezeu este lumină.” Verbul stă la sfârșit: în greacă, ordinea cuvintelor e liberă.
+      - title: Cerul și pământul
+        body: |
+          ὁ οὐρανὸς καὶ ἡ γῆ (Matei 24:35) = cerul și pământul.
+
+          Isus spune acolo: „Cerul și pământul vor trece, dar cuvintele Mele nu vor trece.”
+    sentences: 4
+    exercises:
+      - sentence:
+          gr: ὁ θεὸς ἀγάπη ἐστίν
+          ref: 1jo 4:8
+          ro: [Dumnezeu este dragoste]
+          extra: [lume, viață]
+      - sentence:
+          gr: ὁ θεὸς φῶς ἐστιν
+          ref: 1jo 1:5
+          dir: ro_gr
+          ro: [Dumnezeu este lumină]
+          extra: [ζωή, κόσμος]
+      - sentence:
+          gr: ὁ οὐρανὸς καὶ ἡ γῆ
+          ref: mt 24:35
+          ro: [cerul și pământul]
+          extra: [marea, lumea]
+      - what: 2
+      - yesno: 2
+
+  - id: c04l6
+    title: Recapitulare · Ce este asta?
+    theory:
+      - title: Ce este asta?
+        body: |
+          Întrebarea acestei unități:
+
+          τί ἐστιν; = Ce este? → ὕδωρ ἐστίν. = Este apă.
+
+          τίς ἐστιν; = Cine este? → ἄνθρωπός ἐστιν. = Este omul.
+    sentences: 6
+    exercises:
+      - what: 6
+      - yesno: 3
+      - review: 9

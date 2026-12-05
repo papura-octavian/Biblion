@@ -1,0 +1,185 @@
+# Unitate pe teme: mâncarea, casa, primele verbe (eu / el) și întrebarea unității „Unde?”.
+id: c05
+title: Masa și casa
+subtitle: Mâncare, casa, primele verbe și întrebarea „Unde?”
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c05l1
+    title: La masă
+    theory:
+      - title: Ce e pe masă
+        body: |
+          | greacă | se citește | înseamnă |
+          | ὁ ἄρτος | ho ártos | pâinea |
+          | ὁ οἶνος | ho óinos | vinul |
+          | ὁ ἰχθύς | ho ihthǘs | peștele |
+          | τὸ ποτήριον | to potḗrion | paharul |
+          | ἡ τράπεζα | hē trápeza | masa |
+
+          > Isus a spus: „Eu sunt pâinea vieții” (Ioan 6:35). Pâinea e în greacă ὁ ἄρτος.
+      - title: Peștele
+        body: |
+          ἰχθύς era un semn al primilor creștini: literele lui sunt inițialele cuvintelor „Isus Hristos, Fiul lui Dumnezeu, Mântuitorul”.
+
+          | Ι | Χ | Θ | Υ | Σ |
+          | Ἰησοῦς | Χριστός | Θεοῦ | Υἱός | Σωτήρ |
+          | Isus | Hristos | al lui Dumnezeu | Fiul | Mântuitorul |
+    vocab: [ἄρτος, οἶνος, ἰχθύς, ποτήριον, τράπεζα]
+    exercises:
+      - read: ποτήριον
+      - read: ἰχθύς
+      - yesno: 2
+
+  - id: c05l2
+    title: Mănânc și beau
+    theory:
+      - title: Patru verbe
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἐσθίω | esthíō | mănânc |
+          | πίνω | pínō | beau |
+          | ἔχω | éhō | am |
+          | λαμβάνω | lambánō | iau, primesc |
+
+          Toate se termină în **-ω**, ca βλέπω: -ω = „eu”.
+
+          ἐσθίω τὸν ἄρτον = Mănânc pâinea.
+
+          πίνω τὸ ὕδωρ = Beau apa.
+
+          οὐκ ἔχω τὸν ἄρτον = Nu am pâinea.
+
+          > Înaintea unei vocale (ἔχω), οὐ devine οὐκ.
+    vocab: [ἐσθίω, πίνω, ἔχω, λαμβάνω]
+    exercises:
+      - read: λαμβάνω
+      - sentence:
+          gr: οὐκ ἔχω τὸν ἄρτον
+          ro: [Nu am pâinea]
+          extra: [vinul, da]
+
+  - id: c05l3
+    title: El mănâncă
+    teaches_3sg: true   # de aici propozițiile au și „omul vede ..., Petru mănâncă ...”
+    theory:
+      - title: Eu și el
+        body: |
+          Terminația verbului arată cine face acțiunea:
+
+          | eu | el, ea |
+          | βλέπω (văd) | βλέπει (vede) |
+          | ἐσθίω (mănânc) | ἐσθίει (mănâncă) |
+          | πίνω (beau) | πίνει (bea) |
+          | ἔχω (am) | ἔχει (are) |
+          | λαμβάνω (iau) | λαμβάνει (ia) |
+
+          **-ω** = eu, **-ει** = el, ea.
+      - title: Cine? și pe cine?
+        body: |
+          | cine? | ce face? | pe cine? ce? |
+          | ὁ ἄνθρωπος | ἐσθίει | τὸν ἄρτον |
+
+          ὁ ἄνθρωπος ἐσθίει τὸν ἄρτον = Omul mănâncă pâinea.
+
+          Terminațiile arată cine ce face, așa că ordinea cuvintelor poate varia: τὸν ἄρτον ἐσθίει ὁ ἄνθρωπος înseamnă tot „Omul mănâncă pâinea”.
+    sentences: 8
+    exercises:
+      - ending: {form: ἐσθίει, stem: ἐσθί, options: [ω, ειν]}
+      - ending: {form: ἔχει, stem: ἔχ, options: [ω, ειν]}
+      - ending: {form: βλέπω, stem: βλέπ, options: [ει, ειν]}
+      - mc:
+          q: Cine mănâncă?
+          gr: τὸν ἄρτον ἐσθίει ὁ ἄνθρωπος
+          options: [omul, pâinea]
+          answer: omul
+          why: ὁ ἄνθρωπος (cu ὁ, terminația -ος) e „cine?”; τὸν ἄρτον (cu τόν, terminația -ον) e „ce?”. Deci omul mănâncă pâinea, chiar dacă pâinea stă prima.
+      - mc:
+          q: Cine are paharul?
+          gr: τὸ ποτήριον ἔχει ὁ ἀδελφός
+          options: [fratele, paharul, eu]
+          answer: fratele
+          why: ὁ ἀδελφός e „cine?” (articolul ὁ); ἔχει = are (el). „Fratele are paharul.”
+      - mc:
+          q: Ce înseamnă πίνει?
+          options: [bea, beau, mănâncă]
+          answer: bea
+          why: πίνω = beau (eu), πίνει = bea (el, ea). Terminația -ει arată persoana a 3-a.
+
+  - id: c05l4
+    title: Casa
+    theory:
+      - title: În casă
+        body: |
+          | greacă | se citește | înseamnă |
+          | ὁ οἶκος | ho óikos | casa |
+          | ἡ οἰκία | hē oikía | casa |
+          | ἡ θύρα | hē thǘra | ușa |
+          | ὁ λύχνος | ho lǘhnos | candela |
+          | τὸ ἱμάτιον | to himátion | haina |
+          | τὸ βιβλίον | to biblíon | cartea |
+
+          > Două cuvinte pentru „casă”: ὁ οἶκος și ἡ οἰκία. Au cam același sens.
+          > τὸ βιβλίον era de obicei un sul, nu o carte cu pagini. De aici vine cuvântul „Biblie”.
+    vocab: [οἶκος, οἰκία, θύρα, λύχνος, ἱμάτιον, βιβλίον]
+    exercises:
+      - read: οἰκία
+      - read: ἱμάτιον
+      - yesno: 2
+
+  - id: c05l5
+    title: Unde?
+    theory:
+      - title: ποῦ; = unde?
+        body: |
+          | greacă | se citește | înseamnă |
+          | ποῦ; | pú | unde? |
+          | ἐν | en | în, pe |
+
+          ποῦ ἐστιν ὁ ἄρτος; = Unde este pâinea?
+
+          ἐν τῷ οἴκῳ. = În casă.
+
+          > Magii l-au căutat pe Isus întrebând: „Unde este Împăratul de curând născut al iudeilor?” În greacă, întrebarea începe tot cu ποῦ ἐστιν (Matei 2:2).
+      - title: După ἐν
+        body: |
+          După ἐν, cuvântul își schimbă iar terminația și articolul. Forma se numește **dativ**:
+
+          | cine? ce? | în... |
+          | ὁ οἶκος | ἐν τῷ οἴκῳ (în casă) |
+          | ἡ οἰκία | ἐν τῇ οἰκίᾳ (în casă) |
+          | ἡ θάλασσα | ἐν τῇ θαλάσσῃ (în mare) |
+          | τὸ ὄρος | ἐν τῷ ὄρει (pe munte) |
+          | ὁ οὐρανός | ἐν τῷ οὐρανῷ (în cer) |
+
+          > Iota mic de sub vocală (ᾳ, ῃ, ῳ) e un semn frecvent al dativului.
+      - title: Unde?
+        body: |
+          Aceasta e **întrebarea unității**: auzi ποῦ ἐστιν...; și alegi locul din poză.
+    vocab: [ποῦ, ἐν]
+    exercises:
+      - where: 6
+      - sentence:
+          gr: ἐν τῷ οὐρανῷ
+          ref: mt 22:30
+          ro: [în cer]
+          extra: [pe, casă]
+
+  - id: c05l6
+    title: Recapitulare · Unde?
+    theory:
+      - title: Unde?
+        body: |
+          Întrebarea acestei unități: ποῦ ἐστιν ...; = Unde este ...?
+
+          | răspuns | înseamnă |
+          | ἐν τῷ οἴκῳ | în casă |
+          | ἐν τῇ θαλάσσῃ | în mare |
+          | ἐν τῷ ὄρει | pe munte |
+          | ἐν τῷ οὐρανῷ | în cer |
+    sentences: 6
+    exercises:
+      - where: 5
+      - what: 2
+      - yesno: 2
+      - review: 9

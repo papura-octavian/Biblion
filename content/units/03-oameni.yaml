@@ -1,0 +1,195 @@
+# Unitățile pe teme (ca în Scripturial): în fiecare, câte puțin din toate (cuvinte, gramatică,
+# propoziții) și o întrebare a unității, aici „Da sau nu?”.
+# strict_words: un cuvânt grecesc neînvățat încă într-un exercițiu oprește build-ul.
+id: c03
+title: Oameni și Dumnezeu
+subtitle: Primele cuvinte, primul verb și întrebarea „Da sau nu?”
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c03l1
+    title: Nume
+    theory:
+      - title: Nume cunoscute
+        body: |
+          Multe nume din Biblie au intrat în română aproape neschimbate:
+
+          | greacă | se citește | în română |
+          | Ἰησοῦς | Iēsús | Isus |
+          | Χριστός | Hristós | Hristos („Unsul”) |
+          | Πέτρος | Pétros | Petru („piatră”) |
+          | Παῦλος | Páulos | Pavel |
+          | Ἰωάννης | Iōánnēs | Ioan |
+
+          > Χριστός înseamnă „cel uns”, traducerea ebraicului „Mesia”.
+      - title: ἀμήν
+        body: |
+          ἀμήν (se citește „amḗn”) e un cuvânt ebraic păstrat în greacă: „adevărat, așa să fie”. În română: „amin”.
+      - title: Tastatura grecească
+        body: |
+          De acum vei și **scrie** în greacă, cu tastatura din aplicație.
+
+          - Literele sunt așezate ca pe tastatura grecească: α β γ...
+          - Sigma finală ς se scrie automat la sfârșitul cuvântului când apeși σ și apoi spațiu (sau o poți alege direct).
+          - Tastele verzi de sus pun semnele: ἀ (spirit lin), ἁ (spirit aspru), ά, ὰ, ᾶ (accente), ᾳ (iota subscris), ϊ (diereză). Scrii întâi litera, apoi apeși semnul.
+
+          > Implicit, verificarea ignoră accentele și respirațiile. Dacă vrei să fie verificate și ele, activează „verificare strictă” în Setări.
+    vocab: [Ἰησοῦς, Χριστός, Πέτρος, Παῦλος, Ἰωάννης, ἀμήν]
+    exercises:
+      - read: Ἰωάννης
+      - read: Χριστός
+      - type: {word: ἀμήν, prompt: "Scrie în greacă: „amin”"}
+
+  - id: c03l2
+    title: Dumnezeu și omul
+    theory:
+      - title: Patru cuvinte-cheie
+        body: |
+          | greacă | se citește | înseamnă |
+          | θεός | theós | Dumnezeu |
+          | κύριος | kǘrios | Domn, stăpân |
+          | ἄνθρωπος | ánthrōpos | om |
+          | λόγος | lógos | cuvânt |
+
+          Din aceste cuvinte vin în română: **teologie** (θεός + λόγος), **antropologie** (ἄνθρωπος).
+
+          > κύριος însemna și „stăpân” obișnuit; în Noul Testament e titlul lui Dumnezeu și al lui Isus: „Domnul”.
+      - title: Articolul ὁ
+        body: |
+          ὁ (se citește „ho”) e **articolul**, ca „-ul” din română. Doar că în greacă stă **înaintea** cuvântului:
+
+          | greacă | română |
+          | ἄνθρωπος | un om |
+          | ὁ ἄνθρωπος | omul |
+          | ὁ λόγος | cuvântul |
+          | ὁ κύριος | Domnul |
+
+          > Greaca nu are „un, o”: ἄνθρωπος singur poate fi „un om”. La nume, articolul e după plac: Πέτρος sau ὁ Πέτρος, ambele „Petru”.
+    vocab: [θεός, κύριος, ἄνθρωπος, λόγος]
+    exercises:
+      - read: κύριος
+      - read: ἄνθρωπος
+      - mc:
+          q: Ce cuvânt românesc vine din θεός + λόγος?
+          options: [teologie, teatru, logică, tehnologie]
+          answer: teologie
+          why: θεός („Dumnezeu”) + λόγος („cuvânt, învățătură”) = teologie, „învățătura despre Dumnezeu”.
+
+  - id: c03l3
+    title: Și, da, nu
+    theory:
+      - title: Trei cuvinte mici
+        body: |
+          | greacă | se citește | înseamnă |
+          | καί | kái | și |
+          | ναί | nái | da |
+          | οὐ | u | nu |
+
+          Ἰησοῦς καὶ Πέτρος = Isus și Petru.
+
+          > În propoziție, καί se scrie καὶ: accentul ascuțit de pe ultima silabă devine grav când urmează alt cuvânt. E același cuvânt.
+      - title: οὐ, οὔ
+        body: |
+          Ca răspuns, singur, „nu” se scrie οὔ (cu accent): ναί = Da. οὔ = Nu.
+
+          Înaintea unui cuvânt care începe cu vocală, οὐ devine οὐκ. Îl vei întâlni mai târziu.
+    vocab: [καί, ναί, οὐ]
+    exercises:
+      - mc:
+          q: Cum răspunzi „Da” în greacă?
+          options: [ναί, οὔ, καί]
+          answer: ναί
+          why: ναί = da, οὔ = nu, καί = și.
+      - mc:
+          q: Cum răspunzi „Nu” în greacă?
+          options: [οὔ, ναί, καί]
+          answer: οὔ
+          why: οὔ = nu (singur, ca răspuns, are accent), ναί = da.
+
+  - id: c03l4
+    title: Primul verb
+    theory:
+      - title: βλέπω = văd
+        body: |
+          | greacă | se citește | înseamnă |
+          | βλέπω | blépō | văd |
+
+          Terminația **-ω** arată că eu fac acțiunea, așa că nu mai e nevoie de „eu”: βλέπω = „(eu) văd”.
+
+          οὐ βλέπω = nu văd.
+      - title: Pe cine văd?
+        body: |
+          După βλέπω, cel văzut își schimbă **terminația** și **articolul**:
+
+          | cine? | pe cine? |
+          | ὁ ἄνθρωπος | τὸν ἄνθρωπον |
+          | ὁ κύριος | τὸν κύριον |
+          | ὁ λόγος | τὸν λόγον |
+
+          βλέπω τὸν ἄνθρωπον = Văd omul.
+
+          > -ος devine -ον, iar ὁ devine τόν (în propoziție τὸν). Forma pentru „pe cine? / ce?” se numește **acuzativ**.
+      - title: Da sau nu?
+        body: |
+          Semnul întrebării în greacă arată ca punctul și virgula: **;**
+
+          βλέπω τὸν ἄνθρωπον; = Văd omul?
+
+          Te uiți la poză și răspunzi ναί (da) sau οὔ (nu). Aceasta e **întrebarea unității**: „Da sau nu?”
+    vocab: [βλέπω]
+    exercises:
+      - ending: {form: ἄνθρωπον, stem: ἄνθρωπ, options: [ος, ου]}
+      - ending: {form: κύριον, stem: κύρι, options: [ος, ου]}
+      - ending: {form: λόγον, stem: λόγ, options: [ος, ου]}
+      - sentence:
+          gr: οὐ βλέπω τὸν ἄνθρωπον
+          ro: [Nu văd omul]
+          extra: [Domnul, da]
+      - sentence:
+          gr: βλέπω τὸν κύριον
+          ro: [Îl văd pe Domnul]
+          extra: [omul, nu]
+      - sentence:
+          gr: βλέπω τὸν Ἰησοῦν
+          dir: ro_gr
+          ro: [Îl văd pe Isus]
+          extra: [Πέτρος, οὐ]
+      - yesno: 3
+
+  - id: c03l5
+    title: Familia
+    theory:
+      - title: Frați, fii și robi
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἀδελφός | adelfós | frate |
+          | υἱός | hüiós | fiu |
+          | δοῦλος | dúlos | rob, slujitor |
+          | ἄγγελος | ángelos | înger |
+
+          Toate se termină în -ος, ca ἄνθρωπος, deci „pe cine?” se face la fel: τὸν ἀδελφόν, τὸν υἱόν.
+
+          > ἄγγελος înseamnă și „sol, vestitor”: îngerul e un trimis al lui Dumnezeu. Atenție: γγ se citește „ng”.
+    vocab: [ἀδελφός, υἱός, δοῦλος, ἄγγελος]
+    exercises:
+      - read: ἄγγελος
+      - read: υἱός
+      - ending: {form: ἀδελφόν, stem: ἀδελφ, options: [ός, οῦ]}
+      - yesno: 3
+
+  - id: c03l6
+    title: Recapitulare · Da sau nu?
+    theory:
+      - title: Da sau nu?
+        body: |
+          Întrebarea acestei unități: βλέπω τὸν ...; = „Văd ...?”
+
+          | greacă | înseamnă |
+          | ναί | da |
+          | οὔ | nu |
+
+          > Întrebările „Da sau nu?” revin și în unitățile următoare, cu tot mai multe cuvinte.
+    sentences: 6
+    exercises:
+      - yesno: 6
+      - review: 9

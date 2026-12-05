@@ -22,7 +22,7 @@ lessons:
           ἦλθεν εἰς τὸν κόσμον — „a venit în lume” (mișcare: acuzativ)
 
           Uneori ἐν înseamnă și „prin, cu”: ἐν πνεύματι, „prin Duhul / în Duhul”.
-    vocab: [ἐν, εἰς]
+    vocab: [εἰς]   # ἐν se învață în unitatea 5
     exercises:
       - parse: {form: ἀρχῇ, ask: case, context: "Ἐν ἀρχῇ"}
       - parse: {form: κόσμον, ask: case, context: "εἰς τὸν κόσμον"}

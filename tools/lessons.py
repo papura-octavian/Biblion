@@ -16,6 +16,10 @@ Fiecare exercitiu din YAML e un dictionar cu o singura cheie (tipul), de ex.
     - listen: λόγος          # asculta si scrie
     - sentence: {gr: ..., ref: jo 1:1, ro: [...], extra: [...]}   # banca de cuvinte
     - mc: {q: ..., options: [...], answer: ..., why: ...}          # intrebare libera
+    - yesno: 4               # „βλέπω τὸν …;” cu o poza -> ναί / οὔ (intrebarea unitatii „Da sau nu?”)
+    - what: 4                # „τί ἐστιν;” cu o poza -> „λίθος ἐστίν.” („Ce este asta?”)
+    - where: 4               # „ποῦ ἐστιν ὁ ἄρτος;” cu poza unui loc -> „ἐν τῷ οἴκῳ” („Unde?”)
+    - review: 8              # recapitulare: cuvintele unitatii de pana acum, amestecate
 Orice exercitiu accepta `why:` (explicatie scrisa de mana pentru "De ce?").
 Explicatiile automate se construiesc din codurile morfologice Nestle1904.
 """
@@ -31,6 +35,7 @@ import yaml
 import morph as M
 import traps as T
 from greek import bare, nfc, pronounce, pronounce_word, pron_breakdown, pron_rules, is_greek_word, strip_punct, split_words
+from sentences import accent_sentence
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
@@ -175,6 +180,8 @@ class Course:
         self.learned_rough = False
         self.learned_iota = False
         self.learned_article = False  # ὁ, ἡ, τό predate toate trei
+        self.learned_3sg = False      # persoana a 3-a (βλέπει, ἐσθίει): de aici propozitii „omul vede ...”
+        self._asked = set()           # intrebarile cu poze deja puse in lectia curenta (fara dubluri)
         self.text_lessons = set()     # lectii cu un pasaj biblic: cuvintele lui sunt explicate in tabel
         self._bare_index = None
         self.practice_used = set()
@@ -186,6 +193,7 @@ class Course:
         ov = os.path.join(CONTENT, "glosses.yaml")
         if os.path.exists(ov):
             self.overrides = {nfc(k): v for k, v in (yaml.safe_load(open(ov, encoding="utf-8")) or {}).items()}
+        self._people, self._shows = self._load_overlap()
 
     # ------------------------------------------------------------ utilitare
     def err(self, where, msg):
@@ -480,7 +488,7 @@ class Course:
         pools = [p[:] for p in pools if p]
         for p in pools:
             r.shuffle(p)
-        picked, typed = [], set()
+        picked, typed, seen = [], set(), set()
         while len(picked) < self.TEST_SIZE and any(pools):
             for p in pools:
                 if p and len(picked) < self.TEST_SIZE:
@@ -489,6 +497,11 @@ class Course:
                         if bare(e["ans"]) in typed:
                             continue
                         typed.add(bare(e["ans"]))
+                    # nici aceeasi intrebare de doua ori (ex. „τί ἐστιν;” cu aceeasi poza din doua lectii)
+                    sig = (e["k"], e.get("gr"), e.get("img"), e.get("lemma"), e.get("audio") if e["k"] == "pic_listen" else None)
+                    if sig in seen and (e.get("gr") or e.get("img") or e.get("lemma")):
+                        continue
+                    seen.add(sig)
                     picked.append(copy.deepcopy(e))
         for e in picked:
             e.pop("mean", None)
@@ -593,6 +606,7 @@ class Course:
     # ------------------------------------------------------------ lectie
     def compile_lesson(self, u, l, li):
         where = l["id"]
+        self._asked = set()
         allow = {nfc(a) for a in (l.get("allow") or []) + (u.get("allow") or [])}
         theory = []
         text_ex = []
@@ -635,6 +649,7 @@ class Course:
         self.learned_rough = self.learned_rough or bool(l.get("teaches_rough"))
         self.learned_iota = self.learned_iota or bool(l.get("teaches_iota"))
         self.learned_article = self.learned_article or bool(l.get("teaches_article"))
+        self.learned_3sg = self.learned_3sg or bool(l.get("teaches_3sg"))
         ex += self.alphabet_exercises(where, new_letters, new_combos, l, u)
         if vocab and l.get("auto_vocab", True):
             ex += self.vocab_exercises(where, vocab, u, l)
@@ -687,8 +702,12 @@ class Course:
             self.enrich(it)
             if not vocab and u.get("tag") == "Citirea":
                 it.pop("mean", None)
-        rounds = int(l.get("rounds", u.get("rounds", 2)))
         per_round = min(int(l.get("per_round", u.get("per_round", 14))), len(ex))
+        rounds = l.get("rounds", u.get("rounds"))
+        if rounds is None:
+            # unitatile pe teme: atatea runde cate trebuie ca sa apara fiecare exercitiu (2 sau 3)
+            rounds = min(3, max(2, -(-len(ex) // max(per_round, 1)))) if u.get("strict_words") else 2
+        rounds = int(rounds)
         out = {"id": l["id"], "unit": u["id"], "ord": li + 1, "title": l["title"],
                "base_level": u.get("base_level", 0), "theory": theory, "vocab": vocab, "exercises": ex,
                "rounds": rounds, "perRound": per_round}
@@ -872,8 +891,9 @@ class Course:
             return
         if k.startswith("pic_") and it.get("lemma"):
             key = it["lemma"]
-            it["fb"] = {"gr": self.with_article(key), "pron": pronounce_word(self.lemma_text(key)), "mean": self.gloss(key),
-                        "audio": self.lemma_audio(key), "img": self.image(key)}
+            if "fb" not in it:  # „Ce este?” / „Unde?” isi scriu singure propozitia de jos
+                it["fb"] = {"gr": self.with_article(key), "pron": pronounce_word(self.lemma_text(key)), "mean": self.gloss(key),
+                            "audio": self.lemma_audio(key), "img": self.image(key)}
             return
         if k in ("letter", "audio_letter", "upper"):
             g = it.get("gr") or it["opts"][it["ans"]]
@@ -922,16 +942,68 @@ class Course:
                 return f"{before_word(art)} {lem}"
         return lem
 
+    def _load_overlap(self):
+        """Ce se mai vede pe fiecare poza (content/images-overlap.yaml): (oamenii, perechile de chei)."""
+        path = os.path.join(CONTENT, "images-overlap.yaml")
+        spec = (yaml.safe_load(open(path, encoding="utf-8")) or {}) if os.path.exists(path) else {}
+
+        def keys(words):
+            out = set()
+            for w in words or []:
+                k = self.d.resolve(nfc(str(w)))
+                if k:
+                    out.add(k)
+                else:
+                    self.err("images-overlap", f"lema necunoscută: {w}")
+            return out
+        people, shows = keys(spec.get("oameni")), set()
+        for a, bs in (spec.get("se_vede") or {}).items():
+            for ka in keys([a]):
+                for kb in keys(bs):
+                    shows |= {(ka, kb), (kb, ka)}
+        for a in people:
+            for b in keys(spec.get("pe_oameni")):
+                shows |= {(a, b), (b, a)}
+        return people, shows
+
+    def shows(self, a, b):
+        """Pe poza lui a se vede si b (sau invers): marea si apa, casa si usa, omul si capul."""
+        return (a, b) in self._shows
+
+    def same_scene(self, a, b):
+        """La „Văd …?” si „Ce este?” cele doua poze nu au voie sa se amestece: una o contine pe
+        cealalta, sau sunt amandoua cu oameni (pe poza fiului se vede si un om)."""
+        return self.shows(a, b) or (a in self._people and b in self._people)
+
+    def same_meaning(self, a, b):
+        return bool(self._gwords(self.gloss(a)) & self._gwords(self.gloss(b)))
+
     def picture_pool(self, key):
         """Alte cuvinte cu poza, pentru variantele gresite: doar cuvinte deja invatate (altfel
-        ghicesti prin eliminare) si nu cu acelasi sens."""
-        aw = self._gwords(self.gloss(key))
+        ghicesti prin eliminare), nu cu acelasi sens si nu ceva ce se vede si pe poza buna."""
         learned = set(self.learned_keys())
-        return [k for k in sorted(self.images) if k != key and k in learned and not (self._gwords(self.gloss(k)) & aw)]
+        return [k for k in sorted(self.images) if k != key and k in learned
+                and not self.same_meaning(k, key) and not self.shows(key, k)]
 
     def can_ask_yes_no(self):
         """„βλέπω τὸν …;” cu ναί / οὔ: doar dupa ce ai invatat toate trei cuvintele."""
         return self.knows("βλέπω", "ναί", "οὐ")
+
+    def can_ask_what(self):
+        """„τί ἐστιν;”: dupa ce ai invatat τί („ce?”) si ἐστίν („este”)."""
+        return self.knows("τίς", "εἰμί")
+
+    def can_ask_where(self):
+        """„ποῦ ἐστιν …; ἐν τῷ οἴκῳ”: dupa ce ai invatat ποῦ („unde?”), ἐν („în”) si ἐστίν."""
+        return self.knows("ποῦ", "ἐν", "εἰμί")
+
+    def sentence_audio(self, text):
+        return self.add_audio(f"sent_{hashlib.sha1(text.encode()).hexdigest()[:10]}.ogg", text)
+
+    def ro_noun(self, key):
+        """„piatra”, „cerul”: forma romaneasca cu articol (din sentence-words.yaml), altfel sensul."""
+        n = self.sentence_maker().nouns.get(key)
+        return n["ro"] if n else self.gloss(key).split(";")[0].split(",")[0].strip()
 
     def picture_exercises(self, where, vocab):
         out = []
@@ -948,10 +1020,12 @@ class Course:
                 ex = self.ex_pic_article(w, k)
                 if ex:
                     out.append(ex)
-            if self.can_ask_yes_no():
-                ex = self.ex_pic_yesno(w, k, pool, yes=(i % 2 == 1) or not pool)
-                if ex:
-                    out.append(ex)
+            # intrebarile unitatilor revin si cu cuvintele noi: pe rand „Da sau nu?” si „Ce este?”
+            # (una pe cuvant, ca lectia sa nu se lungeasca), iar la locuri si „Unde?”
+            qs = self.what_items(w, 1, focus={k}, only_focus=True) if i % 2 == 1 else []
+            out += qs or self.yes_no_items(w, 1, focus={k}, start_yes=(i // 2) % 2 == 0, only_focus=True)
+            if "place" in (self.sentence_maker().nouns.get(k) or {}).get("tags", ()):
+                out += self.where_items(w, 1, focus={k}, only_focus=True)
         return out
 
     def _pic_options(self, where, key, pool, n=4):
@@ -991,27 +1065,215 @@ class Course:
                 "why": f"{lem} („{self.gloss(key)}”) este {GEN_RO[g]}, deci articolul este {art}. "
                        f"În dicționar: {self.dict_entry(key)}."}
 
-    def ex_pic_yesno(self, where, key, pool, yes):
-        """βλέπω τὴν θάλασσαν; cu o poza: ναί (da) sau οὔ (nu)."""
+    # ------------------------------------------------------------ intrebarile unitatilor
+    def _order(self, r, keys, focus):
+        """Intai cuvintele lectiei (focus), apoi celelalte, fiecare grup amestecat."""
+        first = [k for k in keys if k in focus]
+        rest = [k for k in keys if k not in focus]
+        r.shuffle(first)
+        r.shuffle(rest)
+        return first + rest
+
+    def _learned_pic_nouns(self):
+        return [k for k in self.learned_keys() if self.image(k) and self.d.pos(k) == "N"]
+
+    def yes_no_items(self, where, n, focus=(), start_yes=True, only_focus=False):
+        """„Da sau nu?”: βλέπω τὴν θάλασσαν; cu o poza -> ναί sau οὔ.
+        La „nu”, poza arata cu siguranta altceva: intai un cuvant invatat (ca sa fie o provocare:
+        soarele in loc de luna), altfel orice poza care nu se poate confunda (o casa in loc de un om)."""
+        if not self.can_ask_yes_no() or n <= 0:
+            return []
+        r = self.rng(where, "yesno")
+        asked = [k for k in self._learned_pic_nouns() if self._acc_np(k)]
+        if only_focus:
+            asked = [k for k in asked if k in focus]
+        asked = self._order(r, asked, focus)
+        if not asked:
+            return []
+        learned = set(self.learned_keys())
+        all_nouns = [k for k in sorted(self.images) if self.d.pos(k) == "N"]
+        out, used = [], {(a, b) for kind, a, b in self._asked if kind == "yesno"}
+
+        def other(key):
+            ok = [k for k in all_nouns if k != key and not self.same_scene(key, k)
+                  and not self.same_meaning(key, k) and (key, k) not in used]
+            known = [k for k in ok if k in learned]
+            return r.choice(known or ok) if ok else None
+        for t in range(n * 4):
+            if len(out) >= n:
+                break
+            key = asked[t % len(asked)]
+            want_yes = (len(out) % 2 == 0) == start_yes
+            for yes in ((True, False) if want_yes else (False, True)):
+                shown = key if yes else other(key)
+                if shown is None or (key, shown) in used:
+                    continue
+                used.add((key, shown))
+                self._asked.add(("yesno", key, shown))
+                out.append(self.ex_pic_yesno(f"{where} {len(out)}", key, shown, shown in learned))
+                break
+        return out
+
+    def _acc_np(self, key):
+        """„τὴν θάλασσαν”: articolul si forma la acuzativ (din NT), sau None."""
         g = self.d.gender(key)
         acc = self.d.find_form(key, f"N-AS{g}")
         art = M.ARTICLE.get(("A", "S", g))
         if not acc or not art:
             return None
-        shown = key if yes else self.rng(where, "yn").choice(pool)
-        acc = grave_to_acute(acc)
-        q_gr = f"βλέπω {before_word(art)} {acc};"
+        return f"{before_word(art)} {grave_to_acute(acc)}"
+
+    def ex_pic_yesno(self, where, key, shown, shown_known=True):
+        """βλέπω τὴν θάλασσαν; cu o poza: ναί (da) sau οὔ (nu)."""
+        np_ = self._acc_np(key)
+        yes = shown == key
+        q_gr = f"βλέπω {np_};"
         right = "ναί" if yes else "οὔ"
-        sens = self.gloss(key).split(";")[0].split(",")[0]
-        why = f"βλέπω {before_word(art)} {acc}; = „Văd {sens}?” (βλέπω = văd; {acc} e acuzativul lui {self.lemma_text(key)}). "
+        sens = self.ro_noun(key)
+        why = f"βλέπω {np_}; = „Văd {sens}?” (βλέπω = văd; {np_.split()[-1]} e forma „pe cine? / ce?” a lui {self.lemma_text(key)}). "
         if yes:
             why += f"Da: în poză este {self.with_article(key)}."
-        else:
+        elif shown_known:
             why += f"Nu: în poză este {self.with_article(shown)} („{self.gloss(shown)}”)."
+        else:
+            why += f"Nu: în poză este altceva („{self.gloss(shown)}”)."
         return {"k": "pic_yesno", "t": "mc", "q": "Răspunde", "img": self.image(shown), "gr": q_gr,
                 "opts": ["ναί", "οὔ"], "ans": 0 if yes else 1, "greekOpts": True, "fixedOrder": True,
-                "audio": self.add_audio(f"sent_{hashlib.sha1(q_gr.encode()).hexdigest()[:10]}.ogg", q_gr),
-                "lemma": key, "why": why + " ναί = da, οὔ = nu."}
+                "audio": self.sentence_audio(q_gr), "lemma": key, "why": why + f" Răspunsul: {right}. (ναί = da, οὔ = nu)"}
+
+    def _is_it(self, key):
+        """„λίθος ἐστίν.” (cu accentele puse ca in propozitie: ἥλιός ἐστιν)."""
+        return " ".join(accent_sentence([self.lemma_text(key), "ἐστιν"])) + "."
+
+    def what_items(self, where, n, focus=(), only_focus=False):
+        """„Ce este asta?”: τί ἐστιν; cu o poza -> alegi „λίθος ἐστίν.”
+        Variantele gresite: alte cuvinte invatate, cu poze care nu se vad pe poza buna."""
+        if not self.can_ask_what() or n <= 0:
+            return []
+        r = self.rng(where, "what")
+        nouns = self._learned_pic_nouns()
+        asked = self._order(r, [k for k in nouns if k in focus] if only_focus else nouns, focus)
+        out = []
+        for key in asked:
+            if len(out) >= n:
+                break
+            others = [k for k in nouns if k != key and not self.same_scene(key, k) and not self.same_meaning(key, k)]
+            if not others or ("what", key, None) in self._asked:
+                continue
+            self._asked.add(("what", key, None))
+            r.shuffle(others)
+            wrong = []  # doua variante gresite care nu inseamna acelasi lucru (nu οἶκος si οἰκία)
+            for k in others:
+                if len(wrong) < 2 and not any(self.same_meaning(k, y) or self.same_scene(k, y) for y in wrong):
+                    wrong.append(k)
+            opts = [self._is_it(k) for k in [key] + wrong]
+            ro = self.ro_noun(key)
+            # despre oameni intrebi „cine?” (τίς), despre lucruri „ce?” (τί)
+            q, q_ro = ("τίς ἐστιν;", "Cine este?") if key in self._people else ("τί ἐστιν;", "Ce este?")
+            answer = f"{q} {opts[0]}"
+            out.append({"k": "pic_what", "t": "mc", "q": "Răspunde", "gr": q, "img": self.image(key),
+                        "opts": opts, "ans": 0, "greekOpts": True, "audio": self.sentence_audio(q), "lemma": key,
+                        "why": f"{q} = „{q_ro}”. În poză este {self.with_article(key)} („{self.gloss(key)}”), "
+                               f"deci răspunzi: {opts[0]} = „Este {ro}.”",
+                        "fb": {"gr": answer, "pron": pronounce(answer), "mean": f"{q_ro} Este {ro}.",
+                               "audio": self.sentence_audio(answer), "img": self.image(key)}})
+        return out
+
+    def where_items(self, where, n, focus=(), only_focus=False):
+        """„Unde?”: ποῦ ἐστιν ὁ ἄρτος; cu poza unui loc -> alegi „ἐν τῷ οἴκῳ”.
+        Doar perechi care au sens (in mare e pestele, nu painea: `who` din sentence-words.yaml)."""
+        if not self.can_ask_where() or n <= 0:
+            return []
+        sm = self.sentence_maker()
+        learned = set(self.learned_keys())
+        N = {k: v for k, v in sm.nouns.items() if k in learned}
+        places = [p for p, v in N.items() if "place" in v["tags"] and v["dat"] and v["in"]]
+        pairs = [(s, p) for p in places if self.image(p) for s in N if s != p and N[s]["tags"] & N[p]["who"]]
+        if only_focus:
+            pairs = [(s, p) for s, p in pairs if s in focus or p in focus]
+        r = self.rng(where, "where")
+        r.shuffle(pairs)
+        pairs.sort(key=lambda sp: not (sp[0] in focus or sp[1] in focus))
+
+        def in_gr(x):
+            return " ".join(accent_sentence(["ἐν"] + sm.np(x, "D")["gr"]))
+        out, used = [], {(a, b) for kind, a, b in self._asked if kind == "where"}
+        # intai cu subiecte si locuri diferite, apoi (daca mai trebuie) si cu repetari
+        for varied in (True, False):
+            for s, p in pairs:
+                if len(out) >= n:
+                    break
+                if (s, p) in used or (varied and any(s == a or p == b for a, b in used)):
+                    continue
+                # variantele gresite: locuri care nu se confunda cu cel din poza, unde subiectul nu se vede
+                # oricum (nu „apa? în mare”) si care nu inseamna acelasi lucru intre ele (οἶκος / οἰκία)
+                others = [x for x in places if x != p and not self.same_meaning(x, p) and not self.same_scene(x, p)
+                          and not self.shows(s, x)]
+                r.shuffle(others)
+                wrong = []
+                for x in others:
+                    if len(wrong) < 2 and not any(self.same_meaning(x, y) or self.same_scene(x, y) for y in wrong):
+                        wrong.append(x)
+                if not wrong:
+                    continue
+                opts = [in_gr(x) for x in [p] + wrong]
+                q = " ".join(accent_sentence(["ποῦ", "ἐστιν"] + sm.np(s, "N")["gr"])) + ";"
+                subj_ro, in_ro = N[s]["ro"], N[p]["in"]
+                answer = f"{q} {opts[0]}."
+                used.add((s, p))
+                self._asked.add(("where", s, p))
+                out.append({"k": "pic_where", "t": "mc", "q": "Răspunde", "gr": q, "img": self.image(p),
+                            "opts": opts, "ans": 0, "greekOpts": True, "audio": self.sentence_audio(q), "lemma": p,
+                            "why": f"ποῦ ἐστιν = „unde este”. Poza arată {self.with_article(p)} („{self.gloss(p)}”), "
+                                   f"deci: {opts[0]} = „{in_ro}”. După ἐν, cuvântul stă la dativ: "
+                                   f"{self.lemma_text(p)} → {opts[0].split(' ', 1)[1]}.",
+                            "fb": {"gr": answer, "pron": pronounce(answer),
+                                   "mean": f"Unde este {subj_ro}? {in_ro[:1].upper() + in_ro[1:]}.",
+                                   "audio": self.sentence_audio(answer), "img": self.image(p)}})
+        return out
+
+    def _focus(self, l):
+        return {self.d.resolve(nfc(str(w))) for w in (l or {}).get("vocab", []) or []} - {None}
+
+    def ex_yesno(self, where, arg, allow, l, u):
+        out = self.yes_no_items(where, int(arg), focus=self._focus(l))
+        if not out:
+            raise CompileError(f"{where}: „Da sau nu?” are nevoie de βλέπω, ναί, οὐ și de cuvinte cu poze")
+        return out
+
+    def ex_what(self, where, arg, allow, l, u):
+        out = self.what_items(where, int(arg), focus=self._focus(l))
+        if not out:
+            raise CompileError(f"{where}: „Ce este?” are nevoie de τίς, εἰμί și de cel puțin două cuvinte cu poze")
+        return out
+
+    def ex_where(self, where, arg, allow, l, u):
+        out = self.where_items(where, int(arg), focus=self._focus(l))
+        if not out:
+            raise CompileError(f"{where}: „Unde?” are nevoie de ποῦ, ἐν, εἰμί și de locuri învățate (cu poze)")
+        return out
+
+    def ex_review(self, where, arg, allow, l, u):
+        """Recapitulare: cuvintele unitatii de pana acum, amestecate (sens, scris, poze, perechi)."""
+        ids = {x["id"] for x in u["lessons"]}
+        words = list(dict.fromkeys(k for k, lid in self.vocab_order if lid in ids))
+        if not words:
+            raise CompileError(f"{where}: recapitularea nu are cuvinte (nicio lecție cu vocabular înainte)")
+        r = self.rng(where, "review")
+        r.shuffle(words)
+        out = []
+        for i, k in enumerate(words[:int(arg)]):
+            w, wh = self.lemma_text(k), f"{where} r{i}"
+            if i % 3 == 2 and self.image(k):
+                pool = self.picture_pool(k)
+                if len(pool) >= 2:
+                    out.append(self.ex_pic_choose(wh, k, pool, greek_prompt=True))
+                    continue
+            out.append(self.ex_ro_gr(wh, w, set(), None, u) if i % 3 == 1 else self.ex_gr_ro(wh, w, set(), None, u))
+        rest = words[int(arg):] or words
+        if len(rest) >= 3:
+            out.append(self.ex_match(where + " rm", [self.lemma_text(k) for k in rest[:5]], set(), None, u))
+        return out
 
     # ------------------------------------------------------------ tipuri
     def ex_letter(self, where, letter, allow, l, u):
@@ -1373,7 +1635,8 @@ class Course:
             m = re.match(r"(\w+) (\d+):(\d+)", ref)
             _, _, ws = self.d.verse(m.group(1), int(m.group(2)), int(m.group(3)))
             learned = set(self.learned_keys())
-            pool = [grave_to_acute(strip_punct(f)) for f, k, _ in ws if k in learned]
+            pool = [grave_to_acute(strip_punct(f) if self.d.lex(k)["name"] else strip_punct(f).lower())
+                    for f, k, _ in ws if k in learned]
         pool = [w for w in pool if bare(w) not in have and len(bare(w)) > 2]
         if not pool:
             pool = [self.lemma_text(k) for k, _ in self.vocab_order if bare(self.lemma_text(k)) not in have]

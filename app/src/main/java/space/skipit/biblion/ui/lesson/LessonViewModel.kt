@@ -146,7 +146,7 @@ class LessonViewModel(
 
     /** 0 = recunosti, 1 = produci, 2 = propozitii. */
     private fun stage(kind: String): Int = when (kind) {
-        "sentence", "listen_build", "pic_yesno" -> 2
+        "sentence", "listen_build", "pic_yesno", "pic_what", "pic_where" -> 2
         "ro_gr", "listen", "type", "pic_listen", "pic_article", "verb", "ending", "hear", "audio_letter" -> 1
         else -> 0
     }

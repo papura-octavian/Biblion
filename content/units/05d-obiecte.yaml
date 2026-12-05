@@ -1,0 +1,45 @@
+# Obiecte si actiuni din Noul Testament, invatate cu poze (ce a ramas dupa unitatile pe teme 3-5;
+# se muta si acestea in unitatile pe teme din etapa urmatoare).
+# Exercitiile cu poze (alege poza, asculta si alege, articolul sub poza, „βλέπω ...; ναί / οὔ”)
+# se genereaza automat pentru cuvintele care au poza aleasa (content/images.yaml).
+id: u05b
+title: Obiecte și acțiuni
+subtitle: Cuvinte concrete din Noul Testament, cu poze
+tag: Vocabular        # eticheta afișată deasupra titlului
+lessons:
+  - id: u05bl4
+    title: Corpul
+    theory:
+      - title: Părțile corpului
+        body: |
+          | greacă | înseamnă |
+          | ὁ ὀφθαλμός | ochiul |
+          | ὁ πούς | piciorul |
+          | τὸ στόμα | gura |
+          | ἡ κεφαλή | capul |
+
+          > τὸ στόμα e neutru, ca toate cuvintele în -μα (πνεῦμα, ὄνομα, σῶμα).
+    vocab: [ὀφθαλμός, πούς, στόμα, κεφαλή]
+
+  - id: u05bl5
+    title: Animale și locuri
+    theory:
+      - title: Pe apă și pe uscat
+        body: |
+          τὸ πλοῖον („corabia”) apare des pe Marea Galileii. τὸ πρόβατον („oaia”) e imaginea favorită a lui Isus pentru ucenici. ὁ ἀγρός e câmpul, ogorul din pilde.
+
+          > τὸ πῦρ („focul”) a dat în română cuvinte ca „piroman”, „pirotehnie”.
+    vocab: [πλοῖον, πρόβατον, περιστερά, ναός, σταυρός, ἀγρός, πῦρ]
+
+  - id: u05bl6
+    title: Acțiuni
+    theory:
+      - title: Verbe pe care le poți vedea
+        body: |
+          | verb | înseamnă |
+          | περιπατέω | a umbla |
+          | κάθημαι | a ședea |
+          | κλαίω | a plânge |
+
+          > Când a văzut Ierusalimul, Isus ἔκλαυσεν ἐπ’ αὐτήν: „a plâns pentru el” (Luca 19:41). ἔκλαυσεν e o formă de trecut a lui κλαίω.
+    vocab: [περιπατέω, κάθημαι, κλαίω]

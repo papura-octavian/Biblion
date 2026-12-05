@@ -9,7 +9,10 @@
 #     object  – se poate tine / avea / lua (am cartea)
 #     food    – se mananca;  drink – se bea;  heard – se aude
 #     place   – loc in care poti fi („în casă”); are nevoie de `in`
+#     fish, boat, heaven – pentru locurile care primesc doar anumite lucruri (vezi `who`)
 #     human   – om obisnuit (mananca, bea, ia, umbla); Dumnezeu, Domnul si ingerii doar vad si aud
+#   who: la locuri, ce poate fi acolo (etichete); implicit [human]. Ca sa nu iasa
+#        „Pâinea este în mare”: in mare e doar pestele (fish) si corabia (boat).
 # Un cuvant intra in propozitii doar dupa ce a fost predat (vocab: dintr-o lectie).
 
 nouns:
@@ -24,7 +27,7 @@ nouns:
   ἄνθρωπος: {ro: omul, tags: [person, human, seen]}
   ἀδελφός: {ro: fratele, tags: [person, human, seen]}
   υἱός: {ro: fiul, tags: [person, human, seen]}
-  ἄγγελος: {ro: îngerul, tags: [person, seen]}
+  ἄγγελος: {ro: îngerul, tags: [person, seen, heaven]}
   δοῦλος: {ro: robul, tags: [person, human, seen]}
   μαθητής: {ro: ucenicul, tags: [person, human, seen]}
   προφήτης: {ro: proorocul, tags: [person, human, seen]}
@@ -37,16 +40,16 @@ nouns:
   # lucruri si locuri
   λόγος: {ro: cuvântul, tags: [heard]}
   φωνή: {ro: glasul, tags: [heard]}
-  οὐρανός: {ro: cerul, tags: [seen]}
+  οὐρανός: {ro: cerul, in: în cer, tags: [seen, place], who: [heaven]}
   γῆ: {ro: pământul, tags: [seen]}
   κόσμος: {ro: lumea, tags: [seen]}
-  οἶκος: {ro: casa, in: în casă, tags: [seen, place]}
-  οἰκία: {ro: casa, in: în casă, tags: [seen, place]}
+  οἶκος: {ro: casa, in: în casă, tags: [seen, place], who: [human, object, food, drink]}
+  οἰκία: {ro: casa, in: în casă, tags: [seen, place], who: [human, object, food, drink]}
   ὁδός: {ro: drumul, in: pe drum, tags: [seen, place]}
   πόλις: {ro: cetatea, in: în cetate, tags: [seen, place]}
   ἔργον: {ro: lucrul, tags: [seen]}
   φῶς: {ro: lumina, tags: [seen]}
-  θάλασσα: {ro: marea, in: în mare, tags: [seen, place]}
+  θάλασσα: {ro: marea, in: în mare, tags: [seen, place], who: [fish, boat]}
   ὄρος: {ro: muntele, in: pe munte, tags: [seen, place]}
   ὕδωρ: {ro: apa, tags: [seen, drink]}
   δένδρον: {ro: copacul, tags: [seen]}
@@ -64,8 +67,8 @@ nouns:
   λύχνος: {ro: candela, tags: [seen, object]}
   ἱμάτιον: {ro: haina, tags: [seen, object]}
   βιβλίον: {ro: cartea, tags: [seen, object]}
-  ἰχθύς: {ro: peștele, tags: [seen, object, food]}
-  πλοῖον: {ro: corabia, in: în corabie, tags: [seen, place]}
+  ἰχθύς: {ro: peștele, tags: [seen, object, food, fish]}
+  πλοῖον: {ro: corabia, in: în corabie, tags: [seen, place, boat], who: [human, fish]}
   πρόβατον: {ro: oaia, tags: [seen]}
   περιστερά: {ro: porumbelul, tags: [seen]}
   ναός: {ro: templul, in: în templu, tags: [seen, place]}

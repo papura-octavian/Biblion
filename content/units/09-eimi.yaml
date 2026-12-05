@@ -22,7 +22,7 @@ lessons:
           ἐστί și εἰσί primesc adesea un **ν** la sfârșit: ἐστίν, εἰσίν. Se numește **ν mobil** și nu schimbă sensul (apare mai ales înaintea unei vocale sau la sfârșit de propoziție).
 
           > εἰμί și ἐστίν sunt adesea „enclitice”: se sprijină pe cuvântul dinainte și își pierd accentul: ἀγάπη ἐστίν, Ἐγώ εἰμι.
-    vocab: [εἰμί, οὐ, μή]
+    vocab: [μή]   # εἰμί (ἐστίν) și οὐ se învață în unitățile 3–4
     allow: [ἐστί, εἰσί]
     exercises:
       - verb: εἰμί
