@@ -36,3 +36,11 @@ fun startRoute(s: AppSettings): String = when {
  */
 fun <T> List<T>.ofLanguage(l: Language, key: (T) -> String, lessonIds: Set<String>?): List<T> =
     if (lessonIds != null) filter { key(it) in lessonIds } else filter { key(it).startsWith(l.keyPrefix) }
+
+/**
+ * Unde te intorci daca renunti la limba curenta (Inapoi de la intrebarea de nivel sau continutul
+ * ei nu s-a putut deschide): cealalta limba, daca ai inceput-o; altfel null = alegerea se uita
+ * si apare din nou „Ce vrei să înveți?”.
+ */
+fun fallbackLanguage(s: AppSettings, current: Language): Language? =
+    Language.entries.firstOrNull { it != current && s.levelOf(it) != Level.NONE }

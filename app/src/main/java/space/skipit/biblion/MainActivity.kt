@@ -113,14 +113,19 @@ class MainActivity : ComponentActivity() {
                         androidx.compose.runtime.key(s.language) {
                             val lang = s.language
                             // continutul (7 MB / 19 MB) se copiaza din APK la prima folosire: pe un fir de fundal
-                            val repo by produceState<Repository?>(null) {
+                            val repo by produceState<Result<Repository>?>(null) {
                                 value = withContext(Dispatchers.IO) {
-                                    app.audio(lang).preloadEffects()
-                                    app.repository(lang).also { it.units; it.lessons }
+                                    runCatching {
+                                        app.audio(lang).preloadEffects()
+                                        app.repository(lang).also { it.units; it.lessons }
+                                    }
                                 }
                             }
-                            val r = repo
-                            if (r == null) {
+                            val r = repo?.getOrNull()
+                            if (repo?.isFailure == true) {
+                                // ex. telefonul nu are loc pentru continut: nu ramai blocat in limba asta
+                                ContentError { scope.launch { app.settings.leaveLanguage(s, lang) } }
+                            } else if (r == null) {
                                 Loading()
                             } else {
                                 androidx.compose.runtime.CompositionLocalProvider(
@@ -158,6 +163,27 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Tab(val label: String) { HOME("Acasă"), LEARN("Învață"), READ("Citire"), GRAMMAR("Gramatică"), SETTINGS("Setări") }
+
+/** Renunta la limba curenta: inapoi la cealalta limba inceputa, sau la „Ce vrei să înveți?”. */
+private suspend fun space.skipit.biblion.data.SettingsStore.leaveLanguage(s: AppSettings, current: Language) {
+    val back = space.skipit.biblion.data.fallbackLanguage(s, current)
+    if (back != null) setLanguage(back) else clearLanguage()
+}
+
+@Composable
+private fun ContentError(onLeave: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    ) {
+        Text("Conținutul nu a putut fi pregătit.", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+        Text("Verifică dacă telefonul mai are spațiu liber, apoi deschide din nou aplicația.",
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp, bottom = 20.dp))
+        androidx.compose.material3.OutlinedButton(onClick = onLeave) { Text("Alege altă limbă") }
+    }
+}
 
 @Composable
 private fun Loading() =
@@ -214,7 +240,8 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
     }
     NavHost(nav, startDestination = start) {
         composable("level") {
-            OnboardingScreen(lang) { level ->
+            // Inapoi: renunti la limba asta (fara sa alegi un nivel in ea)
+            OnboardingScreen(lang, onBack = { scope.launch { app.settings.leaveLanguage(s, lang) } }) { level ->
                 scope.launch {
                     repo.applyLevel(level)
                     nav.navigate("main") { popUpTo("level") { inclusive = true } }

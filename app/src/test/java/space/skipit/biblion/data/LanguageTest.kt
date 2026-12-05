@@ -35,4 +35,14 @@ class LanguageTest {
         assertNull(Language.fromCode("xx"))
         assertNull(Language.fromCode(null))
     }
+
+    // inapoi de la intrebarea de nivel (sau dupa ce continutul nu s-a putut deschide)
+    @Test fun backFromHebrewLevelReturnsToGreek() =
+        assertEquals(Language.GRC, fallbackLanguage(AppSettings(level = Level.BEGINNER, language = Language.HE, languageChosen = true), Language.HE))
+
+    @Test fun backOnFreshInstallForgetsTheChoice() =
+        assertNull(fallbackLanguage(AppSettings(level = Level.NONE, language = Language.HE, languageChosen = true), Language.HE))
+
+    @Test fun backAfterGreekResetGoesToHebrewIfStarted() =
+        assertEquals(Language.HE, fallbackLanguage(AppSettings(level = Level.NONE, levelHe = Level.BEGINNER, languageChosen = true), Language.GRC))
 }

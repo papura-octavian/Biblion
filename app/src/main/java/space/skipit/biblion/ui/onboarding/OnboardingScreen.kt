@@ -28,14 +28,22 @@ import space.skipit.biblion.ui.theme.fontOf
 import space.skipit.biblion.ui.theme.gsp
 
 @Composable
-fun OnboardingScreen(language: Language, onChoose: (Int) -> Unit) {
+fun OnboardingScreen(language: Language, onBack: (() -> Unit)? = null, onChoose: (Int) -> Unit) {
     val he = language == Language.HE
+    if (onBack != null) androidx.activity.compose.BackHandler(onBack = onBack)
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Spacer(Modifier.height(24.dp))
+        if (onBack != null) {
+            androidx.compose.material3.IconButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
+                space.skipit.biblion.ui.common.LineIcon(space.skipit.biblion.ui.common.LineIcons.Back,
+                    MaterialTheme.colorScheme.onSurface, description = "Înapoi")
+            }
+        } else {
+            Spacer(Modifier.height(24.dp))
+        }
         Text(language.title, fontFamily = fontOf(language), fontSize = gsp(52), color = MaterialTheme.colorScheme.primary)
         Text("Biblion", style = MaterialTheme.typography.headlineSmall)
         Text(

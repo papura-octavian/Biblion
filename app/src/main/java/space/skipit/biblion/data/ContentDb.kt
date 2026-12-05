@@ -24,10 +24,15 @@ class ContentDb(context: Context, asset: String) {
             dir.listFiles()?.filter { it.name.startsWith("$asset-") || it.name.startsWith("content-") }
                 ?.forEach { it.delete() }
             val tmp = File(dir, "$asset.tmp")
-            context.assets.open(asset).use { input ->
-                tmp.outputStream().use { input.copyTo(it) }
+            try {
+                context.assets.open(asset).use { input ->
+                    tmp.outputStream().use { input.copyTo(it) }
+                }
+                check(tmp.renameTo(target)) { "nu am putut pregati $asset" }
+            } catch (e: Exception) {
+                tmp.delete() // ex. spatiu plin: nu ramane o copie pe jumatate
+                throw e
             }
-            tmp.renameTo(target)
         }
         db = SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READONLY)
     }

@@ -86,6 +86,9 @@ class SettingsStore(private val context: Context) {
     }
 
     suspend fun setLanguage(l: Language) = context.dataStore.edit { it[K.language] = l.code }
+
+    /** Uita limba aleasa (instalare noua care renunta): apare din nou ecranul de alegere. */
+    suspend fun clearLanguage() = context.dataStore.edit { it.remove(K.language) }
     suspend fun setLevel(l: Language, v: Int) = context.dataStore.edit { it[levelKey(l)] = v }
     suspend fun setTheme(v: Int) = context.dataStore.edit { it[K.theme] = v }
     suspend fun setStrict(v: Boolean) = context.dataStore.edit { it[K.strict] = v }
