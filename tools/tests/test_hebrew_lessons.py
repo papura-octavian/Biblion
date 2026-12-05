@@ -1,0 +1,111 @@
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import yaml  # noqa: E402
+
+from hebrew import graphemes  # noqa: E402
+from hebrew_lessons import HebrewCourse  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FIXTURES = os.path.join(HERE, "fixtures", "he_units")
+DB = os.path.join(os.path.dirname(os.path.dirname(HERE)), "app", "src", "main", "assets", "content_he.db")
+
+
+def _fixture():
+    with open(os.path.join(FIXTURES, "hx.yaml"), encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+class TestHebrewLessons(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = sqlite3.connect(DB)
+        cls.course = HebrewCourse(cls.db, [_fixture()])
+        cls.units, cls.errors, cls.warnings = cls.course.compile()
+        cls.lessons = {l["id"]: l for u in cls.units for l in u["lessons"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close()
+
+    def test_compiles_fixture(self):
+        self.assertEqual(self.errors, [])
+        self.assertEqual([l for l in self.lessons], ["hxl01", "hxl02", "hx_test"])
+        l1 = self.lessons["hxl01"]
+        self.assertEqual((l1["rounds"], l1["perRound"], l1["unit"], l1["ord"]), (3, 12, "hx", 1))
+        self.assertTrue(self.lessons["hx_test"]["test"])
+        self.assertEqual(self.course.vocab_order, [("H0001", "hxl02")])
+
+    def test_letter_exercise(self):
+        ex = [e for e in self.lessons["hxl01"]["exercises"] if e["k"] == "letter" and e["gr"] == "בּ"]
+        self.assertTrue(ex)
+        e = ex[0]
+        self.assertEqual(e["opts"][e["ans"]], "b")
+        self.assertEqual(len(set(e["opts"])), len(e["opts"]))
+        self.assertEqual(e["fb"]["audio"], "letter_bet.ogg")
+        self.assertEqual(self.course.audio["letter_bet.ogg"][1], "בֵּית")
+
+    def test_practice_only_learned(self):
+        learned = {"א", "בּ", "ב", "מ", "ם", "ל", "ַ", "ָ"}
+        words = [e["gr"] for e in self.lessons["hxl01"]["exercises"] if e["k"] == "read"]
+        self.assertTrue(words)
+        for e in self.lessons["hxl01"]["exercises"]:
+            texts = [e.get("gr") or ""] + (e.get("opts", []) if e.get("greekOpts") else [])
+            for t in texts:
+                if t:
+                    self.assertLessEqual(graphemes(t), learned, (e["k"], t))
+
+    def test_every_exercise_has_answer_and_meaning(self):
+        for l in self.lessons.values():
+            for e in l["exercises"]:
+                if e["t"] == "mc":
+                    self.assertEqual(len(set(e["opts"])), len(e["opts"]), e)
+                    self.assertLess(e["ans"], len(e["opts"]))
+                if e["k"] in ("read", "hear", "gr_ro", "ro_gr", "type", "listen"):
+                    self.assertTrue(e["fb"]["mean"] and e["fb"]["pron"], e)
+
+    def test_untaught_word_is_error(self):
+        u = _fixture()
+        u["lessons"][1]["exercises"] = [{"read": "שָׁלוֹם"}]
+        _, errors, _ = HebrewCourse(self.db, [u]).compile()
+        self.assertTrue(any("שָׁלוֹם" in e for e in errors), errors)
+
+    def test_vocab_without_meaning_is_error(self):
+        u = _fixture()
+        u["lessons"][1]["vocab"] = ["H9999"]
+        _, errors, _ = HebrewCourse(self.db, [u]).compile()
+        self.assertTrue(any("H9999" in e for e in errors), errors)
+
+
+class TestBuildWritesLessons(unittest.TestCase):
+    def test_build_writes_lessons(self):
+        from build_hebrew import build
+        tmp = tempfile.mkdtemp()
+        audio_list = os.path.join(tmp, "audio_list_he.json")
+        db, errors = build(out=os.path.join(tmp, "he.db"), units_dir=FIXTURES, audio_list=audio_list)
+        try:
+            self.assertEqual(errors, [])
+            rows = db.execute("SELECT id, json FROM lesson ORDER BY gord").fetchall()
+            self.assertEqual([r[0] for r in rows], ["hxl01", "hxl02", "hx_test"])
+            for _, js in rows:
+                self.assertTrue(json.loads(js)["exercises"])
+            self.assertEqual(db.execute("SELECT lesson FROM vocab WHERE key='H0001'").fetchone()[0], "hxl02")
+            self.assertEqual(db.execute("SELECT pron FROM lemma WHERE key='H3068'").fetchone()[0], "Adonai")
+            self.assertEqual(db.execute("SELECT pron FROM lemma WHERE key='H8064'").fetchone()[0], "șamaim")
+            self.assertEqual(db.execute("SELECT value FROM meta WHERE key='lessons'").fetchone()[0], "3")
+            self.assertGreater(db.execute("SELECT COUNT(*) FROM form").fetchone()[0], 0)
+            with open(audio_list, encoding="utf-8") as f:
+                audio = json.load(f)
+            self.assertTrue(all(set(a) == {"file", "text", "tts"} for a in audio))
+            self.assertIn("letter_bet.ogg", {a["file"] for a in audio})
+        finally:
+            db.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

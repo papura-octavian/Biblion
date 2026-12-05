@@ -283,9 +283,9 @@ def pronounce(text: str) -> str:
     return " ".join(out)
 
 
-def pron_breakdown(word: str) -> str:
+def pron_breakdown(word: str, sep: str = ", ") -> str:
     """Bucatile citite ale cuvantului, ex. „בְּ = be, רֵא = re, שִׁי = și, ת = t”."""
-    return ", ".join(f"{t} = {_tidy(s)}" for t, s in _read(word)[0])
+    return sep.join(f"{t} = {_tidy(s) or 'nu se aude'}" for t, s in _read(word)[0])
 
 
 def graphemes(word: str) -> set:

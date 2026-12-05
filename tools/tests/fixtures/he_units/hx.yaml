@@ -1,0 +1,23 @@
+# unitate mica pentru testele compilatorului ebraic
+id: hx
+title: Test
+subtitle: Unitate de test
+tag: Citirea
+base_level: 1
+typing: true
+rounds: 3
+per_round: 12
+lessons:
+  - id: hxl01
+    title: Primele litere
+    theory:
+      - title: Direcția
+        body: Ebraica se scrie de la dreapta la stânga.
+    letters: [א, בּ, ב, מ, ל]
+    vowels: [patah, qamaț]
+    practice: 4
+  - id: hxl02
+    title: Primul cuvânt
+    vocab: [H0001]
+    exercises:
+      - read: אָב

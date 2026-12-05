@@ -5,6 +5,7 @@
 
 Aceeasi schema ca la greaca (content_schema.py). Scrie si tools/out/report_he.md.
 """
+import json
 import os
 import re
 import sqlite3
@@ -21,15 +22,15 @@ import yaml  # noqa: E402
 
 import hebrew_morph as HM  # noqa: E402
 from content_schema import create  # noqa: E402
-from hebrew import clean_lemma, ro_translit  # noqa: E402
+from hebrew import clean_lemma, is_point, pronounce_word, ro_translit  # noqa: E402
+from hebrew_lessons import HebrewCourse, form_audio  # noqa: E402
 from vfdata import hebrew_books  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content", "he")
 ASSETS = os.path.join(ROOT, "app", "src", "main", "assets")
 OUT = os.path.join(ROOT, "tools", "out")
-# numele lui Dumnezeu se citeste „Adonai” (ca in traditie si in cantari)
-PRON_FIX = {"H3068": "Adonai"}
+AUDIO = os.path.join(ASSETS, "audio_he")
 
 
 def _yaml(name):
@@ -37,8 +38,26 @@ def _yaml(name):
         return yaml.safe_load(f) or {}
 
 
-def build(out):
-    """Scrie baza in `out`; intoarce (conexiunea deschisa, lista de erori)."""
+def _pron(lemma, translit):
+    """Pronuntia lemei din vocale (יְהוָה -> „Adonai”); fara vocale, din transliterarea lexiconului."""
+    return pronounce_word(lemma) if any(is_point(ch) for ch in lemma) else ro_translit(translit or "")
+
+
+def _units(units_dir):
+    if not os.path.isdir(units_dir):
+        return []
+    out = []
+    for name in sorted(os.listdir(units_dir)):
+        if name.endswith(".yaml"):
+            with open(os.path.join(units_dir, name), encoding="utf-8") as f:
+                out.append(yaml.safe_load(f))
+    return out
+
+
+def build(out, units_dir=None, audio_list=None):
+    """Scrie baza in `out`; intoarce (conexiunea deschisa, lista de erori).
+
+    Lectiile vin din `units_dir` (implicit content/he/units); lista audio se scrie in `audio_list`, daca e dat."""
     books, lexicon, problems = hebrew_books()
     glosses = {str(k): str(v) for k, v in _yaml("glosses.yaml").items()}
     errors = [f"aliniere: {p}" for p in problems]
@@ -78,7 +97,7 @@ def build(out):
         pos = segs[-1][:1] if segs else ""
         lemma = clean_lemma(e[0])
         db.execute("INSERT INTO lemma VALUES(?,?,?,?,?,?,?,?,?)",
-                   (k, lemma, PRON_FIX.get(k) or ro_translit(e[1] or ""), gloss,
+                   (k, lemma, _pron(lemma, e[1]), gloss,
                     (e[6] if len(e) > 6 else "") or "", freq[k], pos, lemma, None))
     # versetul zilei
     book_id = {ab: i + 1 for i, (ab, _, _) in enumerate(books)}
@@ -92,13 +111,49 @@ def build(out):
             db.execute("INSERT INTO daily VALUES(?,?,?,?)", (i, book_id[ab], c, v))
         except Exception:  # noqa: BLE001
             errors.append(f"versetul zilei: referința „{ref}” nu există")
+    # lectiile
+    course = HebrewCourse(db, _units(units_dir or os.path.join(CONTENT, "units")))
+    units, lesson_errors, warnings = course.compile()
+    errors += lesson_errors
+
+    def aud(f):
+        return f if os.path.exists(os.path.join(AUDIO, f)) else None
+
+    g = 0
+    for u in units:
+        db.execute("INSERT INTO unit VALUES(?,?,?,?,?,?)",
+                   (u["id"], u["ord"], u["title"], u["subtitle"], u["base_level"], u["tag"]))
+        for les in u["lessons"]:
+            g += 1
+            db.execute("INSERT INTO lesson VALUES(?,?,?,?,?,?,?,?)",
+                       (les["id"], u["id"], les["ord"], g, les["title"], les["base_level"], les["rounds"],
+                        json.dumps(les, ensure_ascii=False)))
+    for i, (k, lid) in enumerate(course.vocab_order):
+        db.execute("INSERT OR IGNORE INTO vocab VALUES(?,?,?)", (k, lid, i))
+    for f in sorted(course.forms):
+        db.execute("INSERT OR IGNORE INTO form VALUES(?,?,?)", (f, pronounce_word(f), aud(form_audio(f))))
+    for f in course.audio:
+        if f.startswith("lemma_") and aud(f):
+            db.execute("UPDATE lemma SET audio=? WHERE key=?", (f, f[len("lemma_"):-len(".ogg")]))
+        m = re.fullmatch(r"verse_(\w+)_(\d+)_(\d+)\.ogg", f)
+        if m and aud(f):
+            db.execute("UPDATE verse SET audio=? WHERE book=? AND chapter=? AND verse=?",
+                       (f, book_id[m.group(1)], int(m.group(2)), int(m.group(3))))
+    audio = [{"file": f, "text": t, "tts": s} for f, (t, s) in sorted(course.audio.items())]
+    if audio_list:
+        os.makedirs(os.path.dirname(audio_list), exist_ok=True)
+        with open(audio_list, "w", encoding="utf-8") as fo:
+            json.dump(audio, fo, ensure_ascii=False, indent=1)
+    n_ex = sum(len(les["exercises"]) for u in units for les in u["lessons"])
     meta = {"version": "1", "language": "he", "source_ot": "WLC 4.20 (OSHB, CC BY 4.0)",
-            "source_ro": "RCCV (Cornilescu corectat)", "lessons": "0", "exercises": "0"}
+            "source_ro": "RCCV (Cornilescu corectat)", "lessons": str(g), "exercises": str(n_ex)}
     for k, v in meta.items():
         db.execute("INSERT INTO meta VALUES(?,?)", (k, v))
     db.commit()
     stats = {"books": len(books), "verses": sum(len(c) for _, _, chs in books for c in chs),
-             "lemmas": len(freq), "no_ro": no_ro, "lexicon": lexicon}
+             "lemmas": len(freq), "no_ro": no_ro, "lexicon": lexicon, "lessons": g, "exercises": n_ex,
+             "audio": len(audio), "missing": [a["file"] for a in audio if not aud(a["file"])],
+             "warnings": warnings}
     build.stats = stats
     return db, errors
 
@@ -107,7 +162,7 @@ def main():
     os.makedirs(ASSETS, exist_ok=True)
     path = os.path.join(ASSETS, "content_he.db")
     tmp = path + ".tmp"
-    db, errors = build(tmp)
+    db, errors = build(tmp, audio_list=os.path.join(OUT, "audio_list_he.json"))
     db.execute("VACUUM")
     db.close()
     os.replace(tmp, path)
@@ -116,14 +171,17 @@ def main():
         "# Raport build conținut ebraic", "",
         f"- Cărți: {s['books']}, versete: {s['verses']}, leme folosite: {s['lemmas']}",
         f"- Leme fără sens în română: {len(s['no_ro'])}",
+        f"- Lecții: {s['lessons']}, exerciții: {s['exercises']}",
+        f"- Fișiere audio cerute: {s['audio']}, lipsă: {len(s['missing'])}",
         f"- content_he.db: {os.path.getsize(path) / 1e6:.1f} MB",
+        "", "## Avertismente", ""] + [f"- {w}" for w in s["warnings"]] + [
         "", "## Leme fără sens în română (se completează în content/he/glosses.yaml)", "",
     ] + [f"- {k} {clean_lemma(s['lexicon'][k][0])}" for k in s["no_ro"]] + [
         "", "## Erori", ""] + [f"- {e}" for e in errors]
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "report_he.md"), "w", encoding="utf-8") as fo:
         fo.write("\n".join(report) + "\n")
-    print("\n".join(report[:5]))
+    print("\n".join(report[:7]))
     if errors:
         print(f"\n{len(errors)} ERORI:")
         for e in errors[:80]:
