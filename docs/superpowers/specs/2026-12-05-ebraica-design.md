@@ -79,9 +79,9 @@ Alegerea între 1 și 2 a fost a constructorului (autorul nu scrie cod); autorul
 
 ### Pronunția ebraică
 
-Autorul vrea pronunția folosită la ITP București. Nu se găsește public: ebraica de acolo o predă decanul Romulus Ganea, după manualul lui (*Limba Ebraică*, By Horeb, 2009). **Provizoriu: pronunția israeliană modernă.** E cea uzuală în seminarii, e cea a cântărilor (Barry și Batya Segal cântă așa) și e cea pe care o știe vocea. Autorul confirmă sau corectează înainte de generarea audio-ului; asta nu blochează restul.
+**Pronunția israeliană modernă** (confirmată de autor pe 2026-12-05). E cea uzuală în seminarii, e cea a cântărilor (Barry și Batya Segal cântă așa) și e cea pe care o știe vocea.
 
-Reguli de pornire, de verificat:
+Reguli:
 - ח, כ fără dagheș: „h”;
 - ע, א: nu se aud;
 - ו: „v”;
