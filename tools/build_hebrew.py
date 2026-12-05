@@ -73,7 +73,9 @@ def build(out):
         if not gloss:
             no_ro.append(k)
         top = lemma_morphs[k].most_common(1)[0][0]
-        pos = top[1:].split("/")[-1][:1] if top else ""
+        # cuvantul e ultimul segment care nu e sufix (prefixele sunt in fata, sufixele „S…” la capat)
+        segs = [g for g in top[1:].split("/") if g and not g.startswith("S")] if top else []
+        pos = segs[-1][:1] if segs else ""
         lemma = clean_lemma(e[0])
         db.execute("INSERT INTO lemma VALUES(?,?,?,?,?,?,?,?,?)",
                    (k, lemma, PRON_FIX.get(k) or ro_translit(e[1] or ""), gloss,

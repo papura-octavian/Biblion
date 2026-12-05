@@ -34,6 +34,12 @@ class TestBuildHebrew(unittest.TestCase):
         self.assertEqual(len(words), 8)
         self.assertEqual(words[2].split("|")[0], "H3068")
 
+    def test_pos_ignores_suffix(self):
+        # partea de vorbire vine din cuvant, nu din sufixul pronominal de la capat (אָב „tatăl meu” -> N)
+        self.assertEqual(self.q("SELECT pos FROM lemma WHERE key='H0001'")[0], "N")
+        self.assertEqual(self.q("SELECT pos FROM lemma WHERE key='H0113'")[0], "N")
+        self.assertEqual(self.q("SELECT COUNT(*) FROM lemma WHERE pos='S'")[0], 0)
+
     def test_lemma(self):
         lemma, pron, gloss, freq = self.q("SELECT lemma, pron, gloss, freq FROM lemma WHERE key='H7225'")
         self.assertEqual(lemma, "רֵאשִׁית")
