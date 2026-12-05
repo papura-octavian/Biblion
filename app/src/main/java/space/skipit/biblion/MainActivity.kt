@@ -123,7 +123,10 @@ class MainActivity : ComponentActivity() {
                             if (r == null) {
                                 Loading()
                             } else {
-                                androidx.compose.runtime.CompositionLocalProvider(space.skipit.biblion.audio.LocalAudio provides app.audio(lang)) {
+                                androidx.compose.runtime.CompositionLocalProvider(
+                                    space.skipit.biblion.audio.LocalAudio provides app.audio(lang),
+                                    space.skipit.biblion.ui.common.LocalLanguage provides lang,
+                                ) {
                                     BiblionNav(r, s, app)
                                 }
                             }

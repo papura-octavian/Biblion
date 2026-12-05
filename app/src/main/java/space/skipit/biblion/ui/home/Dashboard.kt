@@ -166,7 +166,16 @@ fun Dashboard(
         s.verse?.let { v ->
             Spacer(Modifier.height(28.dp))
             SectionLabel("Versetul zilei", trailing = v.reference)
-            PlainVerse(v.verse.gr) { i, f -> vm.tapWord(i, f) }
+            if (language == space.skipit.biblion.data.Language.HE) {
+                // ebraica: de la dreapta la stanga, fiecare bucata (si cele legate prin maqaf) se poate atinge
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+                ) {
+                    space.skipit.biblion.ui.reader.HebrewWords(v.verse.gr, Modifier.fillMaxWidth(), size = 24) { i, f -> vm.tapWord(i, f) }
+                }
+            } else {
+                PlainVerse(v.verse.gr) { i, f -> vm.tapWord(i, f) }
+            }
             if (v.verse.ro.isNotEmpty()) {
                 Text(v.verse.ro, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp))

@@ -77,19 +77,28 @@ fun SettingsScreen(
             }
         }
         HorizontalDivider()
-        SwitchRow("Verificare strictă", "La tastare, accentele și respirațiile trebuie scrise corect.", s.strictTyping, onStrict)
-        SwitchRow("Cornilescu în Citire", "Afișează traducerea sub fiecare verset grecesc.", s.showCornilescu, onCornilescu)
+        val he = s.language == space.skipit.biblion.data.Language.HE
+        SwitchRow("Verificare strictă",
+            if (he) "La tastare, vocalele trebuie scrise corect." else "La tastare, accentele și respirațiile trebuie scrise corect.",
+            s.strictTyping, onStrict)
+        SwitchRow("Cornilescu în Citire", "Afișează traducerea sub fiecare verset.", s.showCornilescu, onCornilescu)
         SwitchRow("Sunete la răspuns", "Un sunet scurt la răspuns corect sau greșit.", s.sounds, onSounds)
         HorizontalDivider()
         Text("Mărimea textului", style = MaterialTheme.typography.titleMedium)
-        Text("Pentru textul grecesc și textele din lecții.", style = MaterialTheme.typography.bodySmall,
+        Text(if (he) "Pentru textul ebraic și textele din lecții." else "Pentru textul grecesc și textele din lecții.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         androidx.compose.material3.Slider(
             value = scale, onValueChange = { scale = it }, onValueChangeFinished = { onTextScale(scale) },
             valueRange = 0.8f..1.6f, steps = 7,
         )
-        Text("Ἐν ἀρχῇ ἦν ὁ Λόγος", fontFamily = space.skipit.biblion.ui.theme.Gentium,
-            fontSize = (22 * scale).sp, modifier = Modifier.fillMaxWidth())
+        if (he) {
+            Text("בְּרֵאשִׁית בָּרָא אֱלֹהִים", fontFamily = space.skipit.biblion.ui.theme.EzraSil,
+                fontSize = (23 * scale).sp, lineHeight = (23 * scale * 1.5f).sp, modifier = Modifier.fillMaxWidth(),
+                style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl))
+        } else {
+            Text("Ἐν ἀρχῇ ἦν ὁ Λόγος", fontFamily = space.skipit.biblion.ui.theme.Gentium,
+                fontSize = (22 * scale).sp, modifier = Modifier.fillMaxWidth())
+        }
         HorizontalDivider()
         Column {
             Text("Progres", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))

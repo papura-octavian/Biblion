@@ -12,6 +12,12 @@ import space.skipit.biblion.ui.theme.Gentium
 import space.skipit.biblion.ui.theme.fontOf
 import space.skipit.biblion.ui.theme.gsp
 
+/** Limba invatata acum (data de MainActivity pentru toata navigarea limbii). */
+val LocalLanguage = androidx.compose.runtime.staticCompositionLocalOf { Language.GRC }
+
+/** Randul gri care tine locul lectiilor ebraice pana in partea 2 (se sterge atunci). */
+const val HEBREW_COMING = "Lecțiile de ebraică vin în versiunea următoare."
+
 /**
  * Text in limba originala: greaca cu Gentium; ebraica cu Ezra SIL, de la dreapta la stanga
  * (aliniata la dreapta) si cu randuri mai inalte, ca vocalele de sus si de jos sa nu se taie.

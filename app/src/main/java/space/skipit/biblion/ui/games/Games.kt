@@ -55,6 +55,9 @@ import space.skipit.biblion.data.Repository
 import space.skipit.biblion.ui.lesson.OptionCard
 import space.skipit.biblion.ui.lesson.SpeakerButton
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.fontOf
+import space.skipit.biblion.ui.common.LocalLanguage
+import space.skipit.biblion.data.Language
 import space.skipit.biblion.ui.theme.LocalFeedback
 import space.skipit.biblion.ui.theme.gsp
 
@@ -80,7 +83,9 @@ private fun NotEnoughWords(onClose: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
         Text("Încă nu ai destule cuvinte", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Text("Cuvintele apar aici după lecțiile cu vocabular (de la „Primele cuvinte” încolo).",
+        Text(
+            if (LocalLanguage.current == Language.HE) "Cuvintele apar aici după primele lecții."
+            else "Cuvintele apar aici după lecțiile cu vocabular (de la „Primele cuvinte” încolo).",
             textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.height(24.dp))
         OutlinedButton(onClick = onClose) { Text("Înapoi") }
@@ -158,7 +163,7 @@ fun FlashcardsScreen(vm: FlashcardsViewModel, audio: AudioPlayer, onClose: () ->
                             .graphicsLayer { rotationY = if (rotation > 90f) 180f else 0f }) {
                             if (rotation <= 90f) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(card.lemma, fontFamily = Gentium, fontSize = gsp(48), textAlign = TextAlign.Center)
+                                    Text(card.lemma, fontFamily = fontOf(LocalLanguage.current), fontSize = gsp(48), textAlign = TextAlign.Center)
                                     Text("atinge ca să întorci", style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
                                 }
@@ -172,7 +177,7 @@ fun FlashcardsScreen(vm: FlashcardsViewModel, audio: AudioPlayer, onClose: () ->
                                                 .clip(RoundedCornerShape(16.dp)),
                                         )
                                     }
-                                    Text(card.lemma, fontFamily = Gentium, fontSize = gsp(30))
+                                    Text(card.lemma, fontFamily = fontOf(LocalLanguage.current), fontSize = gsp(30))
                                     Text(card.pron, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                                     Text(card.gloss, fontFamily = Gentium, fontSize = gsp(26), textAlign = TextAlign.Center)
                                     SpeakerButton(audio, card.audio)

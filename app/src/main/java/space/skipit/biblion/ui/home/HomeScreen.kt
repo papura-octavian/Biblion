@@ -61,6 +61,13 @@ fun HomeScreen(repo: Repository, onLesson: (String) -> Unit) {
     val byUnit = rows.groupBy { it.meta.unit }
     var openUnit by rememberSaveable { mutableStateOf<String?>(null) }
 
+    if (repo.language == space.skipit.biblion.data.Language.HE && repo.lessons.isEmpty()) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(top = 4.dp)) {
+            ScreenTitle("Învață")
+            Text(space.skipit.biblion.ui.common.HEBREW_COMING, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
     val u = repo.units.firstOrNull { it.id == openUnit }
     if (u != null) {
         BackHandler { openUnit = null }
