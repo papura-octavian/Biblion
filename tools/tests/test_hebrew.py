@@ -42,5 +42,112 @@ class TestHebrew(unittest.TestCase):
         self.assertEqual(set(PREFIX_RO), set("cblkmdis"))
 
 
+class TestPronounce(unittest.TestCase):
+    def test_pronounce_genesis(self):
+        from hebrew import pronounce
+        self.assertEqual(pronounce("בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ׃"),
+                         "bereșit bara elohim et hașamaim veet haareț")
+
+    def test_pronounce_rules(self):
+        from hebrew import pronounce_word
+        cases = {
+            "וּבַיּוֹם": "uvaiom", "רוּחַ": "ruah", "כָּל־": "kol", "חָכְמָה": "hohma", "הִנְנִי": "hineni",
+            "מִשְׁפָּט": "mișpat", "יִשְׂרָאֵל": "israel", "דָּבָר": "davar", "מֶלֶךְ": "meleh", "שָׁלוֹם": "șalom",
+            "תּוֹרָה": "tora", "יְהוָה": "Adonai", "אֲדֹנָי": "adonai", "יָד": "iad",
+            # reguli in plus: g inainte de e/i, yod dupa țere, yod mut inainte de vav final, vav dublat
+            "גִּבּוֹר": "ghibor", "אֱלֹהֵי": "elohei", "עָלָיו": "alav", "צִוָּה": "țiva", "יִשְׁתַּחֲווּ": "iștahavu",
+            "הַלְלוּ": "halelu", "וַיְהִי": "vaihi", "לֹא": "lo", "מִזְבֵּחַ": "mizbeah", "יְרוּשָׁלִַם": "ierușalaim",
+            "לַיהוָה": "ladonai", "שְׁמַע": "șema", "יִשְׁמְרוּ": "ișmeru", "בִּנְאוֹת": "binot", "רְאוּבֵן": "reuven",
+        }
+        for w, p in cases.items():
+            self.assertEqual(pronounce_word(w), p, w)
+
+    def test_pronounce_maqaf(self):
+        from hebrew import pronounce
+        self.assertEqual(pronounce("כָּל־גּוֹיִם"), "kol goim")
+
+    def test_pron_breakdown(self):
+        from hebrew import pron_breakdown
+        self.assertEqual(pron_breakdown("בְּרֵאשִׁית"), "בְּ = be, רֵא = re, שִׁי = și, ת = t")
+        self.assertEqual(pron_breakdown("שָׁלוֹם"), "שָׁ = șa, לוֹ = lo, ם = m")
+
+
+class TestLetters(unittest.TestCase):
+    def test_letters_table(self):
+        from hebrew import LETTERS, LETTER_AUDIO, LETTER_SPOKEN
+        self.assertEqual(len({strip_points(l[0]) for l in LETTERS}), 22)
+        self.assertEqual(len({l[1] for l in LETTERS if l[1]}), 5)
+        for l in LETTERS:
+            self.assertTrue(LETTER_AUDIO[l[0]].startswith("letter_"), l)
+            self.assertIn(l[0], LETTER_SPOKEN)
+            if l[1]:
+                self.assertEqual(LETTER_AUDIO[l[1]], LETTER_AUDIO[l[0]])
+        self.assertEqual(LETTER_AUDIO["בּ"], "letter_bet.ogg")
+        self.assertEqual(len(set(LETTER_AUDIO.values())), len(LETTERS))
+
+    def test_vowels_table(self):
+        from hebrew import VOWELS
+        self.assertEqual(len(VOWELS), 12)
+        self.assertEqual(dict((v[0], v[2]) for v in VOWELS)["ָ"], "a")
+
+    def test_graphemes(self):
+        from hebrew import graphemes, QAMATS_O, FURTIVE, DAGESH
+        self.assertEqual(graphemes("בָּא"), {"בּ", "ָ", "א"})
+        self.assertEqual(graphemes("מֶלֶךְ"), {"מ", "ֶ", "ל", "ך", "ְ"})
+        self.assertIn(QAMATS_O, graphemes("חָכְמָה"))
+        self.assertIn(FURTIVE, graphemes("רוּחַ"))
+        self.assertIn("וּ", graphemes("רוּחַ"))
+        self.assertIn("וֹ", graphemes("שָׁלוֹם"))
+        self.assertIn(DAGESH, graphemes("הַשָּׁמַיִם"))
+        self.assertNotIn(DAGESH, graphemes("בָּא"))
+        self.assertIn("שׂ", graphemes("יִשְׂרָאֵל"))
+
+
+def _frequent_words(n=200):
+    import sqlite3
+    db = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                      "app", "src", "main", "assets", "content_he.db")
+    rows = sqlite3.connect(db).execute("SELECT lemma FROM lemma WHERE key NOT LIKE 'Hp-%' ORDER BY freq DESC")
+    out = [r[0] for r in rows if " " not in r[0] and "־" not in r[0]]
+    return out[:n]
+
+
+def _sound_signs(w):
+    # fara meteg, maqaf si accente: ce ramane trebuie sa difere
+    return "".join(ch for ch in w if ch not in "ֽ־" and not ("֑" <= ch <= "֯"))
+
+
+class TestTraps(unittest.TestCase):
+    def test_audible_traps_sound_different(self):
+        import random
+        from hebrew import spelling_traps, pronounce_word
+        for i, w in enumerate(_frequent_words()):
+            traps = spelling_traps(w, random.Random(i), True, 3)
+            self.assertEqual(len(set(traps)), len(traps), w)
+            for t in traps:
+                self.assertNotEqual(pronounce_word(t), pronounce_word(w), (w, t))
+
+    def test_traps_differ_by_letters(self):
+        import random
+        from hebrew import spelling_traps
+        words = _frequent_words()
+        found = 0
+        for i, w in enumerate(words):
+            for t in spelling_traps(w, random.Random(i), False, 3):
+                found += 1
+                self.assertNotEqual(_sound_signs(t), _sound_signs(w), (w, t))
+                self.assertEqual(len(strip_points(t)), len(strip_points(w)), (w, t))
+        self.assertGreater(found, 2 * len(words))
+
+    def test_pron_traps(self):
+        import random
+        from hebrew import pron_traps
+        traps = pron_traps("שָׁלוֹם", random.Random(1), 3)
+        self.assertEqual(len(set(traps)), 3)
+        self.assertNotIn("șalom", traps)
+        for t in traps:
+            self.assertEqual(len(t), len("șalom"))
+
+
 if __name__ == "__main__":
     unittest.main()
