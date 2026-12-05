@@ -22,30 +22,33 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import space.skipit.biblion.data.Language
 import space.skipit.biblion.data.Level
-import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.fontOf
 import space.skipit.biblion.ui.theme.gsp
 
 @Composable
-fun OnboardingScreen(onChoose: (Int) -> Unit) {
+fun OnboardingScreen(language: Language, onChoose: (Int) -> Unit) {
+    val he = language == Language.HE
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(24.dp))
-        Text("Βιβλίον", fontFamily = Gentium, fontSize = gsp(52), color = MaterialTheme.colorScheme.primary)
+        Text(language.title, fontFamily = fontOf(language), fontSize = gsp(52), color = MaterialTheme.colorScheme.primary)
         Text("Biblion", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Învață greaca Noului Testament, de la alfabet până la citirea textului original.",
+            if (he) "Învață ebraica Vechiului Testament, de la alfabet până la citirea textului original."
+            else "Învață greaca Noului Testament, de la alfabet până la citirea textului original.",
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge,
         )
         Spacer(Modifier.height(16.dp))
         Text("De unde începi?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Choice("Sunt începător", "Încep cu alfabetul grecesc.") { onChoose(Level.BEGINNER) }
+        Choice("Sunt începător", if (he) "Încep cu alfabetul ebraic." else "Încep cu alfabetul grecesc.") { onChoose(Level.BEGINNER) }
         Choice("Știu deja alfabetul", "Lecțiile despre alfabet sunt marcate ca terminate (le poți reface oricând).") { onChoose(Level.ALPHABET) }
-        Choice("Știu alfabetul și accentele", "Încep direct cu primele cuvinte.") { onChoose(Level.ACCENTS) }
+        if (!he) Choice("Știu alfabetul și accentele", "Încep direct cu primele cuvinte.") { onChoose(Level.ACCENTS) }
         Spacer(Modifier.height(8.dp))
         Text(
             "Aplicația funcționează complet offline. Nu ai nevoie de cont și nimic nu pleacă de pe telefon.",
