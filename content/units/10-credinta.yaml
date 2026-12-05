@@ -1,0 +1,220 @@
+# Unitate pe teme: credința, dragostea, viața și moartea, trupul și sufletul, adjectivele
+# (care se acordă cu substantivul). Recapitularea amestecă întrebările unităților 6-9.
+id: c10
+title: Credință și viață
+subtitle: Credința, viața și moartea, trupul și adjectivele
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c10l1
+    title: Credința
+    sentence_kinds: [eis]
+    theory:
+      - title: Cred
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἡ πίστις | hē pístis | credința |
+          | πιστεύω | pistéuō | cred |
+          | πιστεύει | pistéuei | crede |
+          | ἡ ἀλήθεια | hē alḗtheia | adevărul |
+
+          „În cine?” se spune după πιστεύω cu εἰς + acuzativ:
+
+          πιστεύω εἰς τὸν κύριον = Cred în Domnul.
+
+          > πίστις și πιστεύω sunt din aceeași familie: credința și a crede.
+    vocab: [πίστις, πιστεύω, ἀλήθεια]
+    exercises:
+      - sentence:
+          gr: Ἐγώ εἰμι ἡ ὁδὸς καὶ ἡ ἀλήθεια καὶ ἡ ζωή
+          ref: jo 14:6
+          ro: [Eu sunt calea și adevărul și viața, Eu sunt calea adevărul și viața]
+          extra: [lumina, ești]
+      - sentence:
+          gr: πιστεύετε εἰς τὸν Θεόν
+          ref: jo 14:1
+          ro: [Credeți în Dumnezeu]
+          extra: [cred, Domnul]
+
+  - id: c10l2
+    title: Dragostea
+    theory:
+      - title: Iubesc și cunosc
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἀγαπῶ | agapṓ | iubesc |
+          | ἀγαπᾷ | agapá | iubește |
+          | ἡ χάρις | hē háris | harul |
+          | γινώσκω | ginṓskō | cunosc |
+
+          ὁ πατὴρ ἀγαπᾷ τὸν υἱόν = Tatăl îl iubește pe Fiul (Ioan 3:35).
+
+          > În dicționar scrie ἀγαπάω. Vorbind, -άω se strânge altfel decât -έω: ἀγαπῶ, ἀγαπᾷς, ἀγαπᾷ.
+          > ἡ χάρις înseamnă „har”: bunătatea primită fără s-o meriți.
+    vocab: [ἀγαπάω, χάρις, γινώσκω]
+    exercises:
+      - sentence:
+          gr: ὁ Πατὴρ ἀγαπᾷ τὸν Υἱόν
+          ref: jo 3:35
+          ro: [Tatăl îl iubește pe Fiul]
+          extra: [cunoaște, fratele]
+      - sentence:
+          gr: ἡ χάρις καὶ ἡ ἀλήθεια διὰ Ἰησοῦ Χριστοῦ ἐγένετο
+          ref: jo 1:17
+          ro: [harul și adevărul au venit prin Isus Hristos]
+          extra: [legea, fără]
+      - sentence:
+          gr: καὶ γνώσεσθε τὴν ἀλήθειαν
+          ref: jo 8:32
+          ro: [și veți cunoaște adevărul]
+          extra: [harul, iubiți]
+      - who: 2
+
+  - id: c10l3
+    title: Viața și moartea
+    theory:
+      - title: A trăi, a muri, a învia
+        body: |
+          | greacă | se citește | înseamnă |
+          | ζῶ | zṓ | trăiesc |
+          | ζῇ | zḗ | trăiește |
+          | ἀποθνήσκω | apothnḗskō | mor |
+          | ὁ θάνατος | ho thánatos | moartea |
+          | ἐγείρω | egéirō | scol, înviez |
+          | νεκρός | nekrós | mort |
+          | ὁ σταυρός | ho staurós | crucea |
+
+          ἠγέρθη ἐκ νεκρῶν = a înviat din morți (Luca 9:7).
+
+          > ὁ θάνατος și ὁ σταυρός sunt masculine, deși „moartea” și „crucea” sunt feminine în română.
+    vocab: [ζάω, ἀποθνήσκω, θάνατος, ἐγείρω, νεκρός, σταυρός]
+    exercises:
+      - sentence:
+          gr: Τί ζητεῖτε τὸν ζῶντα μετὰ τῶν νεκρῶν;
+          ref: lk 24:5
+          ro: ["De ce îl căutați pe cel viu printre cei morți?"]
+          extra: [moartea, găsiți]
+      - sentence:
+          gr: παρὰ τῷ σταυρῷ τοῦ Ἰησοῦ
+          ref: jo 19:25
+          ro: [lângă crucea lui Isus]
+          extra: [pe, moartea]
+
+  - id: c10l4
+    title: Trupul și sufletul
+    theory:
+      - title: Trup, suflet, păcat
+        body: |
+          | greacă | se citește | înseamnă |
+          | τὸ σῶμα | to sṓma | trupul |
+          | ἡ ψυχή | hē psühḗ | sufletul, viața |
+          | ἡ σάρξ | hē sárx | carnea, trupul |
+          | ἡ ἁμαρτία | hē hamartía | păcatul |
+          | κρίνω | krínō | judec |
+          | ὁ αἰών | ho aiṓn | veacul |
+
+          καὶ ὁ Λόγος σὰρξ ἐγένετο = Și Cuvântul S-a făcut trup (Ioan 1:14).
+
+          εἰς τὸν αἰῶνα = în veac, pentru totdeauna.
+
+          > Din ψυχή vin „psihic” și „psihologie”. σάρξ arată adesea omul slab, pământesc.
+    vocab: [σῶμα, ψυχή, σάρξ, ἁμαρτία, κρίνω, αἰών]
+    exercises:
+      - sentence:
+          gr: Καὶ ὁ Λόγος σὰρξ ἐγένετο
+          ref: jo 1:14
+          ro: [Și Cuvântul S-a făcut trup]
+          extra: [sufletul, este]
+      - sentence:
+          gr: τὴν ἁμαρτίαν τοῦ κόσμου
+          ref: jo 1:29
+          ro: [păcatul lumii]
+          extra: [trupul, omului]
+      - sentence:
+          gr: ὁ υἱὸς μένει εἰς τὸν αἰῶνα
+          ref: jo 8:35
+          ro: [Fiul rămâne în veac]
+          extra: [robul, moare]
+      - sentence:
+          gr: ἐγὼ οὐ κρίνω
+          ref: jo 8:15
+          ro: [Eu nu judec]
+          extra: [tu, cred]
+
+  - id: c10l5
+    title: Bun, sfânt, mare
+    teaches: [adjectives]   # de aici propozițiile au și „omul este bun”, „văd casa cea mare”
+    sentences: 8
+    sentence_kinds: [adj]
+    theory:
+      - title: Cum este?
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἀγαθός | agathós | bun |
+          | ἅγιος | hágios | sfânt |
+          | μέγας | mégas | mare |
+          | ἄλλος | állos | alt, altul |
+          | ἴδιος | ídios | propriu, al său |
+      - title: Adjectivul se acordă
+        body: |
+          Adjectivul ia genul, numărul și cazul cuvântului pe care îl descrie:
+
+          | ὁ (masculin) | ἡ (feminin) | τό (neutru) |
+          | ἀγαθός | ἀγαθή | ἀγαθόν |
+          | ἅγιος | ἁγία | ἅγιον |
+          | μέγας | μεγάλη | μέγα |
+
+          ὁ ἄνθρωπος ἀγαθός ἐστιν = Omul este bun.
+
+          Între articol și substantiv, adjectivul spune „cel ...”: ὁ ἀγαθὸς ἄνθρωπος = omul cel bun (Matei 12:35).
+
+          τὸ πνεῦμα τὸ ἅγιον = Duhul Sfânt.
+    vocab: [ἀγαθός, ἅγιος, μέγας, ἄλλος, ἴδιος]
+    exercises:
+      - sentence:
+          gr: ὁ ἀγαθὸς ἄνθρωπος
+          ref: mt 12:35
+          ro: [omul cel bun, omul bun]
+          extra: [mare, sfânt]
+      - sentence:
+          gr: ἐκ Πνεύματος Ἁγίου
+          ref: mt 1:18
+          ro: [de la Duhul Sfânt, din Duhul Sfânt]
+          extra: [în, mare]
+      - sentence:
+          gr: εἰς τὰ ἴδια ἦλθεν
+          ref: jo 1:11
+          ro: [A venit la ai săi]
+          extra: [din, alții]
+      - mc:
+          q: Cum se spune „Duhul Sfânt”?
+          options: [τὸ πνεῦμα τὸ ἅγιον, τὸ πνεῦμα ὁ ἅγιος, τὸ πνεῦμα ἡ ἁγία]
+          answer: τὸ πνεῦμα τὸ ἅγιον
+          why: τὸ πνεῦμα e neutru, deci și adjectivul e la neutru, cu același articol τό. ἅγιος e masculin, ἁγία feminin, ἅγιον neutru.
+      - mc:
+          q: Completează „Casa este mare.”
+          gr: ἡ οἰκία ___ ἐστίν.
+          options: [μεγάλη, μέγας, μέγα]
+          answer: μεγάλη
+          why: 'ἡ οἰκία e feminin, deci și adjectivul e la feminin: μεγάλη. μέγας e masculin, μέγα neutru.'
+
+  - id: c10l6
+    title: Recapitulare
+    theory:
+      - title: Toate întrebările
+        body: |
+          Recapitularea aceasta amestecă întrebările de până acum:
+
+          | întrebarea | răspunsul |
+          | ποῦ πορεύεται; (Încotro merge?) | εἰς + acuzativ |
+          | τίς λέγει; (Cine spune?) | nominativul |
+          | τί ποιεῖς; (Ce faci?) | verbul: γράφω. |
+          | τίνος ἐστίν; (Al cui este?) | genitivul |
+    sentences: 6
+    sentence_kinds: [adj, eis]
+    exercises:
+      - whither: 2
+      - who: 2
+      - whatdo: 2
+      - whose: 2
+      - review: 9

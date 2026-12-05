@@ -150,7 +150,8 @@ def taught(code: str, lemma_key: str = "") -> bool:
     d = parse(code)
     if d["pos"] != "V":
         return True
-    if d.get("mood") == "I" and d.get("tense") == "P" and d.get("voice") == "A":
+    # prezentul indicativ activ (βλέπω) si al verbelor deponente (ἔρχομαι: forma de mediu, sens activ)
+    if d.get("mood") == "I" and d.get("tense") == "P" and d.get("voice") in ("A", "N", "D", "O"):
         return True
     return False
 

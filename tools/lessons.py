@@ -35,7 +35,8 @@ import yaml
 import morph as M
 import traps as T
 from greek import bare, nfc, pronounce, pronounce_word, pron_breakdown, pron_rules, is_greek_word, strip_punct, split_words
-from sentences import accent_sentence
+from sentences import accent_sentence, NUM_RO
+PIDX_RO = {("1", "S"): 0, ("2", "S"): 1, ("3", "S"): 2, ("1", "P"): 3, ("2", "P"): 4, ("3", "P"): 5}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
@@ -125,8 +126,11 @@ DECL_NAME = {"2": "declinarea a 2-a, ca λόγος", "2n": "declinarea a 2-a neu
              "1h": "declinarea 1, ca γραφή", "1a": "declinarea 1, ca ἡμέρα",
              "1ai": "declinarea 1, ca δόξα", "1m": "declinarea 1 masculină, ca προφήτης"}
 THIRD_DECL = {"G1135"}  # γυνή arata ca decl. 1, dar e decl. a 3-a (γυναικός)
-VERB_END = [("ουσιν", "3", "P"), ("ουσι", "3", "P"), ("ομεν", "1", "P"), ("ετε", "2", "P"),
-            ("εις", "2", "S"), ("ει", "3", "S"), ("ω", "1", "S")]
+# terminatiile prezentului (fara accente): intai cele lungi (ποιοῦμεν nu e „-ομεν”)
+VERB_END = [("ουσιν", "3", "P"), ("ωσιν", "3", "P"), ("ουσι", "3", "P"), ("ονται", "3", "P"),
+            ("ουμεν", "1", "P"), ("ωμεν", "1", "P"), ("ομεθα", "1", "P"), ("ομεν", "1", "P"),
+            ("ειτε", "2", "P"), ("εσθε", "2", "P"), ("ατε", "2", "P"), ("ετε", "2", "P"),
+            ("εται", "3", "S"), ("ομαι", "1", "S"), ("εις", "2", "S"), ("ει", "3", "S"), ("ω", "1", "S")]
 CASE_USE = {"N": "nominativul arată subiectul („cine?”)",
             "G": "genitivul arată posesia („al cui?”), ca „al cuvântului”",
             "D": "dativul arată cui i se dă ceva sau locul/mijlocul („cui?”, „în ce?”)",
@@ -159,6 +163,13 @@ def before_word(art):
     return nfc(unicodedata.normalize("NFD", art).replace("́", "̀"))
 
 
+
+def tile_word(token):
+    """Un cuvant din text pentru o placuta: fara punctuatie, dar cu apostroful elidarii (δι’)."""
+    w = strip_punct(token)
+    end = token.rstrip(".,;·:!?»”)]")
+    return w + "’" if w and end.endswith(("’", "ʼ")) and not w.endswith("’") else w
+
 class CompileError(Exception):
     pass
 
@@ -181,6 +192,8 @@ class Course:
         self.learned_iota = False
         self.learned_article = False  # ὁ, ἡ, τό predate toate trei
         self.learned_3sg = False      # persoana a 3-a (βλέπει, ἐσθίει): de aici propozitii „omul vede ...”
+        # gramatica predata pana acum (cheia `teaches:` din lectii): plural, persons, dative, genitive, adjectives
+        self.learned = set()
         self._asked = set()           # intrebarile cu poze deja puse in lectia curenta (fara dubluri)
         self.text_lessons = set()     # lectii cu un pasaj biblic: cuvintele lui sunt explicate in tabel
         self._bare_index = None
@@ -303,7 +316,10 @@ class Course:
 
     @staticmethod
     def _gwords(g):
-        return {w for w in re.split(r"[;,()\s/]+", g.lower()) if len(w) >= 3 and w not in ("care", "din", "pentru")}
+        # fara semne („cât? câți?” are aceleasi cuvinte ca „cât, câți”); „care” conteaza (ὅς / ὅστις)
+        # cuvintele mici care conteaza: „că” (ὅτι / γάρ), „în” (ἐν / εἰς), „cu” (μετά / σύν), „nu”, „și”, „ce”
+        return {w for w in re.findall(r"[\w-]+", g.lower())
+                if (len(w) >= 3 or w in ("că", "ce", "cu", "în", "nu", "și")) and w not in ("din", "pentru")}
 
     def pick_gloss(self, r, pool, answer, k):
         aw = self._gwords(answer)
@@ -429,6 +445,13 @@ class Course:
                     idx[bare(f)].add(lem)
             for txt, ks in self.d.lemma_by_text.items():
                 idx[bare(txt)].update(ks)
+            # formele facute dupa tipar de generatorul de propozitii (καλῶ nu apare in NT, iar fara
+            # semne s-ar confunda cu καλῷ, de la καλός)
+            sm = self.sentence_maker()
+            for k, v in list(sm.verbs.items()) + list(sm.nouns.items()):
+                for f in v["forms"].values():
+                    if f:
+                        idx[bare(f)].add(k)
             self._bare_index = idx
         return self._bare_index.get(bare(strip_punct(word)), set())
 
@@ -650,6 +673,10 @@ class Course:
         self.learned_iota = self.learned_iota or bool(l.get("teaches_iota"))
         self.learned_article = self.learned_article or bool(l.get("teaches_article"))
         self.learned_3sg = self.learned_3sg or bool(l.get("teaches_3sg"))
+        for t in l.get("teaches") or []:
+            if t not in ("plural", "persons", "dative", "genitive", "adjectives"):
+                raise CompileError(f"{where}: `teaches: {t}` necunoscut")
+            self.learned.add(t)
         ex += self.alphabet_exercises(where, new_letters, new_combos, l, u)
         if vocab and l.get("auto_vocab", True):
             ex += self.vocab_exercises(where, vocab, u, l)
@@ -682,7 +709,8 @@ class Course:
             n_sent = int(l.get("sentences", 6 if vocab else 3))
             if n_sent:
                 known = {k for k, _ in self.vocab_order}
-                ex += self.sentence_maker().make(where, known, set(vocab), n_sent)
+                ex += self.sentence_maker().make(where, known, set(vocab), n_sent,
+                                                 prefer=tuple(l.get("sentence_kinds") or ()))
         if l.get("practice"):
             ex += self.practice_exercises(where, int(l["practice"]), new_letters, new_combos, l)
         ex += text_ex
@@ -728,7 +756,7 @@ class Course:
             w = self.lemma_text(k)
             out.append(self.ex_gr_ro(where, w, set(), None, u) if i % 2 == 0 else self.ex_ro_gr(where, w, set(), None, u))
         if len(vocab) >= 3:
-            for chunk in [vocab[i:i + 5] for i in range(0, len(vocab), 5)]:
+            for chunk in [self.match_chunk(vocab[i:i + 5]) for i in range(0, len(vocab), 5)]:
                 if len(chunk) >= 3:
                     out.append(self.ex_match(where, [self.lemma_text(k) for k in chunk], set(), None, u))
         # de scris: doua cuvinte diferite, altele decat cele pe care lectia le cere deja la scris;
@@ -745,9 +773,14 @@ class Course:
         r.shuffle(names)
         cands = [k for k in common + names if bare(self.lemma_text(k)) not in typed]
         if u.get("typing", True) and cands:
-            out.append(self.ex_listen(where, self.lemma_text(cands[0]), set(), None, u))
-            if len(cands) > 1:
-                out.append(self.ex_type(where, self.lemma_text(cands[1]), set(), None, u))
+            heard = [k for k in cands if len(bare(self.lemma_text(k))) > 1][:1]  # ἤ nu are audio
+            if heard:
+                out.append(self.ex_listen(where, self.lemma_text(heard[0]), set(), None, u))
+            # nu „Scrie în greacă: dacă” cand stii doua cuvinte cu sensul acesta (εἰ, ἐάν)
+            learned = self.learned_keys()
+            clear = [k for k in cands if k not in heard and not any(o != k and self.same_meaning(k, o) for o in learned)]
+            if clear:
+                out.append(self.ex_type(where, self.lemma_text(clear[0]), set(), None, u))
         return out
 
     # ------------------------------------------------------------ alfabet: generare automata
@@ -957,6 +990,11 @@ class Course:
                     self.err("images-overlap", f"lema necunoscută: {w}")
             return out
         people, shows = keys(spec.get("oameni")), set()
+        # „Cine ești?” (poze cu cate un om, usor de deosebit), „Ce faci?” (poze cu verbe) si verbele
+        # care nu pot fi variante gresite (pe orice poza cineva vede; la masa poate si sta jos)
+        self._whoami_set = keys(spec.get("cine_esti"))
+        self._whatdo_set = keys(spec.get("ce_faci"))
+        self._always_true = keys(spec.get("mereu_adevarat"))
         for a, bs in (spec.get("se_vede") or {}).items():
             for ka in keys([a]):
                 for kb in keys(bs):
@@ -1015,17 +1053,21 @@ class Course:
                 out.append(self.ex_pic_choose(w, k, pool, greek_prompt=(i % 2 == 0)))
                 out.append(self.ex_pic_listen(w, k, pool))
             if self.d.pos(k) != "N":
+                if k in self._whatdo_set:  # „Ce faci?” cu poza verbului (din unitatea 8)
+                    out += self.whatdo_items(w, 1, focus={k}, only_focus=True)
                 continue
             if self.learned_article:  # ὁ / ἡ / τό: doar dupa ce s-au predat toate trei
                 ex = self.ex_pic_article(w, k)
                 if ex:
                     out.append(ex)
             # intrebarile unitatilor revin si cu cuvintele noi: pe rand „Da sau nu?” si „Ce este?”
-            # (una pe cuvant, ca lectia sa nu se lungeasca), iar la locuri si „Unde?”
-            qs = self.what_items(w, 1, focus={k}, only_focus=True) if i % 2 == 1 else []
+            # (una pe cuvant, ca lectia sa nu se lungeasca), iar la locuri si „Unde?” / „Încotro?”
+            qs = self.whoami_items(w, 1, focus={k}, only_focus=True) if k in self._whoami_set else []
+            qs = qs or (self.what_items(w, 1, focus={k}, only_focus=True) if i % 2 == 1 else [])
             out += qs or self.yes_no_items(w, 1, focus={k}, start_yes=(i // 2) % 2 == 0, only_focus=True)
             if "place" in (self.sentence_maker().nouns.get(k) or {}).get("tags", ()):
-                out += self.where_items(w, 1, focus={k}, only_focus=True)
+                qs = self.whither_items(w, 1, focus={k}, only_focus=True) if i % 2 == 0 else []
+                out += qs or self.where_items(w, 1, focus={k}, only_focus=True)
         return out
 
     def _pic_options(self, where, key, pool, n=4):
@@ -1232,6 +1274,423 @@ class Course:
                                    "audio": self.sentence_audio(answer), "img": self.image(p)}})
         return out
 
+    # ------------------------------------------------------------ intrebarile unitatilor 6-12
+    def _known_sm(self):
+        """Generatorul de propozitii si cuvintele lui deja predate: (sm, substantive, verbe)."""
+        sm = self.sentence_maker()
+        learned = set(self.learned_keys())
+        return (sm, {k: v for k, v in sm.nouns.items() if k in learned},
+                {k: v for k, v in sm.verbs.items() if k in learned})
+
+    @staticmethod
+    def _cap(s):
+        return s[:1].upper() + s[1:]
+
+    @staticmethod
+    def _gr(words):
+        return " ".join(accent_sentence(list(words)))
+
+    def _question(self, kind, gr, opts, why, fb_gr, fb_ro, img=None, lemma=None):
+        """Un exercitiu-intrebare cu variante grecesti; varianta buna e prima (aplicatia le amesteca)."""
+        out = {"k": kind, "t": "mc", "q": "Răspunde", "gr": gr, "opts": opts, "ans": 0, "greekOpts": True,
+               "audio": self.sentence_audio(gr.replace("\n", " ")), "why": why,
+               "fb": {"gr": fb_gr, "pron": pronounce(fb_gr), "mean": fb_ro, "audio": self.sentence_audio(fb_gr)}}
+        if img:
+            out["img"] = out["fb"]["img"] = img
+        if lemma:
+            out["lemma"] = lemma
+        return out
+
+    @staticmethod
+    def _focus_first(r, items, focus, only_focus):
+        """Combinatiile cu un cuvant al lectiei intai (sau doar ele), fiecare grup amestecat."""
+        focus = set(focus)
+        if only_focus:
+            items = [c for c in items if set(c) & focus]
+        items = list(items)
+        r.shuffle(items)
+        items.sort(key=lambda c: not (set(c) & focus))
+        return items
+
+    def _distinct(self, r, keys, avoid, k=2):
+        """Pana la k chei care nu se confunda nici cu `avoid`, nici intre ele (sens, poza)."""
+        pool = [x for x in keys if x not in avoid and not any(self.same_meaning(x, a) or self.same_scene(x, a) for a in avoid)]
+        r.shuffle(pool)
+        out = []
+        for x in pool:
+            if len(out) < k and not any(self.same_meaning(x, y) or self.same_scene(x, y) for y in out):
+                out.append(x)
+        return out
+
+    # --- „Încotro?” (unitatea 6): ποῦ πορεύεται ὁ Πέτρος; cu poza unui loc -> εἰς τὴν πόλιν
+    def can_ask_whither(self):
+        _, _, V = self._known_sm()
+        return self.knows("ποῦ", "εἰς") and any(v["to"] for v in V.values())
+
+    def whither_items(self, where, n, focus=(), only_focus=False):
+        if n <= 0 or not self.can_ask_whither():
+            return []
+        sm, N, V = self._known_sm()
+        r = self.rng(where, "whither")
+        verbs = [k for k, v in V.items() if v["to"] and v["forms"].get(("3", "S")) and v["ro"][2]]
+        places = [p for p, v in N.items() if v["to"] and self.image(p) and sm.phrase(p, "A", "S")]
+        subjects = [s for s, v in N.items() if {"person", "human"} <= v["tags"] and sm.phrase(s, "N", "S")]
+
+        def can_go(s, vk, p):
+            if V[vk]["to"] == "inside" and "inside" not in N[p]["tags"]:
+                return False
+            return s != p and bool(N[s]["tags"] & (N[p]["to_who"] or N[p]["who"]))
+        combos = self._focus_first(r, [(s, vk, p) for p in places for vk in verbs for s in subjects if can_go(s, vk, p)],
+                                   focus, only_focus)
+        out, used = [], {(a, b) for kind, a, b in self._asked if kind == "whither"}
+        en = self.knows("ἐν")
+        for varied in (True, False):
+            for s, vk, p in combos:
+                if len(out) >= n:
+                    break
+                if (s, p) in used or (varied and any(s == a or p == b for a, b in used)):
+                    continue
+                acc, dat = sm.phrase(p, "A", "S"), sm.phrase(p, "D", "S")
+                ans = self._gr(["εἰς"] + acc["gr"])
+                # capcana: acelasi loc cu ἐν + dativ („unde este”, nu „încotro merge”)
+                trap = self._gr(["ἐν"] + dat["gr"]) if en and dat and N[p]["in"] else None
+                wrong = self._distinct(r, [x for x in places if not self.shows(s, x)], [p], 1 if trap else 2)
+                if not wrong:
+                    continue
+                opts = [ans] + ([trap] if trap else []) + [self._gr(["εἰς"] + sm.phrase(x, "A", "S")["gr"]) for x in wrong]
+                f3, ro3 = V[vk]["forms"][("3", "S")], V[vk]["ro"][2]
+                subj = sm.phrase(s, "N", "S")
+                q = self._gr(["ποῦ", f3] + subj["gr"]) + ";"
+                used.add((s, p))
+                self._asked.add(("whither", s, p))
+                why = (f"ποῦ {f3} {' '.join(subj['gr'])}; = „Încotro {ro3} {subj['ro']}?” (ποῦ înseamnă „unde?” și „încotro?”). "
+                       f"Poza arată {self.with_article(p)} („{self.gloss(p)}”), deci: {ans} = „{N[p]['to']}”. "
+                       f"După εἰς, cuvântul stă la acuzativ: {self.lemma_text(p)} → {acc['gr'][-1]}.")
+                if trap:
+                    why += f" {trap} = „{N[p]['in']}”: arată unde este cineva, nu încotro merge."
+                out.append(self._question("pic_whither", q, opts, why, f"{q} {ans}.",
+                                          f"Încotro {ro3} {subj['ro']}? {self._cap(N[p]['to'])}.", img=self.image(p), lemma=p))
+        return out
+
+    # --- „Cine vorbește?” (unitatea 7): τῷ Πέτρῳ λέγει ὁ Ἰησοῦς. τίς λέγει; -> ὁ Ἰησοῦς (nominativul)
+    def can_ask_who(self):
+        return self.knows("τίς", "λέγω")
+
+    def who_items(self, where, n, focus=(), only_focus=False):
+        if n <= 0 or not self.can_ask_who():
+            return []
+        sm, N, V = self._known_sm()
+        r = self.rng(where, "who")
+        people = [k for k, v in N.items() if "person" in v["tags"] and sm.phrase(k, "N", "S")]
+        combos = []
+        for vk, v in V.items():
+            if not v["forms"].get(("3", "S")) or not v["ro"][2]:
+                continue
+            subs = [s for s in people if N[s]["tags"] & v["subj"]]
+            # cui? λέγει τῷ Πέτρῳ (nu „îi dă lui Petru” fara ce anume: δίδωμι cere si un complement)
+            if v["dat"] and not v["dat_obj"] and "dative" in self.learned:
+                combos += [(s, vk, t, "D") for s in subs for t in people if t != s and N[t]["gen"] and sm.phrase(t, "D", "S")]
+            if v["obj"]:  # pe cine? καλεῖ τὸν Πέτρον
+                # nu neutrele (τὸ τέκνον): acuzativul arata ca nominativul si n-ai sti cine face actiunea
+                combos += [(s, vk, o, "A") for s in subs for o in people
+                           if o != s and v["obj"] & N[o]["tags"] and sm.phrase(o, "A", "S")
+                           and sm.phrase(o, "A", "S")["gr"] != sm.phrase(o, "N", "S")["gr"]]
+        combos = self._focus_first(r, combos, focus, only_focus)
+        out, used = [], {(a, b) for kind, a, b in self._asked if kind == "who"}
+        for s, vk, o, case in combos:
+            if len(out) >= n:
+                break
+            if (s, vk) in used or any(s == a for a, _ in used):
+                continue
+            v = V[vk]
+            f3 = v["forms"][("3", "S")]
+            subj, obj = sm.phrase(s, "N", "S"), sm.phrase(o, case, "S")
+            third = self._distinct(r, [x for x in people if x not in (s, o)], [], 1)
+            opts = [self._gr(sm.phrase(x, "N", "S")["gr"]) for x in [s, o] + third]
+            order = len(out) % 3  # intai cu complementul la inceput: asa nu ghicesti dupa locul cuvintelor
+            parts = [obj["gr"], [f3], subj["gr"]] if order == 0 else [[f3], obj["gr"], subj["gr"]] if order == 1 else [subj["gr"], [f3], obj["gr"]]
+            sent = self._gr([w for p_ in parts for w in p_]) + "."
+            q = f"τίς {f3};"
+            if case == "D":
+                vro = v["dat"][2]
+                ro_sent = f"{subj['ro']} {vro} {N[o]['gen']}"
+                role = f"{' '.join(obj['gr'])} e la dativ (cui?)"
+            else:
+                vro = v["ro"][2]
+                ro_sent = sm.ro_clause(subj["ro"], vro, o, "S")
+                role = f"{' '.join(obj['gr'])} e la acuzativ (pe cine?)"
+            used.add((s, vk))
+            self._asked.add(("who", s, vk))
+            why = (f"τίς {f3}; = „Cine {v['ro'][2]}?”. Cine face acțiunea stă la nominativ: {opts[0]}; "
+                   f"{role}. Ordinea cuvintelor nu contează, terminațiile arată cine ce face. "
+                   f"Propoziția: „{self._cap(ro_sent)}.”")
+            out.append(self._question("q_who", f"{sent}\n{q}", opts, why, f"{sent} {q} {opts[0]}.",
+                                      f"{self._cap(ro_sent)}. Cine {v['ro'][2]}? {self._cap(subj['ro'])}."))
+        return out
+
+    # --- „Cine ești?” (unitatea 8): σὺ τίς εἶ; cu poza unui om -> γυνή εἰμι
+    def can_ask_whoami(self):
+        return "persons" in self.learned and self.knows("τίς", "εἰμί", "σύ")
+
+    def whoami_items(self, where, n, focus=(), only_focus=False):
+        if n <= 0 or not self.can_ask_whoami():
+            return []
+        sm, N, _ = self._known_sm()
+        r = self.rng(where, "whoami")
+        who = [k for k in N if k in self._whoami_set and self.image(k) and N[k]["one"]]
+        asked = self._focus_first(r, [(k,) for k in who], focus, only_focus)
+        out = []
+        for (k,) in asked:
+            if len(out) >= n:
+                break
+            if ("whoami", k, None) in self._asked:
+                continue
+            pool = [x for x in who if x != k and not self.shows(k, x) and not self.same_meaning(k, x)]
+            r.shuffle(pool)
+            wrong = []
+            for x in pool:
+                if len(wrong) < 2 and not any(self.same_meaning(x, y) for y in wrong):
+                    wrong.append(x)
+            if not wrong:
+                continue
+            self._asked.add(("whoami", k, None))
+            opts = [self._gr([self.lemma_text(x), "εἰμι"]) + "." for x in [k] + wrong]
+            q = "σὺ τίς εἶ;"
+            one = N[k]["one"]
+            why = (f"σὺ τίς εἶ; = „Tu cine ești?” (Ioan 1:19). În poză este {self.with_article(k)} („{self.gloss(k)}”), "
+                   f"deci răspunzi: {opts[0]} = „Sunt {one}.” εἰμί = (eu) sunt: terminația arată persoana, "
+                   f"așa că ἐγώ nu e nevoie.")
+            out.append(self._question("pic_whoami", q, opts, why, f"{q} {opts[0]}", f"Tu cine ești? Sunt {one}.",
+                                      img=self.image(k), lemma=k))
+        return out
+
+    # --- „Ce faci?” (unitatea 8): τί ποιεῖς; cu poza unei actiuni -> γράφω.
+    def can_ask_whatdo(self):
+        return "persons" in self.learned and self.knows("τίς", "ποιέω")
+
+    def whatdo_items(self, where, n, focus=(), only_focus=False):
+        if n <= 0 or not self.can_ask_whatdo():
+            return []
+        sm, _, V = self._known_sm()
+        r = self.rng(where, "whatdo")
+        verbs = [k for k in V if k in self._whatdo_set and self.image(k)]
+        asked = self._focus_first(r, [(k,) for k in verbs], focus, only_focus)
+        out = []
+        for (k,) in asked:
+            if len(out) >= n:
+                break
+            if ("whatdo", k, None) in self._asked:
+                continue
+            you = (len([a for a in self._asked if a[0] == "whatdo"]) % 2 == 0)  # pe rand: „ce faci?” / „ce face?”
+            p, q, q_ro = ((("1", "S"), "τί ποιεῖς;", "Ce faci?") if you else (("3", "S"), "τί ποιεῖ;", "Ce face?"))
+            pool = [x for x in verbs if x != k and x not in self._always_true and not self.same_meaning(x, k)
+                    and V[x]["forms"].get(p) and V[x]["ro"][PIDX_RO[p]]]
+            r.shuffle(pool)
+            wrong = pool[:2]
+            if not wrong or not V[k]["forms"].get(p) or not V[k]["ro"][PIDX_RO[p]]:
+                continue
+            self._asked.add(("whatdo", k, None))
+            opts = [V[x]["forms"][p] + "." for x in [k] + wrong]
+            ro = V[k]["ro"][PIDX_RO[p]]
+            why = (f"{q} = „{q_ro}” (de la ποιέω = a face). Poza arată pe cineva care {V[k]['ro'][2]}: "
+                   f"{opts[0]} = „{self._cap(ro)}.”" + (" La „eu”, terminația e -ω." if you and opts[0].endswith("ω.") else ""))
+            out.append(self._question("pic_whatdo", q, opts, why, f"{q} {opts[0]}", f"{q_ro} {self._cap(ro)}.",
+                                      img=self.image(k), lemma=k))
+        return out
+
+    # --- „Al cui?” (unitatea 9): ὁ Ἰωάννης βλέπει τὸν οἶκον τοῦ Πέτρου. τίνος ἐστὶν ὁ οἶκος; -> τοῦ Πέτρου
+    def can_ask_whose(self):
+        return "genitive" in self.learned and self.knows("τίς", "εἰμί")
+
+    def whose_items(self, where, n, focus=(), only_focus=False):
+        if n <= 0 or not self.can_ask_whose():
+            return []
+        sm, N, V = self._known_sm()
+        r = self.rng(where, "whose")
+        owners = [k for k, v in N.items() if "person" in v["tags"] and v["gen"] and sm.phrase(k, "G", "S")]
+        combos = []
+        for vk, v in V.items():
+            if not v["obj"] or not v["forms"].get(("3", "S")):
+                continue
+            objs = [o for o in N if "poss" in N[o]["tags"] and v["obj"] & N[o]["tags"] and sm.phrase(o, "A", "S")]
+            subs = [s for s in owners if N[s]["tags"] & v["subj"]]
+            combos += [(s, vk, o, w) for s in subs for o in objs for w in owners
+                       if len({s, o, w}) == 3 and sm.can_own(o, w)
+                       and "god" not in N[s]["tags"] & N[w]["tags"]]  # nu „Dumnezeu vede puterea Domnului”
+        combos = self._focus_first(r, combos, focus, only_focus)
+        out, used = [], {(a, b) for kind, a, b in self._asked if kind == "whose"}
+        for s, vk, o, w in combos:
+            if len(out) >= n:
+                break
+            if (o, w) in used or any(o == a for a, _ in used):
+                continue
+            v = V[vk]
+            subj, obj, own = sm.phrase(s, "N", "S"), sm.phrase(o, "A", "S"), sm.phrase(w, "G", "S")
+            nom = sm.phrase(o, "N", "S")
+            sent = self._gr(subj["gr"] + [v["forms"][("3", "S")]] + obj["gr"] + own["gr"]) + "."
+            q = self._gr(["τίνος", "ἐστιν"] + nom["gr"]) + ";"
+            holder = sm.phrase(s, "G", "S")
+            opts = [self._gr(own["gr"]), self._gr(sm.phrase(w, "N", "S")["gr"])]
+            if holder:
+                opts.append(self._gr(holder["gr"]))
+            al = "A" if N[o]["rg"] == "f" else "Al"
+            ro_sent = sm.ro_clause(subj["ro"], v["ro"][2], o, "S", gen=N[w]["gen"])
+            used.add((o, w))
+            self._asked.add(("whose", o, w))
+            why = (f"τίνος ἐστὶν {' '.join(nom['gr'])}; = „{al} cui este {N[o]['ro']}?” (τίνος = al cui?, genitivul lui τίς). "
+                   f"În propoziție, {opts[0]} stă la genitiv lângă {' '.join(obj['gr'])}: „{N[o]['ro']} {N[w]['gen']}”. "
+                   f"{' '.join(subj['gr'])} doar {v['ro'][2]}; nu e al lui. Propoziția: „{self._cap(ro_sent)}.”")
+            out.append(self._question("q_whose", f"{sent}\n{q}", opts, why, f"{sent} {q} {opts[0]}.",
+                                      f"{self._cap(ro_sent)}. {al} cui este {N[o]['ro']}? {al} {N[w]['gen']}."))
+        return out
+
+    # --- „Câți?” (unitatea 11): ἔχω δύο ἰχθύας καὶ πέντε ἄρτους. πόσους ἰχθύας ἔχω; -> δύο
+    HOWMANY = ("δύο", "τρεῖς", "πέντε", "δώδεκα")
+
+    def can_ask_howmany(self):
+        nums = [w for w in self.HOWMANY if self.knows(w)]
+        return len(nums) >= 3 and self.knows("πόσος", "ἔχω", "καί")
+
+    def _numeral(self, word, g):
+        """Numeralul la acuzativ plural (τρεῖς / τρία; celelalte nu se declina)."""
+        if word == "τρεῖς":
+            f = self.d.find_form(self.d.resolve(word), f"A-AP{g}") or self.d.find_form(self.d.resolve(word), f"A-NP{g}")
+            return grave_to_acute(f) if f else None
+        return word
+
+    def _poso(self, g):
+        """πόσους / πόσας / πόσα (acuzativ plural); in text πόσος e marcat Q-, nu A-."""
+        k = self.d.resolve("πόσος")
+        return self.d.find_form(k, f"Q-AP{g}") or self.d.find_form(k, f"A-AP{g}")
+
+    def howmany_items(self, where, n, focus=(), only_focus=False):
+        if n <= 0 or not self.can_ask_howmany():
+            return []
+        sm, N, V = self._known_sm()
+        r = self.rng(where, "howmany")
+        have = self.d.resolve("ἔχω")
+        nums = [w for w in self.HOWMANY if self.knows(w)]
+        pos_ = self.d.resolve("πόσος")
+        things = [k for k, v in N.items() if "object" in v["tags"] and v["many"] and not v["name"]
+                  and v["forms"].get(("A", "P")) and self._poso(v["g"])]
+        owners = [None] + [k for k, v in N.items() if {"person", "human"} <= v["tags"] and sm.phrase(k, "N", "S")]
+        combos = [(a, b, w) for a in things for b in things for w in owners if a != b and N[a]["ro"] != N[b]["ro"]]
+        combos = self._focus_first(r, combos, focus, only_focus)
+        out, used = [], {a for kind, a, _ in self._asked if kind == "howmany"}
+        for a, b, w in combos:
+            if len(out) >= n:
+                break
+            if a in used:
+                continue
+            na, nb = r.sample(nums, 2)
+            fa, fb_ = self._numeral(na, N[a]["g"]), self._numeral(nb, N[b]["g"])
+            third = [x for x in nums if x not in (na, nb)]
+            ft = self._numeral(third[0], N[a]["g"]) if third else None
+            if not fa or not fb_:
+                continue
+            verb = sm.verbs[have]["forms"][("1", "S") if w is None else ("3", "S")]
+            head = [verb] if w is None else sm.phrase(w, "N", "S")["gr"] + [verb]
+            sent = self._gr(head + [fa, N[a]["forms"][("A", "P")], "καί", fb_, N[b]["forms"][("A", "P")]]) + "."
+            pq = grave_to_acute(self._poso(N[a]["g"]))
+            q = self._gr([pq, N[a]["forms"][("A", "P")], verb] + ([] if w is None else sm.phrase(w, "N", "S")["gr"])) + ";"
+            opts = [fa, fb_] + ([ft] if ft else [])
+            rg = "m" if N[a]["rg"] == "m" else "f"
+            cat = "Câți" if rg == "m" else "Câte"
+            def n_ro(x, k):
+                return NUM_RO[x]["m" if N[k]["rg"] == "m" else "f"]
+            who_ro = "am" if w is None else f"are {N[w]['ro']}"
+            ro_sent = (f"{'Am' if w is None else self._cap(N[w]['ro']) + ' are'} {n_ro(na, a)} {N[a]['many']} "
+                       f"și {n_ro(nb, b)} {N[b]['many']}")
+            used.add(a)
+            self._asked.add(("howmany", a, None))
+            why = (f"{q} = „{cat} {N[a]['many']} {who_ro}?” ({pq} = câți?, de la πόσος). "
+                   f"În propoziție, {fa} stă lângă {N[a]['forms'][('A', 'P')]} ({N[a]['many']}), iar {fb_} lângă "
+                   f"{N[b]['forms'][('A', 'P')]} ({N[b]['many']}). Propoziția: „{ro_sent}.”")
+            out.append(self._question("q_howmany", f"{sent}\n{q}", opts, why, f"{sent} {q} {fa}.",
+                                      f"{ro_sent}. {cat} {N[a]['many']} {who_ro}? {self._cap(n_ro(na, a))}."))
+        return out
+
+    # --- „Când?” (unitatea 12): τότε ὁ Ἰησοῦς ἔρχεται εἰς τὴν πόλιν. πότε ἔρχεται; -> τότε
+    def _time_phrases(self):
+        out = [(["νῦν"], "acum"), (["τότε"], "atunci")]
+        out = [(w, ro) for w, ro in out if self.knows(w[0])]
+        if self.knows("ἐκεῖνος", "ἡμέρα", "ἐν"):
+            out.append((["ἐν", "ἐκείνῃ", "τῇ", "ἡμέρᾳ"], "în ziua aceea"))
+        if self.knows("ἐκεῖνος", "ὥρα", "ἐν"):
+            out.append((["ἐν", "ἐκείνῃ", "τῇ", "ὥρᾳ"], "în ceasul acela"))
+        return out
+
+    def can_ask_when(self):
+        return self.knows("πότε") and len(self._time_phrases()) >= 2 and self.can_ask_whither()
+
+    def when_items(self, where, n, focus=(), only_focus=False):
+        if n <= 0 or not self.can_ask_when():
+            return []
+        sm, N, V = self._known_sm()
+        r = self.rng(where, "when")
+        times = self._time_phrases()
+        verbs = [k for k, v in V.items() if v["to"] and v["forms"].get(("3", "S")) and v["ro"][2]]
+        places = [p for p, v in N.items() if v["to"] and sm.phrase(p, "A", "S")]
+        subjects = [s for s, v in N.items() if {"person", "human"} <= v["tags"] and sm.phrase(s, "N", "S")]
+        combos = [(s, vk, p) for s in subjects for vk in verbs for p in places
+                  if s != p and N[s]["tags"] & (N[p]["to_who"] or N[p]["who"])
+                  and (V[vk]["to"] != "inside" or "inside" in N[p]["tags"])]
+        combos = self._focus_first(r, combos, focus, only_focus)
+        out, used = [], {a for kind, a, _ in self._asked if kind == "when"}
+        for s, vk, p in combos:
+            if len(out) >= n:
+                break
+            if s in used:
+                continue
+            t_gr, t_ro = times[len(out) % len(times)]
+            other = [x for x in times if x[0] != t_gr]
+            v = V[vk]
+            f3 = v["forms"][("3", "S")]
+            subj, acc = sm.phrase(s, "N", "S"), sm.phrase(p, "A", "S")
+            place = ["εἰς"] + acc["gr"]
+            sent = self._gr(t_gr + subj["gr"] + [f3] + place) + "."
+            q = self._gr(["πότε", f3] + subj["gr"]) + ";"
+            ans = self._gr(t_gr)
+            o_time = r.choice(other)
+            o_gr = self._gr(o_time[0])
+            opts = [ans, self._gr(place), o_gr]
+            ro_sent = f"{t_ro} {subj['ro']} {v['ro'][2]} {N[p]['to']}"
+            used.add(s)
+            self._asked.add(("when", s, None))
+            why = (f"πότε {f3} {' '.join(subj['gr'])}; = „Când {v['ro'][2]} {subj['ro']}?”. Răspunsul spune timpul: "
+                   f"{ans} = „{t_ro}”. {opts[1]} răspunde la ποῦ; („încotro?”), iar {o_gr} = „{o_time[1]}” "
+                   f"nu e în propoziție. Propoziția: „{self._cap(ro_sent)}.”")
+            out.append(self._question("q_when", f"{sent}\n{q}", opts, why, f"{sent} {q} {ans}.",
+                                      f"{self._cap(ro_sent)}. Când {v['ro'][2]} {subj['ro']}? {self._cap(t_ro)}."))
+        return out
+
+    def _wrap(self, fn, where, arg, l, msg):
+        out = fn(where, int(arg), focus=self._focus(l))
+        if not out:
+            raise CompileError(f"{where}: {msg}")
+        return out
+
+    def ex_whither(self, where, arg, allow, l, u):
+        return self._wrap(self.whither_items, where, arg, l, "„Încotro?” are nevoie de ποῦ, εἰς, un verb de mers și locuri cu poze")
+
+    def ex_who(self, where, arg, allow, l, u):
+        return self._wrap(self.who_items, where, arg, l, "„Cine vorbește?” are nevoie de τίς, λέγω și de persoane învățate")
+
+    def ex_whoami(self, where, arg, allow, l, u):
+        return self._wrap(self.whoami_items, where, arg, l, "„Cine ești?” are nevoie de σύ, τίς, εἰμί (toate persoanele) și de poze cu oameni")
+
+    def ex_whatdo(self, where, arg, allow, l, u):
+        return self._wrap(self.whatdo_items, where, arg, l, "„Ce faci?” are nevoie de ποιέω, toate persoanele și verbe cu poze")
+
+    def ex_whose(self, where, arg, allow, l, u):
+        return self._wrap(self.whose_items, where, arg, l, "„Al cui?” are nevoie de genitiv (`teaches: [genitive]`), τίς, εἰμί")
+
+    def ex_howmany(self, where, arg, allow, l, u):
+        return self._wrap(self.howmany_items, where, arg, l, "„Câți?” are nevoie de πόσος, ἔχω, καί și de cel puțin trei numerale")
+
+    def ex_when(self, where, arg, allow, l, u):
+        return self._wrap(self.when_items, where, arg, l, "„Când?” are nevoie de πότε și de cel puțin două răspunsuri de timp")
+
     def _focus(self, l):
         return {self.d.resolve(nfc(str(w))) for w in (l or {}).get("vocab", []) or []} - {None}
 
@@ -1270,7 +1729,7 @@ class Course:
                     out.append(self.ex_pic_choose(wh, k, pool, greek_prompt=True))
                     continue
             out.append(self.ex_ro_gr(wh, w, set(), None, u) if i % 3 == 1 else self.ex_gr_ro(wh, w, set(), None, u))
-        rest = words[int(arg):] or words
+        rest = self.match_chunk(words[int(arg):] or words)
         if len(rest) >= 3:
             out.append(self.ex_match(where + " rm", [self.lemma_text(k) for k in rest[:5]], set(), None, u))
         return out
@@ -1382,6 +1841,18 @@ class Course:
         return {"k": "ro_gr", "t": "mc", "q": f"Cum se spune în greacă „{self.gloss(key)}”?", "opts": opts,
                 "greekOpts": True, "ans": 0, "lemma": key,
                 "why": f"„{self.gloss(key)}” = {w} (se citește „{pronounce_word(w)}”)."}
+
+    def match_chunk(self, keys):
+        """Cuvintele pentru „potrivește perechile”, fara doua sensuri cu un cuvant comun
+        („trup” si „carne, trup”): altfel perechile s-ar putea potrivi in doua feluri."""
+        out, seen = [], set()
+        for k in keys:
+            ws = self._gwords(self.gloss(k))
+            if ws & seen:
+                continue
+            out.append(k)
+            seen |= ws
+        return out
 
     def ex_match(self, where, words, allow, l, u):
         pairs = []
@@ -1610,8 +2081,8 @@ class Course:
                 "answers": [a.split() for a in answers], "why": why.strip()}
         if direction == "ro_gr":
             item["greekTokens"] = True
-            item["tokens"] = [strip_punct(t) for t in split_words(gr)] + [nfc(x) for x in extra]
-            item["answers"] = [[strip_punct(t) for t in split_words(gr)]]
+            item["tokens"] = [tile_word(t) for t in split_words(gr)] + [nfc(x) for x in extra]
+            item["answers"] = [[tile_word(t) for t in split_words(gr)]]
         audio = self.add_audio(f"sent_{hashlib.sha1(gr.encode()).hexdigest()[:10]}.ogg", gr)
         if ref:
             item["audio"] = audio
@@ -1619,7 +2090,7 @@ class Course:
         ro_text = " ".join(arg["ro"][0]) if not isinstance(arg["ro"][0], str) else arg["ro"][0]
         item["fb"] = {"gr": gr, "pron": pronounce(gr), "mean": ro_text, "audio": audio}
         # aceeasi propozitie si ca „Ce auzi? Construiește propoziția”
-        words = [strip_punct(t) for t in split_words(gr)]
+        words = [tile_word(t) for t in split_words(gr)]
         extra = self._listen_extra(where, words, ref)
         heard = {"k": "listen_build", "t": "bank", "dir": "ro_gr", "ref": ref or "", "audio": audio,
                  "q": "Ce auzi? Construiește propoziția", "gr": "", "tokens": words + extra, "greekTokens": True,

@@ -1,89 +1,167 @@
 # Cuvintele folosite in propozitiile generate automat (tools/sentences.py).
 #
 # Pentru fiecare substantiv:
-#   ro: forma romaneasca cu articol („casa”, „pâinea”), folosita ca subiect sau complement
-#   in: cum se spune „ἐν + cuvantul” („în casă”, „pe munte”); doar pentru locuri
+#   ro:   forma romaneasca cu articol („casa”, „pâinea”), folosita ca subiect sau complement
+#   pl:   pluralul cu articol („casele”)                 – pentru propozitiile cu plural (unitatea 7)
+#   gen:  „al cui?” / „cui?” fara „al” („fratelui”, „lui Petru”) – genitiv si dativ (unitatile 7, 9)
+#   rg:   genul in romana (m, f, n), pentru acord: „o pâine”, „doi pești”, „casa este mare”
+#   one / many: fara articol („pâine” / „pâini”), dupa numerale si dupa „pe” („îl văd pe frate”)
+#   pe:   (optional) ce urmeaza dupa „pe” cand nu e `one` („pe marele preot”)
+#   in:   „ἐν + cuvantul” („în casă”, „pe munte”); doar pentru locuri
+#   to:   „εἰς + cuvantul” („în cetate”, „la mare”); implicit ca `in`; `null` = nu e o destinatie
+#   from: „ἐκ / ἀπό + cuvantul” („din casă”, „de pe munte”)
+#   forms: (optional) formele de singular scrise ca in lectie, cand textul le scrie altfel (Ἰωάννου, nu Ἰωάνου)
+#   name: false = cuvant cu majuscula care se poarta ca un substantiv obisnuit (ὁ Ἰουδαῖος, οἱ Ἰουδαῖοι)
 #   tags: ce fel de cuvant e, ca propozitiile sa aiba sens:
-#     person  – poate face actiuni (omul vede, Petru are)
-#     seen    – se poate vedea (văd marea)
-#     object  – se poate tine / avea / lua (am cartea)
-#     food    – se mananca;  drink – se bea;  heard – se aude
-#     place   – loc in care poti fi („în casă”); are nevoie de `in`
-#     fish, boat, heaven – pentru locurile care primesc doar anumite lucruri (vezi `who`)
+#     person  – poate face actiuni (omul vede, Petru are);  god – Dumnezeu, Domnul
 #     human   – om obisnuit (mananca, bea, ia, umbla); Dumnezeu, Domnul si ingerii doar vad si aud
-#   who: la locuri, ce poate fi acolo (etichete); implicit [human]. Ca sa nu iasa
-#        „Pâinea este în mare”: in mare e doar pestele (fish) si corabia (boat).
+#     seen    – se poate vedea (văd marea);  object – se poate tine / avea / lua (am cartea)
+#     had     – doar se are (am credința);  taken – doar se ia (iau crucea), nu sta „în casă”
+#     food    – se mananca;  drink – se bea;  heard – se aude;  said – se spune (spun adevărul)
+#     place   – loc in care poti fi („în casă”); are nevoie de `in`;  inside – are un „înăuntru” (ἐκ, εἰσέρχομαι)
+#     poss    – poate fi „al cuiva” (casa fratelui); `of` spune al cui poate fi (etichete), implicit al oricui
+#     fish, boat, heaven – pentru locurile care primesc doar anumite lucruri (vezi `who`)
+#     body, written, sent, sought, known, believed, work, holy, big, thrown, given – complementele unor verbe / adjective
+#     abstract – nu e un lucru care sa stea undeva (credința): nu intra in „... este în casă”
+#   who:    la locuri, ce poate fi acolo (etichete); implicit [human]. Ca sa nu iasa „Pâinea este în mare”.
+#   to_who: cine poate merge acolo (implicit ca `who`): la mare poti merge, chiar daca nu stai „în mare”.
 # Un cuvant intra in propozitii doar dupa ce a fost predat (vocab: dintr-o lectie).
 
 nouns:
   # nume (fara articol in greaca)
-  Ἰησοῦς: {ro: Isus, tags: [person, human]}
-  Πέτρος: {ro: Petru, tags: [person, human]}
-  Παῦλος: {ro: Pavel, tags: [person, human]}
-  Ἰωάννης: {ro: Ioan, tags: [person, human]}
+  Ἰησοῦς: {ro: Isus, gen: lui Isus, rg: m, tags: [person, human, sought, known, believed]}
+  Πέτρος: {ro: Petru, gen: lui Petru, rg: m, tags: [person, human]}
+  Παῦλος: {ro: Pavel, gen: lui Pavel, rg: m, tags: [person, human]}
+  Ἰωάννης: {ro: Ioan, gen: lui Ioan, rg: m, tags: [person, human], forms: {G: Ἰωάννου, D: Ἰωάννῃ, A: Ἰωάννην}}
   # oameni
-  θεός: {ro: Dumnezeu, tags: [person]}
-  κύριος: {ro: Domnul, tags: [person]}
-  ἄνθρωπος: {ro: omul, tags: [person, human, seen]}
-  ἀδελφός: {ro: fratele, tags: [person, human, seen]}
-  υἱός: {ro: fiul, tags: [person, human, seen]}
-  ἄγγελος: {ro: îngerul, tags: [person, seen, heaven]}
-  δοῦλος: {ro: robul, tags: [person, human, seen]}
-  μαθητής: {ro: ucenicul, tags: [person, human, seen]}
-  προφήτης: {ro: proorocul, tags: [person, human, seen]}
-  πατήρ: {ro: tatăl, tags: [person, human, seen]}
-  τέκνον: {ro: copilul, tags: [person, human, seen]}
-  ἀνήρ: {ro: bărbatul, tags: [person, human, seen]}
-  γυνή: {ro: femeia, tags: [person, human, seen]}
-  βασιλεύς: {ro: împăratul, tags: [person, human, seen]}
-  ὄχλος: {ro: mulțimea, tags: [seen]}
+  θεός: {ro: Dumnezeu, one: Dumnezeu, gen: lui Dumnezeu, rg: m, tags: [person, god, known, believed]}
+  κύριος: {ro: Domnul, one: Domnul, gen: Domnului, rg: m, tags: [person, god, known, believed]}
+  ἄνθρωπος: {ro: omul, pl: oamenii, gen: omului, rg: m, one: om, many: oameni, tags: [person, human, seen]}
+  ἀδελφός: {ro: fratele, pl: frații, gen: fratelui, rg: m, one: frate, many: frați, tags: [person, human, seen]}
+  υἱός: {ro: fiul, pl: fiii, gen: fiului, rg: m, one: fiu, many: fii, tags: [person, human, seen, sent, believed]}
+  ἄγγελος: {ro: îngerul, pl: îngerii, gen: îngerului, rg: m, one: înger, many: îngeri, tags: [person, seen, heaven, holy]}
+  δοῦλος: {ro: robul, pl: robii, gen: robului, rg: m, one: rob, many: robi, tags: [person, human, seen, sent]}
+  μαθητής: {ro: ucenicul, pl: ucenicii, gen: ucenicului, rg: m, one: ucenic, many: ucenici, tags: [person, human, seen, sent]}
+  προφήτης: {ro: prorocul, pl: prorocii, gen: prorocului, rg: m, one: proroc, many: proroci, tags: [person, human, seen, sent]}
+  πατήρ: {ro: tatăl, pl: tații, gen: tatălui, rg: m, one: tată, many: tați, tags: [person, human, seen]}
+  τέκνον: {ro: copilul, pl: copiii, gen: copilului, rg: m, one: copil, many: copii, tags: [person, human, seen]}
+  ἀνήρ: {ro: bărbatul, pl: bărbații, gen: bărbatului, rg: m, one: bărbat, many: bărbați, tags: [person, human, seen]}
+  γυνή: {ro: femeia, pl: femeile, gen: femeii, rg: f, one: femeie, many: femei, tags: [person, human, seen]}
+  βασιλεύς: {ro: împăratul, pl: împărații, gen: împăratului, rg: m, one: împărat, many: împărați, tags: [person, human, seen]}
+  ἀρχιερεύς: {ro: marele preot, pl: marii preoți, gen: marelui preot, rg: m, one: mare preot, pe: marele preot, tags: [person, human, seen]}
+  Ἰουδαῖος: {ro: iudeul, pl: iudeii, gen: iudeului, rg: m, one: iudeu, many: iudei, name: false, tags: [person, human, seen]}
+  ὄχλος: {ro: mulțimea, pl: mulțimile, gen: mulțimii, rg: f, tags: [seen]}
+  λαός: {ro: poporul, pl: popoarele, gen: poporului, rg: n, tags: [seen]}
+  # corpul
+  κεφαλή: {ro: capul, pl: capetele, gen: capului, rg: n, one: cap, many: capete, tags: [seen, body, poss], of: [human]}
+  ὀφθαλμός: {ro: ochiul, pl: ochii, gen: ochiului, rg: m, one: ochi, many: ochi, tags: [seen, body, poss], of: [human]}
+  στόμα: {ro: gura, pl: gurile, gen: gurii, rg: f, one: gură, many: guri, tags: [seen, body, poss], of: [human]}
+  χείρ: {ro: mâna, pl: mâinile, gen: mâinii, rg: f, one: mână, many: mâini, tags: [seen, body, poss], of: [person]}
+  πούς: {ro: piciorul, pl: picioarele, gen: piciorului, rg: n, one: picior, many: picioare, tags: [seen, body, poss], of: [human]}
+  καρδία: {ro: inima, pl: inimile, gen: inimii, rg: f, one: inimă, many: inimi, tags: [body, poss], of: [person]}
+  σῶμα: {ro: trupul, pl: trupurile, gen: trupului, rg: n, one: trup, many: trupuri, tags: [seen, body, poss], of: [human]}
   # lucruri si locuri
-  λόγος: {ro: cuvântul, tags: [heard]}
-  φωνή: {ro: glasul, tags: [heard]}
-  οὐρανός: {ro: cerul, in: în cer, tags: [seen, place], who: [heaven]}
-  γῆ: {ro: pământul, tags: [seen]}
-  κόσμος: {ro: lumea, tags: [seen]}
-  οἶκος: {ro: casa, in: în casă, tags: [seen, place], who: [human, object, food, drink]}
-  οἰκία: {ro: casa, in: în casă, tags: [seen, place], who: [human, object, food, drink]}
-  ὁδός: {ro: drumul, in: pe drum, tags: [seen, place]}
-  πόλις: {ro: cetatea, in: în cetate, tags: [seen, place]}
-  ἔργον: {ro: lucrul, tags: [seen]}
-  φῶς: {ro: lumina, tags: [seen]}
-  θάλασσα: {ro: marea, in: în mare, tags: [seen, place], who: [fish, boat]}
-  ὄρος: {ro: muntele, in: pe munte, tags: [seen, place]}
-  ὕδωρ: {ro: apa, tags: [seen, drink]}
-  δένδρον: {ro: copacul, tags: [seen]}
-  λίθος: {ro: piatra, tags: [seen, object]}
-  ἀγρός: {ro: câmpul, in: în câmp, tags: [seen, place]}
-  πῦρ: {ro: focul, tags: [seen]}
-  ἥλιος: {ro: soarele, tags: [seen]}
-  σελήνη: {ro: luna, tags: [seen]}
-  ἀστήρ: {ro: steaua, tags: [seen]}
-  θύρα: {ro: ușa, tags: [seen]}
-  τράπεζα: {ro: masa, tags: [seen]}
-  ἄρτος: {ro: pâinea, tags: [seen, object, food]}
-  οἶνος: {ro: vinul, tags: [seen, drink]}
-  ποτήριον: {ro: paharul, tags: [seen, object]}
-  λύχνος: {ro: candela, tags: [seen, object]}
-  ἱμάτιον: {ro: haina, tags: [seen, object]}
-  βιβλίον: {ro: cartea, tags: [seen, object]}
-  ἰχθύς: {ro: peștele, tags: [seen, object, food, fish]}
-  πλοῖον: {ro: corabia, in: în corabie, tags: [seen, place, boat], who: [human, fish]}
-  πρόβατον: {ro: oaia, tags: [seen]}
-  περιστερά: {ro: porumbelul, tags: [seen]}
-  ναός: {ro: templul, in: în templu, tags: [seen, place]}
-  σταυρός: {ro: crucea, tags: [seen]}
+  λόγος: {ro: cuvântul, pl: cuvintele, gen: cuvântului, rg: n, one: cuvânt, many: cuvinte, tags: [heard, said, poss]}
+  φωνή: {ro: glasul, pl: glasurile, gen: glasului, rg: n, one: glas, many: glasuri, tags: [heard, poss]}
+  οὐρανός: {ro: cerul, pl: cerurile, gen: cerului, rg: n, in: în cer, to: în cer, from: din cer, tags: [seen, place], who: [heaven], to_who: [heaven]}
+  γῆ: {ro: pământul, gen: pământului, rg: n, tags: [seen]}
+  κόσμος: {ro: lumea, gen: lumii, rg: f, tags: [seen]}
+  οἶκος: {ro: casa, pl: casele, gen: casei, rg: f, one: casă, many: case, in: în casă, to: în casă, from: din casă, tags: [seen, place, inside, poss, big], who: [human, object, food, drink]}
+  οἰκία: {ro: casa, pl: casele, gen: casei, rg: f, one: casă, many: case, in: în casă, to: în casă, from: din casă, tags: [seen, place, inside, poss, big], who: [human, object, food, drink]}
+  ὁδός: {ro: drumul, pl: drumurile, gen: drumului, rg: n, one: drum, many: drumuri, in: pe drum, to: null, tags: [seen, place]}
+  πόλις: {ro: cetatea, pl: cetățile, gen: cetății, rg: f, one: cetate, many: cetăți, in: în cetate, to: în cetate, from: din cetate, tags: [seen, place, inside, holy, big]}
+  ναός: {ro: templul, pl: templele, gen: templului, rg: n, one: templu, many: temple, in: în templu, to: în templu, from: din templu, tags: [seen, place, inside, holy, big]}
+  ἀγρός: {ro: câmpul, pl: câmpurile, gen: câmpului, rg: n, one: câmp, many: câmpuri, in: în câmp, to: la câmp, from: de la câmp, tags: [seen, place]}
+  ἔργον: {ro: lucrarea, pl: lucrările, gen: lucrării, rg: f, one: lucrare, many: lucrări, tags: [seen, poss, work]}
+  φῶς: {ro: lumina, gen: luminii, rg: f, tags: [seen]}
+  θάλασσα: {ro: marea, pl: mările, gen: mării, rg: f, in: în mare, to: la mare, from: de la mare, tags: [seen, place], who: [fish, boat], to_who: [human]}
+  ὄρος: {ro: muntele, pl: munții, gen: muntelui, rg: m, one: munte, many: munți, in: pe munte, to: pe munte, from: de pe munte, tags: [seen, place, holy, big]}
+  ὕδωρ: {ro: apa, pl: apele, gen: apei, rg: f, tags: [seen, drink, given]}
+  δένδρον: {ro: copacul, pl: copacii, gen: copacului, rg: m, one: copac, many: copaci, tags: [seen]}
+  λίθος: {ro: piatra, pl: pietrele, gen: pietrei, rg: f, one: piatră, many: pietre, tags: [seen, object, big, thrown]}
+  πῦρ: {ro: focul, gen: focului, rg: n, tags: [seen]}
+  ἥλιος: {ro: soarele, gen: soarelui, rg: m, tags: [seen]}
+  σελήνη: {ro: luna, gen: lunii, rg: f, tags: [seen]}
+  ἀστήρ: {ro: steaua, pl: stelele, gen: stelei, rg: f, one: stea, many: stele, tags: [seen]}
+  θύρα: {ro: ușa, pl: ușile, gen: ușii, rg: f, one: ușă, many: uși, tags: [seen]}
+  τράπεζα: {ro: masa, pl: mesele, gen: mesei, rg: f, one: masă, many: mese, tags: [seen]}
+  ἄρτος: {ro: pâinea, pl: pâinile, gen: pâinii, rg: f, one: pâine, many: pâini, tags: [seen, object, food, thrown, given]}
+  οἶνος: {ro: vinul, gen: vinului, rg: n, tags: [seen, drink]}
+  ποτήριον: {ro: paharul, pl: paharele, gen: paharului, rg: n, one: pahar, many: pahare, tags: [seen, object, given]}
+  λύχνος: {ro: candela, pl: candelele, gen: candelei, rg: f, one: candelă, many: candele, tags: [seen, object, given]}
+  ἱμάτιον: {ro: haina, pl: hainele, gen: hainei, rg: f, one: haină, many: haine, tags: [seen, object, poss, thrown, given], of: [human]}
+  βιβλίον: {ro: cartea, pl: cărțile, gen: cărții, rg: f, one: carte, many: cărți, tags: [seen, object, poss, written, given], of: [human]}
+  ἰχθύς: {ro: peștele, pl: peștii, gen: peștelui, rg: m, one: pește, many: pești, tags: [seen, object, food, fish, given]}
+  πλοῖον: {ro: corabia, pl: corăbiile, gen: corăbiei, rg: f, one: corabie, many: corăbii, in: în corabie, to: în corabie, from: din corabie, tags: [seen, place, boat, inside], who: [human, fish], to_who: [human]}
+  πρόβατον: {ro: oaia, pl: oile, gen: oii, rg: f, one: oaie, many: oi, tags: [seen, object, sought, given]}
+  περιστερά: {ro: porumbelul, pl: porumbeii, gen: porumbelului, rg: m, one: porumbel, many: porumbei, tags: [seen]}
+  σταυρός: {ro: crucea, pl: crucile, gen: crucii, rg: f, one: cruce, many: cruci, tags: [seen, taken, poss], of: [human]}
+  # cuvinte fara poza (unitatile 9-10)
+  βασιλεία: {ro: împărăția, gen: împărăției, rg: f, tags: [seen, sought, poss], of: [god]}
+  δόξα: {ro: slava, gen: slavei, rg: f, tags: [seen, sought, poss], of: [god]}
+  ὄνομα: {ro: numele, gen: numelui, rg: n, tags: [heard, known, poss, holy]}
+  ἐκκλησία: {ro: biserica, gen: bisericii, rg: f, tags: [seen, poss], of: [god]}
+  πνεῦμα: {ro: duhul, gen: duhului, rg: n, tags: [poss, holy, abstract], of: [god]}
+  δύναμις: {ro: puterea, gen: puterii, rg: f, tags: [seen, poss], of: [god]}
+  ἐξουσία: {ro: stăpânirea, gen: stăpânirii, rg: f, tags: [had, abstract]}
+  νόμος: {ro: legea, gen: legii, rg: f, tags: [heard, known, poss, holy], of: [god]}
+  ἀλήθεια: {ro: adevărul, gen: adevărului, rg: n, tags: [known, said, sought]}
+  πίστις: {ro: credința, gen: credinței, rg: f, tags: [had, abstract]}
 
-# Verbele: forma la persoana 1 („văd”) si 3 („vede”) singular, ce fel de complement cer.
-# `obj`: eticheta complementului (vezi mai sus); `place: true` = „verb + ἐν + loc”;
-# `subj`: cine poate fi subiect (implicit `person`).
+# Verbele: `ro` = cele sase forme la prezent (eu, tu, el/ea, noi, voi, ei/ele).
+#   obj: eticheta complementului (vezi mai sus; poate fi si o lista);  place: true = „verb + ἐν + loc”;  intr: true = merge si singur
+#   to: true = „verb + εἰς + loc” (încotro?); `inside` doar spre locuri cu „înăuntru”
+#   from: ἐκ / ἀπό = „verb + ἐκ / ἀπό + loc” (de unde?)
+#   dat: formele cu „cui?” („îi spune”) – propozitiile cu dativ (λέγει τῷ Πέτρῳ);  dat_obj: si un complement
+#   eis: „verb + εἰς + cineva” (πιστεύω εἰς τὸν κύριον)
+#   subj: cine poate fi subiect (implicit `person`)
 verbs:
-  βλέπω: {ro1: văd, ro3: vede, obj: seen}
-  ἔχω: {ro1: am, ro3: are, obj: object, subj: [human]}
-  ἀκούω: {ro1: aud, ro3: aude, obj: heard}
-  πίνω: {ro1: beau, ro3: bea, obj: drink, subj: [human]}
-  ἐσθίω: {ro1: mănânc, ro3: mănâncă, obj: food, subj: [human]}
-  λαμβάνω: {ro1: iau, ro3: ia, obj: object, subj: [human]}
-  περιπατέω: {ro3: umblă, place: true, subj: [human]}
-  κάθημαι: {ro3: șade, place: true, subj: [human]}
-  εἰμί: {ro3: este, place: true, subj: [human]}
+  βλέπω: {ro: [văd, vezi, vede, vedem, vedeți, văd], obj: seen}
+  ἔχω: {ro: [am, ai, are, avem, aveți, au], obj: [object, had], subj: [human]}
+  ἀκούω: {ro: [aud, auzi, aude, auzim, auziți, aud], obj: heard}
+  πίνω: {ro: [beau, bei, bea, bem, beți, beau], obj: drink, subj: [human]}
+  ἐσθίω: {ro: [mănânc, mănânci, mănâncă, mâncăm, mâncați, mănâncă], obj: food, subj: [human]}
+  λαμβάνω: {ro: [iau, iei, ia, luăm, luați, iau], obj: [object, taken], subj: [human]}
+  εἰμί: {ro: [sunt, ești, este, suntem, sunteți, sunt], place: true, subj: [human]}
+  # unitatea 6: drumuri
+  περιπατέω: {ro: [umblu, umbli, umblă, umblăm, umblați, umblă], place: true, intr: true, subj: [human]}
+  κάθημαι: {ro: [șed, șezi, șade, ședem, ședeți, șed], place: true, intr: true, subj: [human]}
+  μένω: {ro: [rămân, rămâi, rămâne, rămânem, rămâneți, rămân], place: true, subj: [human]}
+  ἔρχομαι: {ro: [vin, vii, vine, venim, veniți, vin], to: true, from: ἀπό, intr: true, subj: [human]}
+  πορεύομαι: {ro: [merg, mergi, merge, mergem, mergeți, merg], to: true, subj: [human]}
+  εἰσέρχομαι: {ro: [intru, intri, intră, intrăm, intrați, intră], to: inside, subj: [human]}
+  ἐξέρχομαι: {ro: [ies, ieși, iese, ieșim, ieșiți, ies], from: ἐκ, subj: [human]}
+  ἀπέρχομαι: {ro: [plec, pleci, pleacă, plecăm, plecați, pleacă], from: ἀπό, subj: [human]}
+  βάλλω: {ro: [arunc, arunci, aruncă, aruncăm, aruncați, aruncă], obj: thrown, subj: [human]}
+  # unitatea 7: vorbirea
+  λέγω: {ro: [spun, spui, spune, spunem, spuneți, spun], obj: said,
+         dat: [îi spun, îi spui, îi spune, îi spunem, îi spuneți, îi spun]}
+  λαλέω: {ro: [vorbesc, vorbești, vorbește, vorbim, vorbiți, vorbesc], intr: true,
+          dat: [îi vorbesc, îi vorbești, îi vorbește, îi vorbim, îi vorbiți, îi vorbesc]}
+  ἀποκρίνομαι: {ro: [răspund, răspunzi, răspunde, răspundem, răspundeți, răspund],
+                dat: [îi răspund, îi răspunzi, îi răspunde, îi răspundem, îi răspundeți, îi răspund]}
+  γράφω: {ro: [scriu, scrii, scrie, scriem, scrieți, scriu], obj: written, subj: [human],
+          dat: [îi scriu, îi scrii, îi scrie, îi scriem, îi scrieți, îi scriu]}
+  δίδωμι: {ro: [dau, dai, dă, dăm, dați, dau], subj: [person], dat_obj: given,
+           dat: [îi dau, îi dai, îi dă, îi dăm, îi dați, îi dau]}
+  κλαίω: {ro: [plâng, plângi, plânge, plângem, plângeți, plâng], intr: true, subj: [human]}
+  καλέω: {ro: [chem, chemi, cheamă, chemăm, chemați, cheamă], obj: sent}
+  # unitatea 8: ce faci?
+  ποιέω: {ro: [fac, faci, face, facem, faceți, fac], obj: work}
+  ζητέω: {ro: [caut, cauți, caută, căutăm, căutați, caută], obj: sought, subj: [human]}
+  εὑρίσκω: {ro: [găsesc, găsești, găsește, găsim, găsiți, găsesc], obj: sought, subj: [human]}
+  ἀποστέλλω: {ro: [trimit, trimiți, trimite, trimitem, trimiteți, trimit], obj: sent}
+  # unitatea 10: credință și viață
+  πιστεύω: {ro: [cred, crezi, crede, credem, credeți, cred], intr: true, eis: believed}
+  ἀγαπάω: {ro: [iubesc, iubești, iubește, iubim, iubiți, iubesc], obj: person}
+  γινώσκω: {ro: [cunosc, cunoști, cunoaște, cunoaștem, cunoașteți, cunosc], obj: known}
+  ζάω: {ro: [trăiesc, trăiești, trăiește, trăim, trăiți, trăiesc], intr: true, subj: [human]}
+  ἀποθνήσκω: {ro: [mor, mori, moare, murim, muriți, mor], intr: true, subj: [human]}
+
+# Adjectivele (unitatea 10): `ro` = [masculin, feminin, masculin plural, feminin plural];
+# `with` = etichetele substantivelor pe care le pot descrie.
+adjectives:
+  ἀγαθός: {ro: [bun, bună, buni, bune], with: [human, food, work]}
+  ἅγιος: {ro: [sfânt, sfântă, sfinți, sfinte], with: [holy]}
+  μέγας: {ro: [mare, mare, mari, mari], with: [big]}
+  νεκρός: {ro: [mort, moartă, morți, moarte], with: [human]}

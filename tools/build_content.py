@@ -13,6 +13,12 @@ import sqlite3
 import sys
 from collections import Counter
 
+# ordinea seturilor de cuvinte depinde de PYTHONHASHSEED; fara el fixat, fiecare rulare alege
+# alte propozitii si cere alt audio. Repornim scriptul cu seed-ul fixat.
+if os.environ.get("PYTHONHASHSEED") != "0":
+    import subprocess
+    sys.exit(subprocess.run([sys.executable, *sys.argv], env={**os.environ, "PYTHONHASHSEED": "0"}).returncode)
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from greek import pronounce_word, nfc, tts_respell, strip_punct  # noqa: E402
 import morph as M  # noqa: E402

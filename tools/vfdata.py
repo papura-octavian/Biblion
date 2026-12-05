@@ -39,6 +39,10 @@ def _load(name):
         return json.load(f)
 
 
+# cheie Strong -> (lema afisata, transliterare)
+LEMMA_FIX = [("G4198", "πορεύομαι", "poreuomai"), ("G0611", "ἀποκρίνομαι", "apokrinomai")]
+
+
 class Data:
     def __init__(self):
         original = {b["abbrev"]: b for b in _load("original.json")}
@@ -46,6 +50,10 @@ class Data:
         wbooks = {b["abbrev"]: b for b in words["books"]}
         rccv = {b["abbrev"]: b for b in _load("rccv.json")}
         self.lexicon = {k: [ro_fix(x) for x in v] for k, v in _load("lexicon.json").items()}
+        # verbele deponente apar in dictionar cu forma de mediu (in NT nu exista „πορεύω”)
+        for k, lemma, translit in LEMMA_FIX:
+            if k in self.lexicon:
+                self.lexicon[k][0], self.lexicon[k][1] = lemma, translit
         table = [t.split("|") for t in words["table"]]
         self.books = []  # (abbrev, name, chapters[[(gr, ro, [(form, lemma, morph)])]])
         self.problems = []

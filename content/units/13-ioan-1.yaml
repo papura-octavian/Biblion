@@ -2,6 +2,7 @@ id: u13
 title: Ioan 1:1-5
 subtitle: Citești primul tău text din Noul Testament
 tag: Textul biblic        # eticheta afișată deasupra titlului
+strict_words: true
 lessons:
   - id: u13l1
     title: Versetul 1

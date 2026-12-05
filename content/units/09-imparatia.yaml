@@ -1,0 +1,226 @@
+# Unitate pe teme: împărăția, Duhul, legea, genitivul („al cui?”), αὐτός și întrebarea unității
+# „Al cui?” (τίνος ἐστὶν ...;).
+id: c09
+title: Împărăția lui Dumnezeu
+subtitle: Împărăția, Duhul, legea și întrebarea „Al cui?”
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c09l1
+    title: Împărăția
+    teaches: [genitive]   # de aici propozițiile au și „casa fratelui”
+    sentence_kinds: [gen]
+    theory:
+      - title: Împărăția, slava, numele
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἡ βασιλεία | hē basiléia | împărăția |
+          | ἡ δόξα | hē dóxa | slava |
+          | τὸ ὄνομα | to ónoma | numele |
+
+          > ἡ βασιλεία vine de la ὁ βασιλεύς, „împăratul”: împărăția e locul unde domnește împăratul.
+      - title: Al cui? Genitivul
+        body: |
+          „Al cui?” se spune cu **genitivul**. Articolul devine τοῦ (sau τῆς), iar cuvântul își schimbă terminația:
+
+          | cine? | al cui? |
+          | ὁ θεός | τοῦ θεοῦ (lui Dumnezeu) |
+          | ὁ κύριος | τοῦ κυρίου (Domnului) |
+          | ὁ Πέτρος | τοῦ Πέτρου (lui Petru) |
+          | ἡ καρδία | τῆς καρδίας (inimii) |
+          | ἡ φωνή | τῆς φωνῆς (glasului) |
+          | τὸ πλοῖον | τοῦ πλοίου (corăbiei) |
+
+          ἡ βασιλεία τοῦ θεοῦ = împărăția lui Dumnezeu (Luca 17:20).
+
+          > Genitivul l-ai văzut deja după ἐκ și ἀπό: ἐκ τῆς πόλεως. Același caz răspunde și la „al cui?”. De obicei stă **după** cuvântul pe care îl lămurește.
+      - title: Al cui?
+        body: |
+          τίνος; = al cui? (genitivul lui τίς)
+
+          τίνος ἐστὶν ὁ οἶκος; = A cui este casa?
+
+          τοῦ Πέτρου. = A lui Petru.
+
+          Aceasta e **întrebarea unității**: citești propoziția și alegi al cui este lucrul.
+    vocab: [βασιλεία, δόξα, ὄνομα]
+    exercises:
+      - ending: {form: θεοῦ, stem: θε, options: [ός, όν]}
+      - ending: {form: καρδίας, stem: καρδί, options: [α, αν], code: N-GSF}
+      - sentence:
+          gr: ἡ βασιλεία τοῦ Θεοῦ
+          ref: lk 17:20
+          ro: [împărăția lui Dumnezeu]
+          extra: [slava, Domnului]
+      - sentence:
+          gr: τὴν δόξαν τοῦ Θεοῦ
+          ref: jo 11:40
+          ro: [slava lui Dumnezeu]
+          extra: [numele, Domnul]
+      - sentence:
+          gr: τὸ ὄνομά σου
+          ref: mt 6:9
+          ro: [numele tău, Numele Tău]
+          extra: [meu, slava]
+      - whose: 3
+
+  - id: c09l2
+    title: Biserica și Duhul
+    theory:
+      - title: Duhul și puterea
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἡ ἐκκλησία | hē ekklēsía | biserica, adunarea |
+          | τὸ πνεῦμα | to pnéuma | duhul |
+          | ἡ ἐξουσία | hē exusía | stăpânirea, autoritatea |
+          | ἡ δύναμις | hē dǘnamis | puterea |
+          | ἡ περιστερά | hē peristerá | porumbelul |
+          | τὸ πῦρ | to pǘr | focul |
+
+          > ἐκκλησία însemna orice „adunare” a celor chemați; în Noul Testament, adunarea credincioșilor: biserica.
+          > Din δύναμις vin „dinamic” și „dinamită”.
+      - title: Duhul ca un porumbel
+        body: |
+          Ioan Botezătorul a spus: Τεθέαμαι τὸ Πνεῦμα καταβαῖνον ὡς περιστερὰν ἐξ οὐρανοῦ = „Am văzut Duhul coborându-se din cer ca un porumbel” (Ioan 1:32).
+
+          > Unele cuvinte au alt genitiv: τὸ πνεῦμα → τοῦ πνεύματος, ἡ δύναμις → τῆς δυνάμεως. Le vei recunoaște după articol: τοῦ, τῆς.
+    vocab: [ἐκκλησία, πνεῦμα, ἐξουσία, δύναμις, περιστερά, πῦρ]
+    exercises:
+      - read: ἐκκλησία
+      - read: πνεῦμα
+      - sentence:
+          gr: μου τὴν ἐκκλησίαν
+          ref: mt 16:18
+          ro: [biserica mea, Biserica Mea]
+          extra: [tău, duhul]
+      - sentence:
+          gr: ἐξουσία ἐν οὐρανῷ καὶ ἐπὶ τῆς γῆς
+          ref: mt 28:18
+          ro: [putere în cer și pe pământ]
+          extra: [din, mare]
+      - whose: 2
+
+  - id: c09l3
+    title: Legea și lucrările
+    theory:
+      - title: Lege, lucrare, început
+        body: |
+          | greacă | se citește | înseamnă |
+          | ὁ νόμος | ho nómos | legea |
+          | τὸ ἔργον | to érgon | lucrarea, fapta |
+          | ἡ ἀρχή | hē arhḗ | începutul |
+
+          Ἐν ἀρχῇ ἦν ὁ Λόγος = La început era Cuvântul (Ioan 1:1).
+
+          > ὁ νόμος e masculin, deși „legea” e feminin. ἀρχή înseamnă și „stăpânire” (cel care e în frunte).
+    vocab: [νόμος, ἔργον, ἀρχή]
+    exercises:
+      - sentence:
+          gr: Ἐν ἀρχῇ ἦν ὁ Λόγος
+          ref: jo 1:1
+          ro: [La început era Cuvântul]
+          extra: [legea, este]
+      - sentence:
+          gr: ἐστιν τὸ ἔργον τοῦ Θεοῦ
+          ref: jo 6:29
+          ro: [este lucrarea lui Dumnezeu]
+          extra: [legea, omului]
+      - whose: 2
+
+  - id: c09l4
+    title: Prin, de la, fără
+    theory:
+      - title: Patru prepoziții cu genitivul
+        body: |
+          | greacă | se citește | înseamnă |
+          | διά | diá | prin |
+          | ὑπό | hüpó | de (către) |
+          | παρά | pará | de la (cineva) |
+          | χωρίς | hōrís | fără |
+
+          Toate patru cer aici **genitivul**: παρὰ θεοῦ = de la Dumnezeu, χωρὶς τοῦ λόγου = fără cuvânt.
+
+          > Unele schimbă sensul cu alt caz: ὑπό + acuzativ = sub; παρά + dativ = lângă; διά + acuzativ = din cauza.
+      - title: γίνομαι
+        body: |
+          | greacă | se citește | înseamnă |
+          | γίνομαι | gínomai | devin, mă fac, sunt |
+          | ἐγένετο | egéneto | s-a făcut, a fost, a venit |
+
+          Ἐγένετο ἄνθρωπος = „A venit un om” (Ioan 1:6).
+    vocab: [διά, ὑπό, παρά, χωρίς, γίνομαι]
+    exercises:
+      - sentence:
+          gr: Ἐγένετο ἄνθρωπος ἀπεσταλμένος παρὰ Θεοῦ
+          ref: jo 1:6
+          ro: [A venit un om trimis de la Dumnezeu, A fost un om trimis de la Dumnezeu]
+          extra: [fără, lege]
+      - mc:
+          q: Ce caz cer διά, ὑπό, παρά și χωρίς în această lecție?
+          options: [genitiv, dativ, acuzativ]
+          answer: genitiv
+          fixed: true
+          why: 'Toate patru cer aici genitivul: διὰ τοῦ λόγου (prin cuvânt), παρὰ θεοῦ (de la Dumnezeu), χωρὶς τοῦ νόμου (fără lege).'
+
+  - id: c09l5
+    title: El, ea
+    theory:
+      - title: αὐτός
+        body: |
+          αὐτός înseamnă „el”. Se declină ca un substantiv:
+
+          | cazul | el | ea |
+          | cine? | αὐτός (el) | αὐτή (ea) |
+          | al cui? | αὐτοῦ (al lui) | αὐτῆς (al ei) |
+          | cui? | αὐτῷ (lui) | αὐτῇ (ei) |
+          | pe cine? | αὐτόν (pe el) | αὐτήν (pe ea) |
+
+          τὸ ὄνομα αὐτοῦ = numele lui. λέγει αὐτῷ = îi spune.
+
+          > αὐτός mai înseamnă „însuși”, iar ὁ αὐτός „același”.
+      - title: ἑαυτοῦ
+        body: |
+          ἑαυτοῦ înseamnă „pe sine, al său”: ἑαυτόν = pe sine.
+
+          > Nu are formă pentru „cine?”: arată mereu înapoi, spre cel care face acțiunea.
+    vocab: [αὐτός, ἑαυτοῦ]
+    exercises:
+      - mc:
+          q: Ce înseamnă τὸ ὄνομα αὐτοῦ?
+          options: [numele lui, numele ei, numele tău]
+          answer: numele lui
+          why: αὐτοῦ = al lui (genitivul lui αὐτός). „Al ei” ar fi αὐτῆς, iar „al tău”, σου.
+      - mc:
+          q: Ce înseamnă διά în „δι’ αὐτοῦ” (Ioan 1:3)?
+          options: [prin, din cauza, cu, spre]
+          answer: prin
+          why: 'διά + genitiv = „prin”: πάντα δι’ αὐτοῦ ἐγένετο, „toate s-au făcut prin el”. Cu acuzativ ar fi însemnat „din cauza”.'
+      - sentence:
+          gr: καὶ ὁ κόσμος δι’ αὐτοῦ ἐγένετο
+          ref: jo 1:10
+          ro: [și lumea a fost făcută prin el]
+          extra: [fără, legea]
+      - sentence:
+          gr: ἐν αὐτῷ ζωὴ ἦν
+          ref: jo 1:4
+          ro: [în el era viața]
+          extra: [lumina, lui]
+
+  - id: c09l6
+    title: Recapitulare · Al cui?
+    theory:
+      - title: Al cui?
+        body: |
+          Întrebarea acestei unități: τίνος ἐστὶν ...; = Al cui este ...?
+
+          | cine? | al cui? |
+          | ὁ ἀδελφός | τοῦ ἀδελφοῦ (fratelui) |
+          | ὁ Ἰησοῦς | τοῦ Ἰησοῦ (lui Isus) |
+          | ἡ γυνή | τῆς γυναικός (femeii) |
+          | ὁ πατήρ | τοῦ πατρός (tatălui) |
+          | αὐτός | αὐτοῦ (al lui) |
+    sentences: 6
+    sentence_kinds: [gen, dat]
+    exercises:
+      - whose: 5
+      - review: 9

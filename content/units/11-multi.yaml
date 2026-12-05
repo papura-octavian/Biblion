@@ -1,0 +1,249 @@
+# Unitate pe teme: numerele, mulți și puțini, toți și nimeni, acesta și acela, „care” și „cineva”,
+# cu întrebarea unității „Câți?” (πόσους ἄρτους ἔχεις;).
+id: c11
+title: Mulți și puțini
+subtitle: Numerele, toți și nimeni și întrebarea „Câți?”
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c11l1
+    title: Unu, doi, trei
+    sentence_kinds: [num]
+    theory:
+      - title: Numerele
+        body: |
+          | greacă | se citește | înseamnă |
+          | εἷς | héis | unu, un |
+          | δύο | dǘo | doi, două |
+          | τρεῖς | tréis | trei |
+          | πέντε | pénte | cinci |
+          | δώδεκα | dṓdeka | doisprezece |
+
+          După număr, cuvântul stă la plural: πέντε ἄρτους καὶ δύο ἰχθύας = cinci pâini și doi pești (Matei 14:17).
+
+          > δύο, πέντε și δώδεκα nu își schimbă niciodată forma. οἱ δώδεκα, „cei doisprezece”, sunt ucenicii lui Isus.
+      - title: Unu
+        body: |
+          εἷς are câte o formă pentru fiecare gen:
+
+          | ὁ (masculin) | ἡ (feminin) | τό (neutru) |
+          | εἷς | μία | ἕν |
+
+          ἐγὼ καὶ ὁ πατὴρ ἕν ἐσμεν = Eu și Tatăl una suntem (Ioan 10:30).
+
+          > Și τρεῖς are o formă de neutru: τρία.
+    vocab: [εἷς, δύο, τρεῖς, πέντε, δώδεκα]
+    exercises:
+      - read: δώδεκα
+      - sentence:
+          gr: πέντε ἄρτους καὶ δύο ἰχθύας
+          ref: mt 14:17
+          ro: [cinci pâini și doi pești]
+          extra: [trei, pâine]
+      - sentence:
+          gr: ἐγὼ καὶ ὁ Πατὴρ ἕν ἐσμεν
+          ref: jo 10:30
+          ro: [Eu și Tatăl una suntem, Eu și Tatăl suntem una]
+          extra: [doi, sunt]
+      - sentence:
+          gr: τοὺς δώδεκα μαθητὰς αὐτοῦ
+          ref: mt 10:1
+          ro: [pe cei doisprezece ucenici ai săi, cei doisprezece ucenici ai săi, pe cei doisprezece ucenici ai lui, cei doisprezece ucenici ai lui]
+          extra: [cinci, frați]
+      - mc:
+          q: Completează „un om”
+          gr: ___ ἄνθρωπος
+          options: [εἷς, μία, ἕν]
+          answer: εἷς
+          why: ὁ ἄνθρωπος e masculin, deci „un” este εἷς. μία e pentru feminin (μία γυνή), ἕν pentru neutru (ἓν πλοῖον).
+
+  - id: c11l2
+    title: Câți?
+    sentence_kinds: [num]
+    theory:
+      - title: Mult și puțin
+        body: |
+          | greacă | se citește | înseamnă |
+          | πόσος | pósos | cât? |
+          | πόσοι | pósoi | câți? |
+          | πολύς | polǘs | mult, mare |
+          | πολλοί | pollói | mulți |
+          | ὀλίγος | olígos | puțin |
+          | ὀλίγοι | olígoi | puțini |
+
+          πολὺς ὄχλος = o mulțime mare (Ioan 6:5).
+
+          πολλοὶ ἐπίστευσαν = mulți au crezut (Ioan 8:30).
+
+          > Din πολύς vin cuvintele cu „poli-”: poligon (cu multe colțuri), politeism (mulți dumnezei).
+      - title: Câți?
+        body: |
+          πόσους ἄρτους ἔχετε; = Câte pâini aveți? (Matei 15:34)
+
+          Răspunsul: πέντε. = Cinci.
+
+          > πόσος se acordă cu cuvântul de după el, ca un adjectiv: πόσους ἄρτους (ὁ ἄρτος e masculin), πόσα πλοῖα (τὸ πλοῖον e neutru).
+
+          Aceasta e **întrebarea unității**: citești propoziția și spui câte lucruri sunt.
+    vocab: [πόσος, πολύς, ὀλίγος]
+    exercises:
+      - sentence:
+          gr: Πόσους ἄρτους ἔχετε;
+          ref: mt 15:34
+          ro: ["Câte pâini aveți?"]
+          extra: [câți, ai]
+      - sentence:
+          gr: πολὺς ὄχλος ἔρχεται πρὸς αὐτόν
+          ref: jo 6:5
+          ro: [o mulțime mare vine la el, o mare mulțime vine la el, o mulțime mare vine spre el]
+          extra: [puțini, pleacă]
+      - sentence:
+          gr: πολλοὶ ἐπίστευσαν εἰς αὐτόν
+          ref: jo 8:30
+          ro: [mulți au crezut în el]
+          extra: [puțini, cred]
+      - sentence:
+          gr: ὀλίγοι εἰσὶν οἱ εὑρίσκοντες αὐτήν
+          ref: mt 7:14
+          ro: [puțini sunt cei care o găsesc, puțini sunt cei ce o găsesc, puțini sunt cei ce o află]
+          extra: [mulți, caută]
+          why: οἱ εὑρίσκοντες = cei care găsesc (de la εὑρίσκω); αὐτήν = pe ea (calea).
+      - howmany: 3
+
+  - id: c11l3
+    title: Toți și nimeni
+    theory:
+      - title: Tot, nimic
+        body: |
+          | greacă | se citește | înseamnă |
+          | πᾶς | pás | tot, fiecare |
+          | πάντες | pántes | toți |
+          | πάντα | pánta | toate |
+          | οὐδείς | udéis | nimeni |
+          | οὐδέν | udén | nimic |
+          | ὅσος | hósos | cât |
+          | ὅσοι | hósoi | toți câți |
+
+          πάντα δι’ αὐτοῦ ἐγένετο = Toate au fost făcute prin el (Ioan 1:3).
+
+          οὐδεὶς ἔρχεται πρὸς τὸν πατέρα = Nimeni nu vine la Tatăl (Ioan 14:6).
+
+          > οὐδείς e făcut din οὐδέ („nici”) și εἷς („unul”): „nici unul”, adică nimeni. Neutrul οὐδέν înseamnă „nimic”.
+          > Din πᾶς vine „panoramă”: priveliștea de jur împrejur, pe care o vezi toată.
+    vocab: [πᾶς, οὐδείς, ὅσος]
+    exercises:
+      - sentence:
+          gr: πάντα δι’ αὐτοῦ ἐγένετο
+          ref: jo 1:3
+          ro: [toate au fost făcute prin el, toate s-au făcut prin el, toate lucrurile au fost făcute prin el]
+          extra: [nimic, fără]
+      - sentence:
+          gr: πάντα δέδωκεν ἐν τῇ χειρὶ αὐτοῦ
+          ref: jo 3:35
+          ro: [a dat toate în mâna lui, toate le-a dat în mâna lui, a dat toate lucrurile în mâna lui]
+          extra: [nimic, inima]
+      - sentence:
+          gr: οὐδεὶς ἔρχεται πρὸς τὸν Πατέρα
+          ref: jo 14:6
+          ro: [Nimeni nu vine la Tatăl]
+          extra: [toți, pleacă]
+      - sentence:
+          gr: ὅσοι δὲ ἔλαβον αὐτόν
+          ref: jo 1:12
+          ro: [dar toți câți l-au primit, dar toți cei care l-au primit, dar tuturor celor ce l-au primit]
+          extra: [nimeni, văzut]
+          why: ὅσοι = toți câți (de la ὅσος); ἔλαβον = au primit (de la λαμβάνω); αὐτόν = pe el.
+      - howmany: 2
+
+  - id: c11l4
+    title: Acesta și acela
+    theory:
+      - title: Acesta, acela
+        body: |
+          | greacă | se citește | înseamnă |
+          | οὗτος | hútos | acesta |
+          | αὕτη | háutē | aceasta |
+          | τοῦτο | túto | acesta (neutru) |
+          | ἐκεῖνος | ekéinos | acela |
+          | ἐκείνη | ekéinē | aceea |
+          | τὸ ἔθνος | to éthnos | neamul |
+          | τὰ ἔθνη | ta éthnē | neamurile |
+
+          Οὗτός ἐστιν ὁ υἱός μου = Acesta este Fiul Meu (Matei 3:17).
+
+          > οὗτος arată ceva aproape („acesta”), ἐκεῖνος ceva mai departe („acela”). Adesea înseamnă simplu „el”: οὗτος ἦν ἐν ἀρχῇ = El era la început (Ioan 1:2).
+          > τὰ ἔθνη sunt „neamurile”: popoarele care nu erau iudee. Din ἔθνος vine „etnie”.
+    vocab: [οὗτος, ἐκεῖνος, ἔθνος]
+    exercises:
+      - sentence:
+          gr: Οὗτος ἦν ἐν ἀρχῇ πρὸς τὸν Θεόν
+          ref: jo 1:2
+          ro: [El era la început cu Dumnezeu, Acesta era la început cu Dumnezeu, El era la început la Dumnezeu]
+          extra: [acela, este]
+      - sentence:
+          gr: Οὗτός ἐστιν ὁ Υἱός μου
+          ref: mt 3:17
+          ro: [Acesta este Fiul meu]
+          extra: [acela, tău]
+      - sentence:
+          gr: οὐκ ἦν ἐκεῖνος τὸ φῶς
+          ref: jo 1:8
+          ro: [Nu era el lumina, El nu era lumina, Acela nu era lumina]
+          extra: [acesta, este]
+      - sentence:
+          gr: πάντα τὰ ἔθνη
+          ref: mt 28:19
+          ro: [toate neamurile]
+          extra: [puține, poporul]
+      - howmany: 2
+
+  - id: c11l5
+    title: Care și cineva
+    theory:
+      - title: Care, cineva
+        body: |
+          | greacă | se citește | înseamnă |
+          | ὅς | hós | care |
+          | ὅστις | hóstis | oricine, cine |
+          | τις | tis | cineva, un |
+          | τίς; | tís | cine? |
+
+          ἄνθρωπός τις εἶχεν δύο υἱούς = Un om avea doi fii (Luca 15:11).
+
+          > τις fără accent înseamnă „cineva, un oarecare” și se sprijină pe cuvântul dinainte. Cu accent, τίς; înseamnă „cine?”: τίς λέγει;
+          > ὅς își schimbă forma după gen și caz: ὅς, ἥ, ὅ (care), ὃν (pe care), οὗ (al cărui).
+    vocab: [ὅς, τις, ὅστις]
+    exercises:
+      - sentence:
+          gr: Ἄνθρωπός τις εἶχεν δύο υἱούς
+          ref: lk 15:11
+          ro: [Un om avea doi fii]
+          extra: [cine, trei]
+      - sentence:
+          gr: ἄνθρωπον ὃς εἶπέν μοι πάντα ἃ ἐποίησα
+          ref: jo 4:29
+          ro: [un om care mi-a spus tot ce am făcut, un om care mi-a spus toate câte am făcut]
+          extra: [nimic, ai]
+      - sentence:
+          gr: ὅστις ἀκούει μου τοὺς λόγους τούτους
+          ref: mt 7:24
+          ro: [oricine aude aceste cuvinte ale mele, oricine aude cuvintele acestea ale mele]
+          extra: [nimeni, spune]
+      - howmany: 2
+
+  - id: c11l6
+    title: Recapitulare · Câți?
+    theory:
+      - title: Câți?
+        body: |
+          Întrebarea acestei unități: πόσους ...; = Câți ...? / Câte ...?
+
+          | întrebarea | răspunsul |
+          | πόσους ἄρτους ἔχεις; (Câte pâini ai?) | πέντε. (Cinci.) |
+          | πόσους ἰχθύας ἔχει; (Câți pești are?) | δύο. (Doi.) |
+    sentences: 6
+    sentence_kinds: [num]
+    exercises:
+      - howmany: 5
+      - whose: 2
+      - review: 9

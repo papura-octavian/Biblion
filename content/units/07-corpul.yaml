@@ -1,0 +1,225 @@
+# Unitate pe teme: corpul, vorbirea, pluralul, dativul („cui?”) și întrebarea unității
+# „Cine vorbește?” (cine face acțiunea stă la nominativ, oricare ar fi ordinea cuvintelor).
+id: c07
+title: Corpul și vorbirea
+subtitle: Corpul, pluralul, verbele vorbirii și întrebarea „Cine vorbește?”
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c07l1
+    title: Corpul
+    theory:
+      - title: Cap, ochi, gură
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἡ κεφαλή | hē kefalḗ | capul |
+          | ὁ ὀφθαλμός | ho ofthalmós | ochiul |
+          | τὸ στόμα | to stóma | gura |
+          | ἡ χείρ | hē héir | mâna |
+          | ὁ πούς | ho pús | piciorul |
+          | ἡ καρδία | hē kardía | inima |
+
+          > Din aceste cuvinte vin în română: **oftalmolog** (ὀφθαλμός), **stomatolog** (στόμα), **cardiolog** (καρδία).
+      - title: χείρ și πούς
+        body: |
+          χείρ și πούς au alte terminații decât λόγος. „Pe cine? ce?” se spune așa:
+
+          | cine? ce? | pe cine? ce? |
+          | ἡ χείρ | τὴν χεῖρα |
+          | ὁ πούς | τὸν πόδα |
+
+          βλέπω τὴν χεῖρα = Văd mâna.
+    vocab: [κεφαλή, ὀφθαλμός, στόμα, χείρ, πούς, καρδία]
+    exercises:
+      - read: ὀφθαλμός
+      - read: καρδία
+      - mc:
+          q: Ce doctor se ocupă de gură (τὸ στόμα)?
+          options: [stomatolog, oftalmolog, cardiolog]
+          answer: stomatolog
+          why: Din στόμα („gură”) vine stomatolog; din ὀφθαλμός („ochi”), oftalmolog; din καρδία („inimă”), cardiolog.
+      - sentence:
+          gr: ἐν τῇ καρδίᾳ
+          ref: lk 2:19
+          ro: [în inimă]
+          extra: [pe, munte]
+
+  - id: c07l2
+    title: Mai mulți
+    teaches: [plural]     # de aici propozițiile au și plural: „frații văd corăbiile”
+    sentences: 8
+    sentence_kinds: [pl_s, pl_o, intr]
+    theory:
+      - title: Pluralul
+        body: |
+          Când sunt mai mulți, se schimbă și articolul, și terminația:
+
+          | unul | mai mulți |
+          | ὁ ὀφθαλμός | οἱ ὀφθαλμοί |
+          | ἡ καρδία | αἱ καρδίαι |
+          | τὸ πλοῖον | τὰ πλοῖα |
+
+          > -ος devine -οι, -α devine -αι, -ον devine -α. Articolele: ὁ → οἱ, ἡ → αἱ, τό → τά.
+      - title: Pe cine? la plural
+        body: |
+          | pe cine? ce? (unul) | pe cine? ce? (mai mulți) |
+          | τὸν ἀδελφόν | τοὺς ἀδελφούς |
+          | τὴν καρδίαν | τὰς καρδίας |
+          | τὸ πλοῖον | τὰ πλοῖα |
+
+          > La neutru (τό), „cine?” și „pe cine?” arată la fel: τὰ πλοῖα.
+      - title: Verbul la plural
+        body: |
+          Și verbul arată câți sunt:
+
+          | el, ea | ei, ele |
+          | βλέπει (vede) | βλέπουσιν (văd) |
+          | ἔρχεται (vine) | ἔρχονται (vin) |
+
+          οἱ ἀδελφοὶ βλέπουσιν τὰ πλοῖα = Frații văd corăbiile.
+    exercises:
+      - ending: {form: ἄνθρωποι, stem: ἄνθρωπ, options: [ος, ον], code: N-NPM}
+      - ending: {form: ἀνθρώπους, stem: ἀνθρώπ, options: [ον, οι]}
+      - ending: {form: βλέπουσιν, stem: βλέπ, options: [ει, ω]}
+      - mc:
+          q: Care este pluralul lui ὁ ἀδελφός?
+          options: [οἱ ἀδελφοί, ὁ ἀδελφός, τὸν ἀδελφόν]
+          answer: οἱ ἀδελφοί
+          why: La plural, ὁ devine οἱ și -ος devine -οι. οἱ ἀδελφοί = frații. (τὸν ἀδελφόν = pe frate, un singur frate.)
+      - sentence:
+          gr: καὶ τὰς χεῖρας καὶ τὴν κεφαλήν
+          ref: jo 13:9
+          ro: [și mâinile și capul]
+          extra: [ochii, gura]
+
+  - id: c07l3
+    title: Spun și aud
+    theory:
+      - title: Verbele vorbirii
+        body: |
+          | greacă | se citește | înseamnă |
+          | λέγω | légō | spun, zic |
+          | λέγει | légei | spune, zice |
+          | λαλῶ | lalṓ | vorbesc |
+          | λαλεῖ | laléi | vorbește |
+          | ἀκούω | akúō | aud |
+          | ἡ φωνή | hē fōnḗ | glasul |
+
+          > λέγω spune ceva anume (τὸν λόγον, cuvântul); λαλέω înseamnă doar „a vorbi”. În dicționar: λαλέω; vorbind: λαλῶ, λαλεῖ.
+          > Din φωνή vin „fonetică” și „telefon” (glas de departe).
+      - title: Cine vorbește?
+        body: |
+          Cine face acțiunea stă la **nominativ** (ὁ ...); ce sau pe cine privește acțiunea stă la acuzativ (τόν ...). Terminațiile arată cine ce face, așa că ordinea cuvintelor nu contează:
+
+          τὸν λόγον λέγει ὁ Ἰησοῦς = Isus spune cuvântul.
+
+          τίς λέγει; = Cine spune?
+
+          ὁ Ἰησοῦς. = Isus.
+
+          Aceasta e **întrebarea unității**: citești propoziția și alegi cine face acțiunea.
+    vocab: [λέγω, λαλέω, ἀκούω, φωνή]
+    exercises:
+      - sentence:
+          gr: τὸ στόμα λαλεῖ
+          ref: mt 12:34
+          ro: [gura vorbește]
+          extra: [inima, aude]
+      - sentence:
+          gr: φωνὴ ἐκ τῶν οὐρανῶν
+          ref: mt 3:17
+          ro: [un glas din ceruri]
+          extra: [în, mare]
+      - who: 3
+
+  - id: c07l4
+    title: Cui?
+    teaches: [dative]     # de aici propozițiile au și „îi spune lui Petru”
+    sentence_kinds: [dat]
+    theory:
+      - title: Răspund și dau
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἀποκρίνομαι | apokrínomai | răspund |
+          | ἀποκρίνεται | apokrínetai | răspunde |
+          | δίδωμι | dídōmi | dau |
+          | δίδωσιν | dídōsin | dă |
+          | περί | perí | despre |
+
+          > περί + genitiv = despre: περὶ τοῦ φωτός = despre lumină (Ioan 1:7).
+      - title: Cui?
+        body: |
+          Cel căruia îi spui sau îi dai ceva stă la **dativ**. Forma o știi deja, de după ἐν (ἐν τῷ οἴκῳ):
+
+          | cine? | cui? |
+          | ὁ ἀδελφός | τῷ ἀδελφῷ (fratelui) |
+          | ὁ κύριος | τῷ κυρίῳ (Domnului) |
+          | ὁ Πέτρος | τῷ Πέτρῳ (lui Petru) |
+          | ὁ Ἰησοῦς | τῷ Ἰησοῦ (lui Isus) |
+
+          λέγει τῷ Πέτρῳ = îi spune lui Petru.
+
+          δίδωσιν τὸν ἄρτον τῷ ἀδελφῷ = îi dă pâinea fratelui.
+    vocab: [ἀποκρίνομαι, περί, δίδωμι]
+    exercises:
+      - ending: {form: ἀδελφῷ, stem: ἀδελφ, options: [όν, ός]}
+      - sentence:
+          gr: ἀποκρίνεται Ἰησοῦς
+          ref: jo 13:38
+          ro: [Isus răspunde]
+          extra: [Petru, spune]
+      - sentence:
+          gr: περὶ τοῦ φωτός
+          ref: jo 1:7
+          ro: [despre lumină]
+          extra: [în, cer]
+      - sentence:
+          gr: ἔρχεται Ἰησοῦς καὶ λαμβάνει τὸν ἄρτον καὶ δίδωσιν
+          ref: jo 21:13
+          ro: [Isus vine și ia pâinea și o dă]
+          extra: [vinul, bea]
+      - who: 3
+
+  - id: c07l5
+    title: Scriu, plâng, chem
+    allow: [κλαίει, καλῶ]
+    theory:
+      - title: Încă trei verbe
+        body: |
+          | greacă | se citește | înseamnă |
+          | γράφω | gráfō | scriu |
+          | γράφει | gráfei | scrie |
+          | κλαίω | kláiō | plâng |
+          | κλαίει | kláiei | plânge |
+          | καλῶ | kalṓ | chem |
+          | καλεῖ | kaléi | cheamă |
+
+          > καλέω se strânge ca λαλέω: καλῶ, καλεῖ.
+          > Din γράφω vin „grafică”, „caligrafie” și „ortografie”.
+    vocab: [γράφω, κλαίω, καλέω]
+    exercises:
+      - sentence:
+          gr: ἐκάλεσα τὸν υἱόν
+          ref: mt 2:15
+          ro: [Am chemat pe Fiul, L-am chemat pe Fiul]
+          extra: [fratele, văd]
+      - who: 2
+
+  - id: c07l6
+    title: Recapitulare · Cine vorbește?
+    theory:
+      - title: Cine vorbește?
+        body: |
+          Întrebarea acestei unități: τίς λέγει; = Cine spune?
+
+          Răspunzi cu **nominativul**, forma de dicționar:
+
+          | cine? | pe cine? | cui? |
+          | ὁ Πέτρος | τὸν Πέτρον | τῷ Πέτρῳ |
+          | ὁ ἀδελφός | τὸν ἀδελφόν | τῷ ἀδελφῷ |
+          | οἱ ἀδελφοί | τοὺς ἀδελφούς | (mai târziu) |
+    sentences: 6
+    sentence_kinds: [dat, pl_s, pl_o]
+    exercises:
+      - who: 5
+      - review: 9

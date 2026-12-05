@@ -1,0 +1,380 @@
+# Unitate pe teme: timpul (acum, atunci, ziua, ceasul), cuvintele mici care leagă propozițiile
+# (că, căci, dar, dacă, ca să, cum) și câteva verbe des întâlnite, cu întrebarea unității
+# „Când?” (πότε ἔρχεται;).
+id: c12
+title: Când și de ce
+subtitle: Timpul, cuvintele care leagă propozițiile și întrebarea „Când?”
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c12l1
+    title: Când?
+    sentence_kinds: [time]
+    theory:
+      - title: Acum, atunci
+        body: |
+          | greacă | se citește | înseamnă |
+          | πότε; | póte | când? |
+          | νῦν | nǘn | acum |
+          | τότε | tóte | atunci |
+          | πάλιν | pálin | iarăși, din nou |
+          | ἡ ἡμέρα | hē hēméra | ziua |
+          | ἡ ὥρα | hē hṓra | ceasul, ora |
+
+          ἐν ἐκείνῃ τῇ ἡμέρᾳ = în ziua aceea (Ioan 14:20).
+
+          > Din ὥρα vine cuvântul nostru „oră”.
+      - title: Când?
+        body: |
+          πότε ἔρχεται; = Când vine?
+
+          Răspunsul spune timpul: νῦν (acum), τότε (atunci), ἐν ἐκείνῃ τῇ ἡμέρᾳ (în ziua aceea).
+
+          > Ucenicii l-au întrebat pe Isus: Εἰπὲ ἡμῖν, πότε ταῦτα ἔσται = „Spune-ne, când vor fi acestea?” (Matei 24:3).
+
+          Aceasta e **întrebarea unității**: citești propoziția și spui când se întâmplă.
+    vocab: [πότε, νῦν, τότε, πάλιν, ἡμέρα, ὥρα]
+    exercises:
+      - sentence:
+          gr: Εἰπὲ ἡμῖν, πότε ταῦτα ἔσται
+          ref: mt 24:3
+          ro: [Spune-ne când vor fi acestea, Spune-ne când se vor întâmpla acestea]
+          extra: [acum, voi]
+      - sentence:
+          gr: Ἐλήλυθεν ἡ ὥρα
+          ref: jo 12:23
+          ro: [A venit ceasul, A sosit ceasul]
+          extra: [ziua, acum]
+      - sentence:
+          gr: ἐν ἐκείνῃ τῇ ἡμέρᾳ
+          ref: jo 14:20
+          ro: [în ziua aceea]
+          extra: [ceasul, aceasta]
+      - sentence:
+          gr: Καὶ ἐξῆλθεν πάλιν παρὰ τὴν θάλασσαν
+          ref: mk 2:13
+          ro: [Și a ieșit iarăși la mare, Și a ieșit din nou la mare, Și a ieșit iarăși lângă mare]
+          extra: [atunci, intrat]
+      - when: 4
+
+  - id: c12l2
+    title: Pentru că
+    theory:
+      - title: Că, căci, deci, sau
+        body: |
+          | greacă | se citește | înseamnă |
+          | ὅτι | hóti | că; pentru că |
+          | γάρ | gár | căci |
+          | οὖν | ún | deci, așadar |
+          | ἤ | ḗ | sau |
+
+          τότε γνώσεσθε ὅτι ἐγώ εἰμι = Atunci veți cunoaște că Eu sunt (Ioan 8:28).
+
+          > γάρ și οὖν nu stau niciodată primele: vin după primul cuvânt. οἱ γὰρ μαθηταί = căci ucenicii (Ioan 4:8).
+          > Uneori ὅτι doar deschide ce spune cineva, ca ghilimelele noastre: λέγει ὅτι ... = spune: „...”.
+    vocab: [ὅτι, γάρ, οὖν, ἤ]
+    exercises:
+      - sentence:
+          gr: τότε γνώσεσθε ὅτι ἐγώ εἰμι
+          ref: jo 8:28
+          ro: [atunci veți cunoaște că eu sunt]
+          extra: [acum, este]
+      - sentence:
+          gr: ὅτι αὐτῶν ἐστιν ἡ βασιλεία τῶν οὐρανῶν
+          ref: mt 5:3
+          ro: [căci a lor este împărăția cerurilor, pentru că a lor este împărăția cerurilor]
+          extra: [cerul, lui]
+      - sentence:
+          gr: οἱ γὰρ μαθηταὶ αὐτοῦ ἀπεληλύθεισαν εἰς τὴν πόλιν
+          ref: jo 4:8
+          ro: [căci ucenicii lui se duseseră în cetate, căci ucenicii lui plecaseră în cetate]
+          extra: [deci, casă]
+      - sentence:
+          gr: Πάλιν οὖν αὐτοῖς ἐλάλησεν ὁ Ἰησοῦς
+          ref: jo 8:12
+          ro: [Isus le-a vorbit din nou, Deci Isus le-a vorbit iarăși, Isus le-a vorbit iarăși]
+          extra: [atunci, spune]
+      - sentence:
+          gr: τὸν νόμον ἢ τοὺς προφήτας
+          ref: mt 5:17
+          ro: [legea sau prorocii, Legea sau Prorocii]
+          extra: [și, poporul]
+      - when: 2
+
+  - id: c12l3
+    title: Dar, nici
+    theory:
+      - title: Dar, nici, și
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἀλλά | allá | dar, ci |
+          | οὐδέ | udé | nici |
+          | μέν | mén | pe de o parte |
+          | τε | te | și |
+
+          ἀλλὰ ἔρχεται ὥρα καὶ νῦν ἐστιν = Dar vine ceasul, și acum este (Ioan 4:23).
+
+          > μέν ... δέ pune două lucruri față în față: οἱ μὲν ... ἄλλοι δέ = unii ... alții (Ioan 7:12). De obicei μέν nu se traduce.
+          > τε stă după cuvânt, ca γάρ: τῇ τε γυναικί = și femeii (Ioan 4:42).
+          > ἀλλά își pierde ultimul α înaintea unei vocale: ἀλλ’ ἵνα (Ioan 1:8).
+    vocab: [ἀλλά, οὐδέ, μέν, τε]
+    exercises:
+      - sentence:
+          gr: ἀλλὰ ἔρχεται ὥρα καὶ νῦν ἐστιν
+          ref: jo 4:23
+          ro: [dar vine ceasul și acum este, dar vine ceasul și acum a și venit]
+          extra: [atunci, ziua]
+      - sentence:
+          gr: οὐδὲ γὰρ οἱ ἀδελφοὶ αὐτοῦ ἐπίστευον εἰς αὐτόν
+          ref: jo 7:5
+          ro: [căci nici frații lui nu credeau în el]
+          extra: [ucenicii, dar]
+      - sentence:
+          gr: οἱ μὲν ἔλεγον ὅτι Ἀγαθός ἐστιν
+          ref: jo 7:12
+          ro: [unii ziceau că este bun, unii spuneau că este bun]
+          extra: [alții, nu]
+      - sentence:
+          gr: τῇ τε γυναικὶ ἔλεγον
+          ref: jo 4:42
+          ro: [și ziceau femeii, și îi ziceau femeii, și îi spuneau femeii]
+          extra: [bărbatului, nici]
+      - when: 2
+
+  - id: c12l4
+    title: Dacă
+    theory:
+      - title: Dacă, nu
+        body: |
+          | greacă | se citește | înseamnă |
+          | εἰ | ei | dacă |
+          | ἐάν | eán | dacă (cumva) |
+          | ἄν | án | -ar (particulă) |
+          | μή | mḗ | nu |
+
+          Ἐὰν ἀγαπᾶτέ με = Dacă mă iubiți (Ioan 14:15).
+
+          > εἰ spune „dacă” despre ce este; ἐάν, despre ce s-ar putea întâmpla.
+          > ἄν nu se traduce singur: face din „iubeați” un „ați iubi”. ἠγαπᾶτε ἂν ἐμέ = m-ați iubi pe mine (Ioan 8:42).
+          > εἰ μή înseamnă „decât”: εἰ μὴ δι’ ἐμοῦ = decât prin mine (Ioan 14:6).
+      - title: οὐ și μή
+        body: |
+          Amândouă înseamnă „nu”:
+
+          | οὐ | μή |
+          | la ce este | la porunci și dorințe, după ἐάν și ἵνα |
+          | οὐ κρίνω = nu judec | μὴ κρίνετε = nu judecați! |
+    vocab: [εἰ, ἐάν, ἄν, μή]
+    exercises:
+      - sentence:
+          gr: οὐδεὶς ἔρχεται πρὸς τὸν Πατέρα εἰ μὴ δι’ ἐμοῦ
+          ref: jo 14:6
+          ro: [Nimeni nu vine la Tatăl decât prin mine]
+          extra: [dacă, tine]
+      - sentence:
+          gr: Ἐὰν ἀγαπᾶτέ με
+          ref: jo 14:15
+          ro: [Dacă mă iubiți]
+          extra: [nu, iubesc]
+      - sentence:
+          gr: Εἰ ὁ Θεὸς Πατὴρ ὑμῶν ἦν, ἠγαπᾶτε ἂν ἐμέ
+          ref: jo 8:42
+          ro: [Dacă Dumnezeu ar fi Tatăl vostru m-ați iubi, Dacă Dumnezeu ar fi Tatăl vostru m-ați iubi pe mine]
+          extra: [nostru, nu]
+      - mc:
+          q: Completează „Nu judecați!”
+          gr: ___ κρίνετε
+          options: [μή, οὐ, οὐδέ]
+          answer: μή
+          why: '„Nu judecați!” e o poruncă, iar la porunci „nu” este μή: μὴ κρίνετε (Matei 7:1). οὐ e la ce este: οὐ κρίνω = nu judec. οὐδέ înseamnă „nici”.'
+      - who: 2
+
+  - id: c12l5
+    title: Ca să, până
+    theory:
+      - title: Ca să, când, până
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἵνα | hína | ca să |
+          | ὅταν | hótan | când, ori de câte ori |
+          | ἕως | héōs | până |
+
+          Μὴ κρίνετε, ἵνα μὴ κριθῆτε = Nu judecați, ca să nu fiți judecați (Matei 7:1).
+
+          > După ἵνα și ὅταν verbul are altă formă (ὦσιν în loc de εἰσίν, ὦ în loc de εἰμί), dar sensul rămâne: ἵνα πάντες ἓν ὦσιν = ca toți să fie una (Ioan 17:21).
+          > ὅταν e făcut din „când” și ἄν: de aceea înseamnă și „ori de câte ori”.
+    vocab: [ἵνα, ὅταν, ἕως]
+    exercises:
+      - sentence:
+          gr: Μὴ κρίνετε, ἵνα μὴ κριθῆτε
+          ref: mt 7:1
+          ro: [Nu judecați ca să nu fiți judecați]
+          extra: [judec, dacă]
+      - sentence:
+          gr: ἵνα πάντες ἓν ὦσιν
+          ref: jo 17:21
+          ro: [ca toți să fie una]
+          extra: [unul, sunt]
+      - sentence:
+          gr: ὅταν ἐν τῷ κόσμῳ ὦ, φῶς εἰμι τοῦ κόσμου
+          ref: jo 9:5
+          ro: [Cât sunt în lume sunt lumina lumii, Când sunt în lume sunt lumina lumii]
+          extra: [ești, viața]
+      - sentence:
+          gr: Ἐὰν αὐτὸν θέλω μένειν ἕως ἔρχομαι
+          ref: jo 21:22
+          ro: [Dacă vreau ca el să rămână până vin eu, Dacă vreau ca el să rămână până voi veni eu, Dacă vreau să rămână el până vin]
+          extra: [când, pleacă]
+      - when: 2
+
+  - id: c12l6
+    title: Cum?
+    theory:
+      - title: Cum, ca, așa
+        body: |
+          | greacă | se citește | înseamnă |
+          | πῶς; | pṓs | cum? |
+          | ὡς | hōs | ca, precum |
+          | καθώς | kathṓs | după cum, așa cum |
+          | οὕτως | hútōs | așa, astfel |
+          | δύναμαι | dǘnamai | pot |
+          | δύναται | dǘnatai | poate |
+
+          Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον = Căci atât de mult a iubit Dumnezeu lumea (Ioan 3:16).
+
+          > ὡς περιστεράν = ca un porumbel (Ioan 1:32).
+          > Din δύναμαι vine δύναμις, „puterea”, pe care ai învățat-o deja.
+    vocab: [πῶς, ὡς, καθώς, οὕτως, δύναμαι]
+    exercises:
+      - sentence:
+          gr: Πῶς δύναται ταῦτα γενέσθαι;
+          ref: jo 3:9
+          ro: ["Cum se pot face acestea?", "Cum pot fi acestea?", "Cum se poate face așa ceva?"]
+          extra: [când, cine]
+      - sentence:
+          gr: ὡς περιστερὰν ἐξ οὐρανοῦ
+          ref: jo 1:32
+          ro: [ca un porumbel din cer]
+          extra: [pe, focul]
+      - sentence:
+          gr: καθὼς ἠγάπησέν με ὁ Πατήρ
+          ref: jo 15:9
+          ro: [Cum m-a iubit Tatăl, Așa cum m-a iubit Tatăl, După cum m-a iubit Tatăl]
+          extra: [fiul, cunoscut]
+      - sentence:
+          gr: Οὕτως γὰρ ἠγάπησεν ὁ Θεὸς τὸν κόσμον
+          ref: jo 3:16
+          ro: [Căci așa a iubit Dumnezeu lumea, Fiindcă atât de mult a iubit Dumnezeu lumea, Căci atât de mult a iubit Dumnezeu lumea]
+          extra: [omul, cum]
+      - who: 2
+
+  - id: c12l7
+    title: Văd și știu
+    theory:
+      - title: A vedea, a ști, a sta
+        body: |
+          | greacă | se citește | înseamnă |
+          | ὁρῶ | horṓ | văd |
+          | ἑώρακα | heṓraka | am văzut |
+          | ἰδού | idú | iată! |
+          | οἶδα | óida | știu |
+          | οἶδας | óidas | știi |
+          | ἵστημι | hístēmi | stau, așez |
+          | ἕστηκα | héstēka | stau (în picioare) |
+
+          Ἰδοὺ ἕστηκα ἐπὶ τὴν θύραν = Iată, eu stau la ușă (Apocalipsa 3:20).
+
+          > În dicționar: ὁράω. Ca βλέπω, înseamnă „a vedea”; ἑώρακα („am văzut”) și ἰδού („iată!”, „uite!”) vin de la el.
+          > οἶδα (în dicționar εἴδω) arată ca un trecut, dar înseamnă „știu”: am văzut, deci știu.
+    vocab: [ὁράω, εἴδω, ἵστημι]
+    exercises:
+      - sentence:
+          gr: Ἑώρακα τὸν Κύριον
+          ref: jo 20:18
+          ro: [L-am văzut pe Domnul, Am văzut pe Domnul]
+          extra: [știu, Dumnezeu]
+      - sentence:
+          gr: ὁ ἑωρακὼς ἐμὲ ἑώρακεν τὸν Πατέρα
+          ref: jo 14:9
+          ro: [Cine m-a văzut pe mine l-a văzut pe Tatăl, Cine m-a văzut pe mine a văzut pe Tatăl]
+          extra: [știe, fiul]
+      - sentence:
+          gr: Κύριε, πάντα σὺ οἶδας
+          ref: jo 21:17
+          ro: [Doamne tu știi toate, Doamne tu toate le știi]
+          extra: [vezi, nimic]
+      - sentence:
+          gr: ὅτι οἴδασιν τὴν φωνὴν αὐτοῦ
+          ref: jo 10:4
+          ro: [pentru că îi cunosc glasul, pentru că știu glasul lui, căci îi cunosc glasul]
+          extra: [aud, numele]
+      - sentence:
+          gr: Ἰδοὺ ἕστηκα ἐπὶ τὴν θύραν
+          ref: re 3:20
+          ro: [Iată eu stau la ușă, Iată stau la ușă]
+          extra: [casa, șed]
+      - whatdo: 2
+
+  - id: c12l8
+    title: După, pentru, va
+    theory:
+      - title: După, pentru, urmează să
+        body: |
+          | greacă | se citește | înseamnă |
+          | κατά | katá | după, potrivit cu |
+          | ὑπέρ | hüpér | pentru (cineva) |
+          | μέλλω | méllō | urmează să |
+          | μέλλει | méllei | urmează să, va |
+          | παραδίδωμι | paradídōmi | dau în mâinile cuiva |
+          | ἀφίημι | afíēmi | las, iert |
+
+          μέλλει γὰρ ὁ υἱὸς τοῦ ἀνθρώπου ἔρχεσθαι = Căci Fiul omului urmează să vină (Matei 16:27).
+
+          > κατά + acuzativ = „după”: κατὰ τὴν σάρκα = după carne (Ioan 8:15). ὑπέρ + genitiv = „pentru”: ὑπὲρ τοῦ λαοῦ = pentru popor (Ioan 11:50).
+          > παραδίδωμι e δίδωμι cu παρά: „a da mai departe”, adesea „a da în mâinile cuiva, a trăda”.
+          > ἀφίημι înseamnă „a lăsa” și „a ierta”: ἀφίενταί σου αἱ ἁμαρτίαι = păcatele îți sunt iertate (Marcu 2:5).
+    vocab: [κατά, ὑπέρ, μέλλω, παραδίδωμι, ἀφίημι]
+    exercises:
+      - sentence:
+          gr: ὑμεῖς κατὰ τὴν σάρκα κρίνετε
+          ref: jo 8:15
+          ro: [Voi judecați după carne, Voi judecați după trup]
+          extra: [eu, pentru]
+      - sentence:
+          gr: ἵνα εἷς ἄνθρωπος ἀποθάνῃ ὑπὲρ τοῦ λαοῦ
+          ref: jo 11:50
+          ro: [ca un om să moară pentru popor, să moară un singur om pentru popor, ca să moară un om pentru popor]
+          extra: [după, trăiască]
+      - sentence:
+          gr: μέλλει γὰρ ὁ Υἱὸς τοῦ ἀνθρώπου ἔρχεσθαι ἐν τῇ δόξῃ τοῦ Πατρὸς αὐτοῦ
+          ref: mt 16:27
+          ro: [Căci Fiul omului va veni în slava Tatălui său, Căci Fiul omului urmează să vină în slava Tatălui său]
+          extra: [pleacă, numele]
+      - sentence:
+          gr: εἷς ἐξ ὑμῶν παραδώσει με
+          ref: mt 26:21
+          ro: [unul dintre voi mă va trăda, unul din voi mă va trăda, unul din voi mă va vinde]
+          extra: [doi, iubi]
+      - sentence:
+          gr: Τέκνον, ἀφίενταί σου αἱ ἁμαρτίαι
+          ref: mk 2:5
+          ro: [Fiule păcatele îți sunt iertate, Fiule păcatele tale sunt iertate, Copile păcatele îți sunt iertate]
+          extra: [trupul, mele]
+
+  - id: c12l9
+    title: Recapitulare · Când?
+    theory:
+      - title: Când?
+        body: |
+          Întrebarea acestei unități: πότε ...; = Când ...?
+
+          | întrebarea | răspunsul |
+          | πότε ἔρχεται; (Când vine?) | νῦν. (Acum.) |
+          | πότε πορεύεται; (Când merge?) | τότε. (Atunci.) |
+          | πότε ἐξέρχεται; (Când iese?) | ἐν ἐκείνῃ τῇ ἡμέρᾳ. (În ziua aceea.) |
+    sentences: 6
+    sentence_kinds: [time]
+    exercises:
+      - when: 5
+      - howmany: 2
+      - review: 9

@@ -10,7 +10,23 @@ oameni: [ἄνθρωπος, ἀνήρ, γυνή, τέκνον, υἱός, ἀδ�
 # ce se vede pe orice poză cu oameni
 pe_oameni: [κεφαλή, ὀφθαλμός, στόμα, χείρ, πούς, ἱμάτιον]
 
+# „Cine ești?” (σὺ τίς εἶ;): poze cu câte un om, ușor de deosebit între ele
+cine_esti: [ἀνήρ, γυνή, τέκνον, βασιλεύς, πατήρ]
+# „Ce faci?” (τί ποιεῖς;): pozele cu verbe
+ce_faci: [λέγω, βλέπω, ἐσθίω, πίνω, περιπατέω, κάθημαι, κλαίω, ἀκούω, γράφω]
+# verbe adevărate pe aproape orice poză (oricine vede; cine mănâncă la masă poate și ședea):
+# nu apar niciodată ca variante greșite la „Ce faci?”
+mereu_adevarat: [βλέπω, κάθημαι]
+
 se_vede:
+  # oamenii: ce mai e adevărat pe poza fiecăruia
+  ἀνήρ: [ἄνθρωπος]
+  γυνή: [ἄνθρωπος]
+  τέκνον: [ἄνθρωπος, ἀδελφός, υἱός]
+  βασιλεύς: [ἀνήρ, τέκνον, ἄνθρωπος]     # împăratul din poză e un copil cu coroană
+  πατήρ: [ἀνήρ, τέκνον, ἄνθρωπος, υἱός]  # tatăl ține un copil în brațe; pe poza fiului e și tatăl
+  ὄχλος: [ἄνθρωπος, ἀνήρ, γυνή, τέκνον]
+  κεφαλή: [ὀφθαλμός, στόμα]
   ἡμέρα: [ἥλιος, οὐρανός, φῶς, ὄρος, γῆ, ἀγρός, δένδρον]
   σκοτία: [οὐρανός, ὄρος, γῆ, σελήνη, ἀστήρ]
   ἀστήρ: [οὐρανός, φῶς]

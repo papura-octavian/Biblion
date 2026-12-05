@@ -1,0 +1,199 @@
+# Unitate pe teme: familia, ucenicii și mulțimea, toate persoanele verbului (eu, tu, el, noi, voi,
+# ei) și întrebările unității „Cine ești?” (σὺ τίς εἶ;) și „Ce faci?” (τί ποιεῖς;).
+id: c08
+title: Ucenicii și mulțimea
+subtitle: Familia, eu și tu, toate persoanele și întrebarea „Cine ești?”
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c08l1
+    title: Familia
+    theory:
+      - title: Bărbat, femeie, copil
+        body: |
+          | greacă | se citește | înseamnă |
+          | ὁ ἀνήρ | ho anḗr | bărbatul, soțul |
+          | ἡ γυνή | hē günḗ | femeia, soția |
+          | τὸ τέκνον | to téknon | copilul |
+          | ὁ πατήρ | ho patḗr | tatăl |
+          | ὁ βασιλεύς | ho basiléus | împăratul |
+
+          > ἄνθρωπος e „om” în general; ἀνήρ e „bărbat”. τὸ τέκνον e neutru, ca τὸ πλοῖον.
+      - title: Pe cine?
+        body: |
+          Aceste cuvinte au alte terminații decât λόγος:
+
+          | cine? | pe cine? |
+          | ὁ ἀνήρ | τὸν ἄνδρα |
+          | ἡ γυνή | τὴν γυναῖκα |
+          | ὁ πατήρ | τὸν πατέρα |
+          | ὁ βασιλεύς | τὸν βασιλέα |
+
+          βλέπω τὴν γυναῖκα = O văd pe femeie.
+    vocab: [ἀνήρ, γυνή, τέκνον, πατήρ, βασιλεύς]
+    exercises:
+      - read: βασιλεύς
+      - read: τέκνον
+      - sentence:
+          gr: Οὐκ ἔχω ἄνδρα
+          ref: jo 4:17
+          ro: [Nu am bărbat]
+          extra: [copil, are]
+
+  - id: c08l2
+    title: Eu și tu
+    teaches: [persons]    # de aici: toate persoanele (eu, tu, el, noi, voi, ei)
+    sentences: 8
+    sentence_kinds: [vp, vpl]
+    theory:
+      - title: ἐγώ și σύ
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἐγώ | egṓ | eu |
+          | σύ | sǘ | tu |
+
+          Terminația verbului arată deja persoana, așa că ἐγώ și σύ apar doar când vrei să subliniezi: ἐγώ εἰμι τὸ φῶς τοῦ κόσμου = **Eu** sunt lumina lumii (Ioan 8:12).
+      - title: Toate persoanele
+        body: |
+          | cine? | βλέπω | εἰμί |
+          | eu | βλέπω | εἰμί |
+          | tu | βλέπεις | εἶ |
+          | el, ea | βλέπει | ἐστίν |
+          | noi | βλέπομεν | ἐσμέν |
+          | voi | βλέπετε | ἐστέ |
+          | ei, ele | βλέπουσιν | εἰσίν |
+
+          > La verbele în -ομαι: -ομαι, -ῃ, -εται, -όμεθα, -εσθε, -ονται (ἔρχομαι, ἔρχεται, ἔρχονται).
+      - title: Cine ești?
+        body: |
+          Preoții l-au întrebat pe Ioan Botezătorul: σὺ τίς εἶ; = „Tu cine ești?” (Ioan 1:19).
+
+          Răspunsul: γυνή εἰμι. = Sunt femeie.
+
+          Aceasta e **întrebarea unității**: te uiți la poză și răspunzi ca persoana din ea.
+    vocab: [ἐγώ, σύ]
+    exercises:
+      - verb: βλέπεις
+      - verb: βλέπομεν
+      - verb: ἐσμέν
+      - sentence:
+          gr: Ἐγώ εἰμι τὸ φῶς τοῦ κόσμου
+          ref: jo 8:12
+          ro: [Eu sunt lumina lumii]
+          extra: [tu, ești]
+      - sentence:
+          gr: Πάτερ ἡμῶν
+          ref: mt 6:9
+          ro: [Tatăl nostru]
+          extra: [meu, fiul]
+      - whoami: 3
+
+  - id: c08l3
+    title: Ucenicii și mulțimea
+    theory:
+      - title: Cine îl urmează pe Isus
+        body: |
+          | greacă | se citește | înseamnă |
+          | ὁ μαθητής | ho mathētḗs | ucenicul |
+          | ὁ προφήτης | ho profḗtēs | prorocul |
+          | ὁ ὄχλος | ho óhlos | mulțimea, gloata |
+          | ὁ λαός | ho laós | poporul |
+
+          > μαθητής și προφήτης se termină în -ης, dar sunt masculine: ὁ μαθητής, iar la plural οἱ μαθηταί.
+          > ὁ ὄχλος e masculin, deși „mulțimea” e feminin în română.
+    vocab: [μαθητής, προφήτης, ὄχλος, λαός]
+    sentence_kinds: [vp, pl_s, pl_o]
+    exercises:
+      - read: μαθητής
+      - sentence:
+          gr: Προφήτης ἐστίν
+          ref: jo 9:17
+          ro: [Este un proroc]
+          extra: [ucenic, ești]
+      - whoami: 2
+
+  - id: c08l4
+    title: Ce faci?
+    theory:
+      - title: A face, a căuta, a găsi
+        body: |
+          | greacă | se citește | înseamnă |
+          | ποιῶ | poiṓ | fac |
+          | ποιεῖ | poiéi | face |
+          | ζητῶ | zētṓ | caut |
+          | ζητεῖ | zētéi | caută |
+          | εὑρίσκω | heurískō | găsesc |
+          | θέλω | thélō | vreau |
+
+          > În dicționar: ποιέω, ζητέω. Ca la λαλέω, vorbind se strâng: ποιῶ, ποιεῖς, ποιεῖ.
+      - title: Ce faci?
+        body: |
+          τί ποιεῖς; = Ce faci? (τί = ce?, ποιεῖς = faci)
+
+          Răspunzi cu verbul: γράφω. = Scriu.
+
+          τί ποιεῖ; = Ce face (el, ea)? — γράφει. = Scrie.
+
+          > Primii ucenici l-au urmat pe Isus, iar El i-a întrebat: Τί ζητεῖτε; = „Ce căutați?” (Ioan 1:38).
+    vocab: [ποιέω, ζητέω, εὑρίσκω, θέλω]
+    exercises:
+      - verb: ζητεῖτε
+      - sentence:
+          gr: Τί ζητεῖτε;
+          ref: jo 1:38
+          ro: ["Ce căutați?"]
+          extra: [găsiți, cine]
+      - whatdo: 4
+
+  - id: c08l5
+    title: Cu cine?
+    theory:
+      - title: Cu cine și cine
+        body: |
+          | greacă | se citește | înseamnă |
+          | μετά | metá | cu |
+          | σύν | sǘn | cu, împreună cu |
+          | ὁ ἀρχιερεύς | ho arhieréus | marele preot |
+          | ὁ Ἰουδαῖος | ho Iudáios | iudeul |
+          | ἀποστέλλω | apostéllō | trimit |
+
+          σὺν τῷ Πέτρῳ = cu Petru (σύν cere dativul).
+
+          μετὰ τῶν μαθητῶν = cu ucenicii (Ioan 6:3). μετά cere aici genitivul, pe care îl vei învăța în unitatea următoare.
+
+          > Din ἀποστέλλω vine „apostol”: cel trimis.
+    vocab: [μετά, σύν, ἀρχιερεύς, Ἰουδαῖος, ἀποστέλλω]
+    exercises:
+      - sentence:
+          gr: ἐξῆλθεν σὺν τοῖς μαθηταῖς
+          ref: jo 18:1
+          ro: [A ieșit cu ucenicii]
+          extra: [în, mulțimea]
+      - sentence:
+          gr: ἐγὼ ἀποστέλλω ὑμᾶς
+          ref: mt 10:16
+          ro: [Eu vă trimit]
+          extra: [te, chem]
+      - sentence:
+          gr: Ἐγώ εἰμι ἀνὴρ Ἰουδαῖος
+          ref: act 22:3
+          ro: [Eu sunt un bărbat iudeu, Eu sunt iudeu]
+          extra: [proroc, ești]
+
+  - id: c08l6
+    title: Recapitulare · Cine ești?
+    theory:
+      - title: Cine ești? Ce faci?
+        body: |
+          Întrebările acestei unități:
+
+          | întrebarea | răspunsul |
+          | σὺ τίς εἶ; (Tu cine ești?) | γυνή εἰμι. (Sunt femeie.) |
+          | τί ποιεῖς; (Ce faci?) | γράφω. (Scriu.) |
+          | τί ποιεῖ; (Ce face?) | γράφει. (Scrie.) |
+    sentences: 6
+    sentence_kinds: [vp, vpl, pl_s]
+    exercises:
+      - whoami: 3
+      - whatdo: 3
+      - review: 9

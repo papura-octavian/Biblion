@@ -1,0 +1,249 @@
+# Unitate pe teme: locuri, verbe de mers și întrebarea unității „Încotro?” (εἰς + acuzativ),
+# alături de „Unde?” (ἐν + dativ) din unitatea 5 și „De unde?” (ἐκ / ἀπό + genitiv).
+id: c06
+title: Drumuri și călătorii
+subtitle: Locuri, verbe de mers și întrebarea „Încotro?”
+tag: Cuvinte și propoziții        # eticheta afișată deasupra titlului
+strict_words: true
+lessons:
+  - id: c06l1
+    title: Locuri
+    theory:
+      - title: Pe drum
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἡ ὁδός | hē hodós | drumul, calea |
+          | ἡ πόλις | hē pólis | cetatea, orașul |
+          | ὁ ἀγρός | ho agrós | câmpul, ogorul |
+          | ὁ ναός | ho naós | templul |
+          | τὸ πλοῖον | to plóion | corabia |
+          | τὸ πρόβατον | to próbaton | oaia |
+
+          > ὁδός se termină în -ος, dar e **feminin**: ἡ ὁδός. Isus a spus: „Eu sunt calea” (Ioan 14:6). În greacă, „calea” e ἡ ὁδός.
+      - title: Unde?
+        body: |
+          Ca în unitatea 5, „unde?” se spune cu ἐν + dativ:
+
+          | cine? ce? | unde? |
+          | ἡ ὁδός | ἐν τῇ ὁδῷ (pe drum) |
+          | ἡ πόλις | ἐν τῇ πόλει (în cetate) |
+          | ὁ ἀγρός | ἐν τῷ ἀγρῷ (în câmp) |
+          | ὁ ναός | ἐν τῷ ναῷ (în templu) |
+          | τὸ πλοῖον | ἐν τῷ πλοίῳ (în corabie) |
+
+          > πόλις are alte terminații decât λόγος: ἐν τῇ πόλει, nu -ῳ. Nu trebuie să le înveți acum; le vei vedea în exerciții.
+    vocab: [ὁδός, πόλις, ἀγρός, ναός, πλοῖον, πρόβατον]
+    exercises:
+      - read: πρόβατον
+      - read: πλοῖον
+      - sentence:
+          gr: ἐν τῇ ὁδῷ
+          ref: mk 10:52
+          ro: [pe drum]
+          extra: [în, cetate]
+
+  - id: c06l2
+    title: Vin și merg
+    sentence_kinds: [to]
+    theory:
+      - title: Verbe în -ομαι
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἔρχομαι | érhomai | vin |
+          | ἔρχεται | érhetai | vine |
+          | πορεύομαι | poréuomai | merg |
+          | πορεύεται | poréuetai | merge |
+
+          Unele verbe se termină în **-ομαι** în loc de -ω. Sensul e tot „eu fac”: ἔρχομαι = „(eu) vin”.
+
+          La „el, ea”, -ομαι devine **-εται**: ἔρχεται = „vine”.
+      - title: εἰς = în, spre
+        body: |
+          εἰς (se citește „eis”) arată **direcția**: încotro merge cineva. După εἰς, cuvântul stă la **acuzativ**, ca după βλέπω:
+
+          | unde? ἐν + dativ | încotro? εἰς + acuzativ |
+          | ἐν τῷ οἴκῳ | εἰς τὸν οἶκον |
+          | ἐν τῇ πόλει | εἰς τὴν πόλιν |
+          | ἐν τῷ ναῷ | εἰς τὸν ναόν |
+          | ἐν τῷ πλοίῳ | εἰς τὸ πλοῖον |
+          | ἐν τῇ θαλάσσῃ | εἰς τὴν θάλασσαν |
+
+          ἔρχεται εἰς οἶκον = vine în casă (Marcu 3:20).
+
+          > În română spunem „în casă” în ambele feluri. Greaca le deosebește: cu ἐν ești deja acolo, cu εἰς mergi acolo.
+      - title: Încotro?
+        body: |
+          ποῦ înseamnă „unde?”, dar și „încotro?”. Petru l-a întrebat pe Isus: Κύριε, ποῦ ὑπάγεις; = „Doamne, încotro mergi?” (Ioan 13:36).
+
+          ποῦ πορεύεται ὁ Πέτρος; = Încotro merge Petru?
+
+          εἰς τὴν πόλιν. = În cetate.
+
+          Aceasta e **întrebarea unității**: te uiți la poză și alegi încotro merge.
+    vocab: [ἔρχομαι, πορεύομαι, εἰς]
+    exercises:
+      - ending: {form: ἔρχεται, stem: ἔρχ, options: [ομαι, ει]}
+      - ending: {form: πορεύομαι, stem: πορεύ, options: [εται, ω]}
+      - sentence:
+          gr: ἔρχεται εἰς οἶκον
+          ref: mk 3:20
+          ro: [Vine în casă]
+          extra: [din, cetate]
+      - whither: 4
+
+  - id: c06l3
+    title: Umblu, șed, rămân
+    sentence_kinds: [loc, intr]
+    allow: [περιπατῶ]
+    theory:
+      - title: Trei verbe de stat pe loc
+        body: |
+          | greacă | se citește | înseamnă |
+          | περιπατῶ | peripatṓ | umblu |
+          | περιπατεῖ | peripatéi | umblă |
+          | κάθημαι | káthēmai | șed, stau jos |
+          | κάθηται | káthētai | șade, stă jos |
+          | μένω | ménō | rămân, locuiesc |
+          | μένει | ménei | rămâne |
+
+          > În dicționar scrie περιπατέω. Vorbind, -έω se strânge: περιπατῶ (eu), περιπατεῖ (el).
+          > κάθημαι e ca ἔρχομαι: -μαι = eu, -ται = el.
+      - title: Unde, nu încotro
+        body: |
+          Cu aceste verbe nu mergi nicăieri: ele arată **unde** e cineva. De aceea cer ἐν + dativ, nu εἰς:
+
+          ὁ Πέτρος κάθηται ἐν τῷ πλοίῳ = Petru șade în corabie.
+
+          Ucenicii l-au întrebat pe Isus: Ῥαββεί, ποῦ μένεις; = „Rabi, unde locuiești?” (Ioan 1:38).
+    vocab: [περιπατέω, κάθημαι, μένω]
+    exercises:
+      - ending: {form: κάθηται, stem: κάθη, options: [μαι, ει]}
+      - ending: {form: μένει, stem: μέν, options: [ω, εται]}
+      - sentence:
+          gr: δοῦλος οὐ μένει ἐν τῇ οἰκίᾳ
+          ref: jo 8:35
+          ro: [Robul nu rămâne în casă]
+          extra: [vine, cetate]
+      - where: 2
+
+  - id: c06l4
+    title: Intru și ies
+    sentence_kinds: [from, to]
+    theory:
+      - title: ἔρχομαι cu prepoziții
+        body: |
+          | greacă | se citește | înseamnă |
+          | εἰσέρχομαι | eisérhomai | intru |
+          | ἐξέρχομαι | exérhomai | ies |
+          | ἀπέρχομαι | apérhomai | plec |
+
+          Sunt tot ἔρχομαι, cu o prepoziție lipită în față: εἰσ- (în) + ἔρχομαι = intru, ἐξ- (din) = ies, ἀπ- (de la) = plec.
+      - title: De unde?
+        body: |
+          | greacă | se citește | înseamnă |
+          | ἐκ | ek | din (dinăuntru) |
+          | ἀπό | apó | de la, de pe |
+
+          După ἐκ și ἀπό, cuvântul stă la **genitiv**:
+
+          | cine? ce? | de unde? |
+          | ὁ οἶκος | ἐκ τοῦ οἴκου (din casă) |
+          | ἡ πόλις | ἐκ τῆς πόλεως (din cetate) |
+          | τὸ πλοῖον | ἐκ τοῦ πλοίου (din corabie) |
+          | τὸ ὄρος | ἀπὸ τοῦ ὄρους (de pe munte) |
+
+          > Înaintea unei vocale, ἐκ devine ἐξ: ἐξ οὐρανοῦ = din cer.
+      - title: Trei întrebări
+        body: |
+          | întrebarea | răspunsul |
+          | unde? | ἐν + dativ: ἐν τῇ πόλει |
+          | încotro? | εἰς + acuzativ: εἰς τὴν πόλιν |
+          | de unde? | ἐκ / ἀπό + genitiv: ἐκ τῆς πόλεως |
+    vocab: [εἰσέρχομαι, ἐξέρχομαι, ἀπέρχομαι, ἐκ, ἀπό]
+    exercises:
+      - mc:
+          q: Completează „din casă”
+          gr: ἐκ τοῦ ___
+          options: [οἴκου, οἴκῳ, οἶκον]
+          answer: οἴκου
+          why: ἐκ cere genitivul, iar genitivul lui οἶκος e οἴκου. (ἐν τῷ οἴκῳ = în casă, unde; εἰς τὸν οἶκον = în casă, încotro.)
+      - sentence:
+          gr: ἐξῆλθον ἐκ τῆς πόλεως
+          ref: jo 4:30
+          ro: [Au ieșit din cetate]
+          extra: [în, casă]
+      - sentence:
+          gr: ἀπῆλθεν εἰς τὴν πόλιν
+          ref: jo 4:28
+          ro: [A plecat în cetate, S-a dus în cetate]
+          extra: [din, templu]
+      - whither: 2
+
+  - id: c06l5
+    title: Spre, pe, arunc
+    theory:
+      - title: Încă trei cuvinte
+        body: |
+          | greacă | se citește | înseamnă |
+          | πρός | prós | spre, către, la; cu |
+          | ἐπί | epí | pe, peste |
+          | βάλλω | bállō | arunc |
+      - title: πρός și ἐπί
+        body: |
+          πρός + acuzativ = spre cineva, la cineva:
+
+          ἔρχεται πρὸς τὸν Ἰησοῦν = vine la Isus.
+
+          καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν = și Cuvântul era cu Dumnezeu (Ioan 1:1).
+
+          ἐπί + genitiv = pe:
+
+          περιπατῶν ἐπὶ τῆς θαλάσσης = umblând pe mare (Marcu 6:48).
+
+          > βάλλω cere și el un loc încotro: βάλλει τὸν λίθον εἰς τὴν θάλασσαν = aruncă piatra în mare.
+    vocab: [πρός, ἐπί, βάλλω]
+    sentence_kinds: [to, from]
+    exercises:
+      - sentence:
+          gr: καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν
+          ref: jo 1:1
+          ro: [și Cuvântul era cu Dumnezeu, și Cuvântul era la Dumnezeu]
+          extra: [din, cer]
+      - sentence:
+          gr: περιπατῶν ἐπὶ τῆς θαλάσσης
+          ref: mk 6:48
+          ro: [umblând pe mare]
+          extra: [în, cetate]
+      - mc:
+          q: Ce caz cere εἰς?
+          options: [acuzativ, dativ, genitiv]
+          answer: acuzativ
+          fixed: true
+          why: 'εἰς arată încotro și cere acuzativul: εἰς τὴν πόλιν. ἐν (unde?) cere dativul, ἐκ și ἀπό (de unde?) cer genitivul.'
+      - mc:
+          q: Ce caz cer ἐκ și ἀπό?
+          options: [acuzativ, dativ, genitiv]
+          answer: genitiv
+          fixed: true
+          why: 'ἐκ („din”) și ἀπό („de la”) arată de unde și cer genitivul: ἐκ τῆς πόλεως, ἀπὸ τοῦ ὄρους.'
+
+  - id: c06l6
+    title: Recapitulare · Încotro?
+    theory:
+      - title: Încotro?
+        body: |
+          Întrebarea acestei unități: ποῦ πορεύεται ...; = Încotro merge ...?
+
+          | răspuns | înseamnă |
+          | εἰς τὴν πόλιν | în cetate |
+          | εἰς τὸν ναόν | în templu |
+          | εἰς τὸ πλοῖον | în corabie |
+          | εἰς τὴν θάλασσαν | la mare |
+
+          > Ține minte: ἐν = unde (dativ), εἰς = încotro (acuzativ), ἐκ / ἀπό = de unde (genitiv).
+    sentences: 6
+    sentence_kinds: [to, from, loc]
+    exercises:
+      - whither: 5
+      - where: 2
+      - review: 9

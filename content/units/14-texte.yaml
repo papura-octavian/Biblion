@@ -6,6 +6,7 @@ id: u14
 title: Texte alese
 subtitle: Versete cunoscute, citite în original
 tag: Textul biblic        # eticheta afișată deasupra titlului
+strict_words: true
 lessons:
   - id: u14l1
     title: Ioan 3:16
