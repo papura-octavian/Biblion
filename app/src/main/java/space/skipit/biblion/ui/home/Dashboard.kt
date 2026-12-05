@@ -173,7 +173,7 @@ fun Dashboard(
         ListRow("Greșelile mele", { onGame("mistakes") }, subtitle = "doar ce ai greșit recent", meta = "${s.mistakes}",
             leading = { LineIcon(LineIcons.Mistakes, c.onSurface) })
         ListRow("Ascultă repede", { onGame("quick") }, subtitle = "60 de secunde: auzi și alege",
-            meta = "record ${settings.bestQuickListen}", leading = { LineIcon(LineIcons.Listen, c.onSurface) })
+            meta = "record ${settings.bestQuickOf(settings.language)}", leading = { LineIcon(LineIcons.Listen, c.onSurface) })
 
         Row(
             Modifier.fillMaxWidth().clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(VERSET_FINDER_URL))) }

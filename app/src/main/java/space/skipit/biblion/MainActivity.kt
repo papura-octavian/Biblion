@@ -58,6 +58,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import space.skipit.biblion.data.AppSettings
+import space.skipit.biblion.data.Language
 import space.skipit.biblion.data.Level
 import space.skipit.biblion.data.Repository
 import space.skipit.biblion.ui.grammar.GrammarScreen
@@ -84,8 +85,8 @@ class MainActivity : ComponentActivity() {
             // continutul (7 MB) se copiaza din APK la prima pornire: pe un fir de fundal
             val repo by produceState<Repository?>(null) {
                 value = withContext(Dispatchers.IO) {
-                    app.audio.preloadEffects()
-                    app.repository.also { it.units; it.lessons }
+                    app.audio(Language.GRC).preloadEffects()
+                    app.repository(Language.GRC).also { it.units; it.lessons }
                 }
             }
             val settings by (repo?.settings?.settings ?: kotlinx.coroutines.flow.flowOf(null)).collectAsState(initial = null)
@@ -107,7 +108,7 @@ class MainActivity : ComponentActivity() {
                 if (r == null || s == null) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 } else {
-                    androidx.compose.runtime.CompositionLocalProvider(space.skipit.biblion.audio.LocalAudio provides app.audio) {
+                    androidx.compose.runtime.CompositionLocalProvider(space.skipit.biblion.audio.LocalAudio provides app.audio(r.language)) {
                         BiblionNav(r, s, app)
                     }
                 }
@@ -130,7 +131,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing) (application as BiblionApp).audio.release()
+        if (isFinishing) (application as BiblionApp).releaseAudio()
         super.onDestroy()
     }
 }
@@ -201,12 +202,12 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                     ) { page ->
                     when (Tab.entries[page]) {
                         Tab.HOME -> Dashboard(
-                            dashVm, s, app.audio,
+                            dashVm, s, app.audio(repo.language),
                             onLesson = { nav.navigate("lesson/$it") },
                             onGame = { nav.navigate(it) },
                         )
                         Tab.LEARN -> HomeScreen(repo, onLesson = { nav.navigate("lesson/$it") })
-                        Tab.READ -> ReaderScreen(readerVm, app.audio, s.showCornilescu) { v -> scope.launch { repo.settings.setCornilescu(v) } }
+                        Tab.READ -> ReaderScreen(readerVm, app.audio(repo.language), s.showCornilescu) { v -> scope.launch { repo.settings.setCornilescu(v) } }
                         Tab.GRAMMAR -> GrammarScreen(repo) { nav.navigate("theory/$it") }
                         Tab.SETTINGS -> SettingsScreen(
                             s,
@@ -240,7 +241,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             },
                             onReset = {
                                 scope.launch {
-                                    repo.resetAll()
+                                    repo.resetLanguage()
                                     tab = 0
                                     nav.navigate("onboarding") { popUpTo("main") { inclusive = true } }
                                 }
@@ -257,7 +258,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             val id = e.arguments?.getString("id") ?: return@composable
             val vm: LessonViewModel = viewModel(key = "lesson_$id") { LessonViewModel(repo, id, startWithExercises = false) }
             LessonScreen(
-                vm, app.audio,
+                vm, app.audio(repo.language),
                 onClose = { nav.popBackStack() },
                 onOpenReader = { ref ->
                     readerVm.openRef(ref)
@@ -271,20 +272,20 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             val vm: LessonViewModel = viewModel {
                 LessonViewModel(repo, "mistakes", startWithExercises = true, mistakesPractice = true)
             }
-            LessonScreen(vm, app.audio, onClose = { nav.popBackStack() }, onOpenReader = {})
+            LessonScreen(vm, app.audio(repo.language), onClose = { nav.popBackStack() }, onOpenReader = {})
         }
         composable("flashcards") {
-            FlashcardsScreen(viewModel { FlashcardsViewModel(repo) }, app.audio, onClose = { nav.popBackStack() })
+            FlashcardsScreen(viewModel { FlashcardsViewModel(repo) }, app.audio(repo.language), onClose = { nav.popBackStack() })
         }
         composable("quick") {
-            QuickListenScreen(viewModel { QuickListenViewModel(repo, app.audio) }, onClose = { nav.popBackStack() })
+            QuickListenScreen(viewModel { QuickListenViewModel(repo, app.audio(repo.language)) }, onClose = { nav.popBackStack() })
         }
         composable("review") {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 IconButton(onClick = { nav.popBackStack() }, modifier = Modifier.padding(4.dp)) {
                     Icon(Icons.Default.Close, contentDescription = "Închide")
                 }
-                ReviewScreen(viewModel { ReviewViewModel(repo) }, app.audio, s.sounds)
+                ReviewScreen(viewModel { ReviewViewModel(repo) }, app.audio(repo.language), s.sounds)
             }
         }
         composable("theory/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->

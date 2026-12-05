@@ -221,7 +221,7 @@ class QuickListenViewModel(private val repo: Repository, private val audio: Audi
             val pool = learnedLemmas(repo).filter { audio.has(it.audio) }
             val st = repo.currentSettings()
             sounds = st.sounds
-            _s.value = QuickState(loading = false, pool = pool, best = st.bestQuickListen)
+            _s.value = QuickState(loading = false, pool = pool, best = st.bestQuickOf(repo.language))
         }
     }
 
@@ -235,7 +235,7 @@ class QuickListenViewModel(private val repo: Repository, private val audio: Audi
             }
             val score = _s.value.score
             val record = score > _s.value.best
-            repo.settings.setBestQuick(score)
+            repo.settings.setBestQuick(repo.language, score)
             _s.update { it.copy(running = false, finished = true, best = maxOf(it.best, score), newRecord = record) }
         }
     }

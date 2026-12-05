@@ -42,8 +42,11 @@ interface MistakeDao {
     @Query("SELECT * FROM mistake ORDER BY at DESC")
     fun all(): Flow<List<Mistake>>
 
-    @Query("SELECT * FROM mistake ORDER BY at DESC LIMIT :limit")
-    suspend fun recent(limit: Int): List<Mistake>
+    @Query("SELECT * FROM mistake WHERE lessonId IN (:lessonIds) ORDER BY at DESC LIMIT :limit")
+    suspend fun recentIn(lessonIds: List<String>, limit: Int): List<Mistake>
+
+    @Query("DELETE FROM mistake WHERE lessonId IN (:lessonIds)")
+    suspend fun deleteIn(lessonIds: List<String>)
 
     @Upsert
     suspend fun upsert(m: Mistake)
@@ -75,6 +78,9 @@ interface ProgressDao {
     @Query("DELETE FROM lesson_progress")
     suspend fun clear()
 
+    @Query("DELETE FROM lesson_progress WHERE lessonId IN (:lessonIds)")
+    suspend fun deleteIn(lessonIds: List<String>)
+
     @Query("SELECT * FROM lesson_progress")
     suspend fun allNow(): List<LessonProgress>
 }
@@ -98,6 +104,10 @@ interface SrsDao {
 
     @Query("DELETE FROM srs_card")
     suspend fun clear()
+
+    /** Cartonasele unei limbi: cheile incep cu prefixul ei (G… / H…). */
+    @Query("DELETE FROM srs_card WHERE `key` LIKE :prefix || '%'")
+    suspend fun deletePrefix(prefix: String)
 }
 
 @Database(entities = [LessonProgress::class, SrsCard::class, Mistake::class], version = 3, exportSchema = false)

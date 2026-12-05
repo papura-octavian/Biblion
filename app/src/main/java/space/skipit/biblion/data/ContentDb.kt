@@ -12,17 +12,19 @@ import java.io.File
  * Room ar lega schema pipeline-ului Python de entitatile Kotlin (orice coloana
  * noua ar cere migrari). Progresul utilizatorului sta separat, in Room (UserDb).
  */
-class ContentDb(context: Context) {
+class ContentDb(context: Context, asset: String) {
     private val db: SQLiteDatabase
 
     init {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         val dir = File(context.noBackupFilesDir, "content").apply { mkdirs() }
-        val target = File(dir, "content-${info.lastUpdateTime}.db")
+        val target = File(dir, "$asset-${info.lastUpdateTime}")
         if (!target.exists()) {
-            dir.listFiles()?.forEach { it.delete() }
-            val tmp = File(dir, "tmp.db")
-            context.assets.open("content.db").use { input ->
+            // doar copiile vechi ale aceluiasi asset (si numele vechi „content-….db”, de dinainte de ebraica)
+            dir.listFiles()?.filter { it.name.startsWith("$asset-") || it.name.startsWith("content-") }
+                ?.forEach { it.delete() }
+            val tmp = File(dir, "$asset.tmp")
+            context.assets.open(asset).use { input ->
                 tmp.outputStream().use { input.copyTo(it) }
             }
             tmp.renameTo(target)
