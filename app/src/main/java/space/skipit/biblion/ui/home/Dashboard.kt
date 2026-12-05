@@ -123,6 +123,8 @@ fun Dashboard(
     vm: DashboardViewModel,
     settings: AppSettings,
     audio: AudioPlayer,
+    language: space.skipit.biblion.data.Language,
+    onTitle: () -> Unit,
     onLesson: (String) -> Unit,
     onGame: (String) -> Unit,
 ) {
@@ -130,7 +132,15 @@ fun Dashboard(
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        Text("Βιβλίον", fontFamily = Gentium, fontSize = 28.sp, modifier = Modifier.padding(top = 14.dp, bottom = 12.dp))
+        // titlul e cuvantul „carte” in limba invatata; apasat, schimba limba
+        Row(
+            Modifier.padding(top = 14.dp, bottom = 12.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onTitle),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(language.title, fontFamily = space.skipit.biblion.ui.theme.fontOf(language), fontSize = 28.sp)
+            LineIcon(LineIcons.ChevronDown, c.onSurfaceVariant, 18.dp, description = "Schimbă limba")
+        }
 
         s.next?.let { n ->
             Row(

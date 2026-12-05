@@ -67,6 +67,9 @@ import space.skipit.biblion.ui.home.HomeScreen
 import space.skipit.biblion.ui.lesson.LessonScreen
 import space.skipit.biblion.ui.lesson.LessonViewModel
 import space.skipit.biblion.data.startRoute
+import space.skipit.biblion.ui.home.LanguageRow
+import space.skipit.biblion.ui.home.LanguageSheet
+import space.skipit.biblion.ui.home.languageRows
 import space.skipit.biblion.ui.onboarding.LanguageScreen
 import space.skipit.biblion.ui.onboarding.OnboardingScreen
 import space.skipit.biblion.ui.reader.ReaderScreen
@@ -190,6 +193,22 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
     val readerVm: ReaderViewModel = viewModel(key = "reader_${lang.code}") { ReaderViewModel(repo) }
     val dashVm: DashboardViewModel = viewModel(key = "dash_${lang.code}") { DashboardViewModel(repo) }
     fun toast(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+    // „Ce înveți”: alta limba -> se salveaza, iar navigarea se reface pentru ea (cu nivelul, daca lipseste)
+    var showLanguages by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (showLanguages) {
+        val rows by produceState<List<LanguageRow>?>(null) {
+            value = withContext(Dispatchers.IO) { languageRows(s) { app.repository(it) } }
+        }
+        LanguageSheet(
+            lang,
+            rows ?: Language.entries.map { LanguageRow(it, "…") },
+            onPick = { l ->
+                showLanguages = false
+                if (l != lang) scope.launch { app.settings.setLanguage(l) }
+            },
+            onDismiss = { showLanguages = false },
+        )
+    }
     NavHost(nav, startDestination = start) {
         composable("level") {
             OnboardingScreen(lang) { level ->
@@ -233,7 +252,8 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                     ) { page ->
                     when (Tab.entries[page]) {
                         Tab.HOME -> Dashboard(
-                            dashVm, s, app.audio(repo.language),
+                            dashVm, s, app.audio(repo.language), lang,
+                            onTitle = { showLanguages = true },
                             onLesson = { nav.navigate("lesson/$it") },
                             onGame = { nav.navigate(it) },
                         )
