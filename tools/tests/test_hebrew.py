@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hebrew import split_words, strip_points, split_prefixes, PREFIX_RO  # noqa: E402
+from hebrew import split_words, strip_points, split_prefixes, PREFIX_RO, ro_translit, clean_lemma  # noqa: E402
 
 
 class TestHebrew(unittest.TestCase):
@@ -27,6 +27,16 @@ class TestHebrew(unittest.TestCase):
         self.assertEqual(split_prefixes("הַשָּׁמַיִם", "d"), ["הַ", "שָּׁמַיִם"])
         self.assertEqual(split_prefixes("וּבַיּוֹם", "cb"), ["וּ", "בַ", "יּוֹם"])
         self.assertEqual(split_prefixes("אֱלֹהִים", ""), ["אֱלֹהִים"])
+
+    def test_ro_translit(self):
+        self.assertEqual(ro_translit("sha.ma.yim"), "șamaim")
+        self.assertEqual(ro_translit("ye.ru.sha.laim"), "ierușalaim")
+        self.assertEqual(ro_translit("che.sed"), "hesed")
+        self.assertEqual(ro_translit("e.rets"), "ereț")
+
+    def test_clean_lemma(self):
+        self.assertEqual(clean_lemma("יְרוּשָׁלִַ֫ם, יְרוּשְׁלֵם"), "יְרוּשָׁלִַם")
+        self.assertEqual(clean_lemma("אֶ֫רֶץ"), "אֶרֶץ")
 
     def test_prefix_meanings(self):
         self.assertEqual(set(PREFIX_RO), set("cblkmdis"))

@@ -59,3 +59,31 @@ def split_prefixes(word: str, prefixes: str) -> list:
         i = j
     parts.append(w[i:] if parts else w)
     return parts
+
+
+def clean_lemma(s: str) -> str:
+    """Lema din lexicon: prima varianta, fara accentele de cantare (te'amim)."""
+    first = nfc(s).split(",")[0].strip()
+    return "".join(ch for ch in first if not ("֑" <= ch <= "֯"))
+
+
+def ro_translit(t: str) -> str:
+    """Transliterarea din lexicon („sha.ma.yim”) scrisa cu litere romanesti („șamaim”)."""
+    s = t.split(",")[0].strip().lower()
+    for a, b in ((".", ""), ("[", ""), ("]", ""), ("sh", "ș"), ("ts", "ț"), ("tz", "ț"), ("ch", "h"),
+                 ("kh", "h"), ("y", "i")):
+        s = s.replace(a, b)
+    while "ii" in s:
+        s = s.replace("ii", "i")
+    return s
+
+
+# prefixele care apar singure, cu sufix (בּוֹ „în el”, לוֹ „lui”): OSHB nu le da lema Strong;
+# primesc o lema proprie, ca sa se poata atinge („m” are lema reala: מִן, H4480a)
+PREFIX_LEMMA = {
+    "b": ("Hp-b", "בְּ", "be", "în, cu"),
+    "l": ("Hp-l", "לְ", "le", "la, pentru"),
+    "k": ("Hp-k", "כְּ", "ke", "ca, precum"),
+    "i": ("Hp-i", "הֲ", "ha", "oare? (întrebare)"),
+    "m": ("H4480a", None, None, None),
+}

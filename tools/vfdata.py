@@ -19,6 +19,9 @@ import morph as M
 DEFAULT_VF = r"C:\Users\kebul\source\repos\Verset-Finder"
 NT_BOOKS = ["mt", "mk", "lk", "jo", "act", "rm", "1co", "2co", "gl", "eph", "ph", "cl", "1ts", "2ts",
             "1tm", "2tm", "tt", "phm", "hb", "jm", "1pe", "2pe", "1jo", "2jo", "3jo", "jd", "re"]
+OT_BOOKS = ["gn", "ex", "lv", "nm", "dt", "js", "jud", "rt", "1sm", "2sm", "1kgs", "2kgs", "1ch", "2ch", "ezr",
+            "ne", "et", "job", "ps", "prv", "ec", "so", "is", "jr", "lm", "ez", "dn", "ho", "jl", "am", "ob", "jn",
+            "mi", "na", "hk", "zp", "hg", "zc", "ml"]
 
 
 # Unele surse folosesc ş/ţ cu sedila; romana corecta foloseste ș/ț cu virgula.
@@ -152,3 +155,47 @@ class Data:
             return None
         f = max(best)[1]
         return f[0].lower() + f[1:] if not self.lex(lemma)["name"] else f
+
+
+def hebrew_books():
+    """VT ebraic (WLC + OSHB) si Cornilescu, fara indexul grecesc.
+
+    Intoarce (books, lexicon, problems): books = [(abbrev, name, chapters)], fiecare verset
+    (text, ro, [(forma, prefixe, lema, morph)]); prefixele sunt codurile OSHB lipite („cb”)."""
+    from hebrew import split_words, PREFIX_LEMMA
+    original = {b["abbrev"]: b for b in _load("original.json")}
+    words = _load("original-words.json")
+    wbooks = {b["abbrev"]: b for b in words["books"]}
+    rccv = {b["abbrev"]: b for b in _load("rccv.json")}
+    lexicon = {k: [ro_fix(x) for x in v] for k, v in _load("lexicon.json").items() if k.startswith("H")}
+    for key, lemma, translit, ro in PREFIX_LEMMA.values():
+        if lemma:
+            lexicon[key] = [lemma, translit, ro, "", "", 0, ""]
+    table = [t.split("|") for t in words["table"]]
+    books, problems = [], []
+    for ab in OT_BOOKS:
+        ob, wb, rb = original[ab], wbooks[ab], rccv.get(ab)
+        chapters = []
+        for ci, ch in enumerate(ob["chapters"]):
+            verses = []
+            for vi, text in enumerate(ch):
+                text = nfc(text or "")
+                wline = wb["chapters"][ci][vi] if ci < len(wb["chapters"]) and vi < len(wb["chapters"][ci]) else ""
+                toks = [table[int(t, 36)] for t in wline.split()] if wline else []
+                forms = split_words(text)
+                if len(forms) != len(toks):
+                    problems.append(f"{ab} {ci+1}:{vi+1}: {len(forms)} cuvinte, {len(toks)} adnotari")
+                ws = []
+                for f, t in zip(forms, toks):
+                    key = t[0].split("/")
+                    lemma = key[-1]
+                    if not lemma.startswith("H"):  # prepozitie singura, cu sufix
+                        lemma = PREFIX_LEMMA[lemma][0]
+                    ws.append((f, "".join(key[:-1]), lemma, t[1] if len(t) > 1 else ""))
+                ro = ""
+                if rb and ci < len(rb["chapters"]) and vi < len(rb["chapters"][ci]):
+                    ro = ro_fix(rb["chapters"][ci][vi] or "")
+                verses.append((text, ro, ws))
+            chapters.append(verses)
+        books.append((ab, ob["name"], chapters))
+    return books, lexicon, problems
