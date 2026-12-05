@@ -38,6 +38,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import space.skipit.biblion.R
@@ -77,47 +82,88 @@ fun SpeakerButton(audio: AudioPlayer, file: String?, size: Int = 48) {
 
 @Composable
 fun ExerciseHeader(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
-    LaunchedEffect(ex) { if (autoPlay && ex.audio != null) audio.play(ex.audio) }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(ex.question, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        ex.image?.let { img ->
-            Spacer(Modifier.padding(6.dp))
-            space.skipit.biblion.ui.common.AssetImage(
-                img, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)),
-            )
-        }
-        if (ex.greek.isNotEmpty()) {
-            Spacer(Modifier.padding(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    ex.greek,
-                    fontFamily = Gentium,
-                    fontSize = if (ex.greek.length > 24) gsp(26) else gsp(38),
-                    lineHeight = if (ex.greek.length > 24) gsp(34) else gsp(46),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f, fill = false).then(
-                        when {
-                            audio.has(ex.audio) -> Modifier.clickable { audio.play(ex.audio) }
-                            audio.canSpeak(ex.greek) -> Modifier.clickable { audio.speak(ex.greek) }
-                            else -> Modifier
-                        },
-                    ),
-                )
-                SpeakerButton(audio, ex.audio)
-            }
-        } else if (ex.audio != null) {
-            Spacer(Modifier.padding(6.dp))
-            SpeakerButton(audio, ex.audio, size = 72)
-        }
-        if (ex.sub.isNotEmpty()) {
-            Text(ex.sub, fontFamily = Gentium, fontSize = gsp(18), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (ex.meaning.isNotEmpty()) {
+        ExerciseHeaderContent(ex, audio, autoPlay)
+    }
+}
+
+/** Ce e in antet, fara coloana din jur. Poza are `layoutId(IMAGE_ID)`, ca [FitImageColumn] s-o poata micsora. */
+@Composable
+fun ExerciseHeaderContent(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
+    LaunchedEffect(ex) { if (autoPlay && ex.audio != null) audio.play(ex.audio) }
+    Text(ex.question, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+    ex.image?.let { img ->
+        Spacer(Modifier.padding(6.dp))
+        space.skipit.biblion.ui.common.AssetImage(
+            img, Modifier.layoutId(IMAGE_ID).fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)),
+        )
+    }
+    if (ex.greek.isNotEmpty()) {
+        Spacer(Modifier.padding(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                "„${ex.meaning}”",
-                fontFamily = Gentium, fontSize = gsp(18), textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.primary,
+                ex.greek,
+                fontFamily = Gentium,
+                fontSize = if (ex.greek.length > 24) gsp(26) else gsp(38),
+                lineHeight = if (ex.greek.length > 24) gsp(34) else gsp(46),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f, fill = false).then(
+                    when {
+                        audio.has(ex.audio) -> Modifier.clickable { audio.play(ex.audio) }
+                        audio.canSpeak(ex.greek) -> Modifier.clickable { audio.speak(ex.greek) }
+                        else -> Modifier
+                    },
+                ),
             )
+            SpeakerButton(audio, ex.audio)
+        }
+    } else if (ex.audio != null) {
+        Spacer(Modifier.padding(6.dp))
+        SpeakerButton(audio, ex.audio, size = 72)
+    }
+    if (ex.sub.isNotEmpty()) {
+        Text(ex.sub, fontFamily = Gentium, fontSize = gsp(18), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (ex.meaning.isNotEmpty()) {
+        Text(
+            "„${ex.meaning}”",
+            fontFamily = Gentium, fontSize = gsp(18), textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+const val IMAGE_ID = "exercise-image"
+
+/**
+ * Pune elementele unul sub altul, centrate. Poza exercitiului (`layoutId(IMAGE_ID)`) se micsoreaza
+ * cat sa incapa totul in `viewport` (intrebarea si toate variantele, fara derulare), dar nu sub
+ * jumatate din marimea ei; daca nici asa nu incape, pagina se deruleaza ca inainte.
+ */
+@Composable
+fun FitImageColumn(viewport: Dp, content: @Composable () -> Unit) {
+    Layout(content) { measurables, constraints ->
+        val w = constraints.maxWidth
+        val loose = Constraints(maxWidth = w)
+        val placeables = arrayOfNulls<Placeable>(measurables.size)
+        var used = 0
+        measurables.forEachIndexed { i, m ->
+            if (m.layoutId != IMAGE_ID) placeables[i] = m.measure(loose).also { used += it.height }
+        }
+        measurables.forEachIndexed { i, m ->
+            if (m.layoutId == IMAGE_ID) {
+                val natural = w * 3 / 4
+                val h = (viewport.roundToPx() - used).coerceIn(natural / 2, natural)
+                placeables[i] = m.measure(Constraints.fixed(if (h == natural) w else h * 4 / 3, h)).also { used += it.height }
+            }
+        }
+        layout(w, used) {
+            var y = 0
+            for (pl in placeables) {
+                if (pl == null) continue
+                pl.placeRelative((w - pl.width) / 2, y)
+                y += pl.height
+            }
         }
     }
 }

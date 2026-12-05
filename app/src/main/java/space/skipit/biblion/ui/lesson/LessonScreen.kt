@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
@@ -151,19 +152,26 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
     var showWhy by remember(s.attempt) { mutableStateOf(false) }
     val fb = LocalFeedback.current
     Column(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            val autoPlay = ex.type == "type" && ex.greek.isEmpty() || ex.kind == "audio_letter" || ex.kind == "listen_build"
-            ExerciseHeader(ex, audio, autoPlay)
-            when (ex.type) {
-                "mc" -> MultipleChoice(ex, answer, s.checked, s.attempt)
-                "match" -> MatchPairs(ex, answer, audio, s.checked, s.attempt)
-                "type" -> TypeAnswer(ex, answer, s.strict, s.checked, s.attempt)
-                "bank" -> WordBank(ex, answer, s.checked, s.attempt)
-                "pics" -> PicturesChoice(ex, answer, s.checked, s.attempt)
-                else -> Text("Tip de exercițiu necunoscut: ${ex.type}")
+        BoxWithConstraints(Modifier.weight(1f)) {
+            // spatiul de dinainte de „Verifică”: cand apare cardul cu raspunsul, poza nu se mai micsoreaza
+            val tallest = remember(s.attempt) { floatArrayOf(0f) }
+            tallest[0] = maxOf(tallest[0], (maxHeight - 16.dp).value)
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+            ) {
+                val autoPlay = ex.type == "type" && ex.greek.isEmpty() || ex.kind == "audio_letter" || ex.kind == "listen_build"
+                FitImageColumn(tallest[0].dp) {
+                    ExerciseHeaderContent(ex, audio, autoPlay)
+                    Spacer(Modifier.height(20.dp))
+                    when (ex.type) {
+                        "mc" -> MultipleChoice(ex, answer, s.checked, s.attempt)
+                        "match" -> MatchPairs(ex, answer, audio, s.checked, s.attempt)
+                        "type" -> TypeAnswer(ex, answer, s.strict, s.checked, s.attempt)
+                        "bank" -> WordBank(ex, answer, s.checked, s.attempt)
+                        "pics" -> PicturesChoice(ex, answer, s.checked, s.attempt)
+                        else -> Text("Tip de exercițiu necunoscut: ${ex.type}")
+                    }
+                }
             }
         }
         // bara de jos: Verifica / rezultat
