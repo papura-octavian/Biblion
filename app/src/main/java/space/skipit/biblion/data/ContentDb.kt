@@ -114,6 +114,24 @@ class ContentDb(context: Context, asset: String) {
         return DailyVerse(book, ch, verse)
     }
 
+    /** Cantarile din Scriptura (doar baza ebraica are tabelul `song`; in greaca lista e goala). */
+    fun songs(): List<Song> {
+        val has = query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'song'") { true }.isNotEmpty()
+        if (!has) return emptyList()
+        return query("SELECT id, title, artist, ref, youtube, lesson, first, json FROM song ORDER BY ord") {
+            Song.fromRow(it.getString(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4) ?: "",
+                it.getString(5) ?: "", it.getString(6), it.getString(7))
+        }
+    }
+
+    fun song(id: String): Song? = songs().firstOrNull { it.id == id }
+
+    /** Un verset dupa prescurtarea cartii („zp”), capitol si numar. */
+    fun verse(abbrev: String, chapter: Int, verse: Int): Verse? {
+        val book = query("SELECT id FROM book WHERE abbrev = ?", abbrev) { it.getInt(0) }.firstOrNull() ?: return null
+        return chapter(book, chapter).firstOrNull { it.number == verse }
+    }
+
     /** Vocabularul cursului, in ordinea predarii: cheie -> id lectie. */
     fun vocab(): List<Pair<String, String>> =
         query("SELECT key, lesson FROM vocab ORDER BY ord") { it.getString(0) to it.getString(1) }

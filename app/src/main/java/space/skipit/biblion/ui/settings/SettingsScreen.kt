@@ -167,6 +167,8 @@ Biblion este o aplicație gratuită și open-source (licență MIT) pentru înv�
 
 **Pronunția**: erasmică (cea predată la ITP București). **Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0; textul e rescris ca vocea să pronunțe erasmic. În ebraică: pronunția israeliană modernă, cu vocea Phonikud (Piper, „model.onnx”), licență CC BY-NC 4.0, doar pentru uz educațional; Kolani et al. 2025, „Phonikud”, arXiv:2506.12311. Sunetele de răspuns sunt create de autorul Biblion. **Desenele** cuvintelor: generate local cu FLUX.2 [klein] 4B (licență Apache 2.0).
 
+**Cântări din Scriptură**: în aplicație e doar textul biblic (WLC), pe rândurile cântării. Înregistrările aparțin artiștilor (Barry și Batya Segal) și se ascultă pe YouTube, în afara aplicației.
+
 Datele au fost pregătite în proiectul Verset-Finder al aceluiași autor.
 
 > Explicațiile gramaticale au fost scrise cu grijă și verificate automat cu morfologia Nestle1904, dar pot conține greșeli. Semnalează-le pe GitHub.

@@ -89,6 +89,8 @@ data class ReaderState(
     val verses: List<Verse> = emptyList(),
     val highlight: IntRange? = null,
     val detail: WordDetail? = null,
+    /** Cantarile din Scriptura (doar in ebraica). */
+    val songs: List<space.skipit.biblion.data.Song> = emptyList(),
 )
 
 class ReaderViewModel(private val repo: Repository) : ViewModel() {
@@ -99,7 +101,8 @@ class ReaderViewModel(private val repo: Repository) : ViewModel() {
     init {
         viewModelScope.launch {
             val books = withContext(Dispatchers.IO) { repo.content.books() }
-            _state.value = ReaderState(books = books)
+            val songs = withContext(Dispatchers.IO) { repo.content.songs() }
+            _state.value = ReaderState(books = books, songs = songs)
             if (repo.language == Language.HE) open("gn", 1, 1..5) else open("jo", 1, 1..5)
         }
     }
@@ -154,7 +157,7 @@ private fun hebrewParts(form: String, ref: WordRef, lemma: LemmaInfo?): List<Pai
 }
 
 @Composable
-fun ReaderScreen(vm: ReaderViewModel, audio: AudioPlayer, showRo: Boolean, onToggleRo: (Boolean) -> Unit) {
+fun ReaderScreen(vm: ReaderViewModel, audio: AudioPlayer, showRo: Boolean, onToggleRo: (Boolean) -> Unit, onSong: (String) -> Unit = {}) {
     val s by vm.state.collectAsStateWithLifecycle()
     // alegerea cartii / capitolului: ecran in aplicatie (nu meniu popup, care arata barele sistemului)
     var picker by remember { mutableStateOf<PickerStep?>(null) }
@@ -173,6 +176,7 @@ fun ReaderScreen(vm: ReaderViewModel, audio: AudioPlayer, showRo: Boolean, onTog
             onChapters = { s.book?.let { picker = PickerStep.Chapters(it, fromBooks = false) } })
         HorizontalDivider()
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + space.skipit.biblion.ui.common.LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (s.songs.isNotEmpty()) item(key = "songs") { SongBand(s.songs, onSong) }
             items(s.verses, key = { it.number }) { v ->
                 VerseView(v, vm.language, highlighted = s.highlight?.contains(v.number) == true, showRo = showRo, audio = audio) { i, f -> vm.tapWord(v, i, f) }
             }

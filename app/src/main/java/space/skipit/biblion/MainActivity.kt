@@ -74,6 +74,8 @@ import space.skipit.biblion.ui.onboarding.LanguageScreen
 import space.skipit.biblion.ui.onboarding.OnboardingScreen
 import space.skipit.biblion.ui.reader.ReaderScreen
 import space.skipit.biblion.ui.reader.ReaderViewModel
+import space.skipit.biblion.ui.reader.SongScreen
+import space.skipit.biblion.ui.reader.SongViewModel
 import space.skipit.biblion.ui.review.ReviewScreen
 import space.skipit.biblion.ui.review.ReviewViewModel
 import space.skipit.biblion.ui.settings.AboutScreen
@@ -290,7 +292,11 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             onGame = { nav.navigate(it) },
                         )
                         Tab.LEARN -> HomeScreen(repo, onLesson = { nav.navigate("lesson/$it") })
-                        Tab.READ -> ReaderScreen(readerVm, app.audio(repo.language), s.showCornilescu) { v -> scope.launch { repo.settings.setCornilescu(v) } }
+                        Tab.READ -> ReaderScreen(
+                            readerVm, app.audio(repo.language), s.showCornilescu,
+                            onToggleRo = { v -> scope.launch { repo.settings.setCornilescu(v) } },
+                            onSong = { nav.navigate("song/$it") },
+                        )
                         Tab.GRAMMAR -> GrammarScreen(repo) { nav.navigate("theory/$it") }
                         Tab.SETTINGS -> SettingsScreen(
                             s,
@@ -373,6 +379,11 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
         }
         composable("theory/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
             TheoryScreen(repo, e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() })
+        }
+        composable("song/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
+            val id = e.arguments?.getString("id") ?: return@composable
+            val vm: SongViewModel = viewModel(key = "song_${lang.code}_$id") { SongViewModel(repo, id) }
+            SongScreen(vm, app.audio(repo.language), onBack = { nav.popBackStack() }, onLesson = { nav.navigate("lesson/$it") })
         }
         composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
     }
