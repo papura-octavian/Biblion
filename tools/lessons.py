@@ -174,6 +174,9 @@ class Course:
         self.learned_combos = set()
         self.learned_rough = False
         self.learned_iota = False
+        self.learned_article = False  # ὁ, ἡ, τό predate toate trei
+        self.text_lessons = set()     # lectii cu un pasaj biblic: cuvintele lui sunt explicate in tabel
+        self._bare_index = None
         self.practice_used = set()
         self._sentences = None
         self._form_freq = None
@@ -299,6 +302,22 @@ class Course:
         pool = [p for p in pool if not (self._gwords(p) & aw)]
         return self.pick(r, pool, {answer}, k)
 
+    # ------------------------------------------------------------ ce s-a invatat pana acum
+    def learned_keys(self):
+        """Lemele predate pana acum (inclusiv in lectia care se compileaza), in ordinea predarii."""
+        return list(dict.fromkeys(k for k, _ in self.vocab_order))
+
+    def option_keys(self):
+        """De unde se iau variantele gresite: doar din cuvintele deja invatate, ca sa nu poti
+        ghici prin eliminare. In blocul de citire (inca niciun cuvant invatat) vin din tot cursul:
+        acolo cuvintele sunt doar de citit, nu de inteles."""
+        return self.learned_keys() or self.all_vocab
+
+    def knows(self, *words):
+        """Toate cuvintele (leme grecesti) au fost deja predate?"""
+        learned = set(self.learned_keys())
+        return all(self.d.resolve(w) in learned for w in words)
+
     def pick(self, r, pool, exclude, k):
         pool = [p for p in dict.fromkeys(pool) if p not in exclude and p]
         r.shuffle(pool)
@@ -375,7 +394,9 @@ class Course:
             self.notes = yaml.safe_load(open(notes, encoding="utf-8")) or {}
         for ui, u in enumerate(raw):
             unit = {"id": u["id"], "ord": ui + 1, "title": u["title"], "subtitle": u.get("subtitle", ""),
-                    "tag": u.get("tag", ""), "base_level": u.get("base_level", 0), "lessons": []}
+                    "tag": u.get("tag", ""), "base_level": u.get("base_level", 0), "lessons": [],
+                    # unitatile refacute: un cuvant neinvatat opreste build-ul (la celelalte, doar avertisment)
+                    "strict": bool(u.get("strict_words"))}
             for li, l in enumerate(u["lessons"]):
                 where = l["id"]
                 try:
@@ -385,7 +406,66 @@ class Course:
             if u.get("test", True) and unit["lessons"]:
                 unit["lessons"].append(self.unit_test(u, unit["lessons"]))
             self.units.append(unit)
+        self.check_known_words()
         return self
+
+    # ------------------------------------------------------------ niciun cuvant neinvatat
+    def _lemmas_of(self, word):
+        """Lemele posibile ale unei forme (dupa litere, fara semne). Gol = nu e un cuvant din NT
+        (ex. o capcana scrisa gresit), deci nu are ce sa verifice."""
+        if self._bare_index is None:
+            from collections import defaultdict
+            idx = defaultdict(set)
+            for f, uses in self.d.forms.items():
+                for (lem, _mc) in uses:
+                    idx[bare(f)].add(lem)
+            for txt, ks in self.d.lemma_by_text.items():
+                idx[bare(txt)].update(ks)
+            self._bare_index = idx
+        return self._bare_index.get(bare(strip_punct(word)), set())
+
+    @staticmethod
+    def _letter_trap(option, answer):
+        """Varianta e raspunsul cu o singura litera schimbata (capcana pe litere, ex. δή langa δέ)?
+        Chiar daca din intamplare e si un cuvant adevarat, acolo e ca sa verifice literele."""
+        a, b = bare(strip_punct(option)), bare(strip_punct(answer))
+        return bool(b) and a != b and len(a) == len(b) and sum(x != y for x, y in zip(a, b)) == 1
+
+    def check_known_words(self):
+        """Exercitiile nu au voie sa foloseasca un cuvant grecesc pe care nu l-ai invatat inca
+        (ca βλέπω inainte de lectia lui). Scutite: blocul de citire (acolo cuvintele sunt doar de
+        citit), lectiile cu pasaje biblice (au tabelul cuvant cu cuvant) si capcanele (nu sunt cuvinte)."""
+        always = {self.d.resolve("ὁ")}  # articolul sta langa fiecare substantiv, de la primul cuvant
+        known = set()
+        for unit in self.units:
+            for les in unit["lessons"]:
+                if les.get("test"):
+                    continue
+                known |= set(les.get("vocab") or [])
+                if unit["tag"] == "Citirea" or les["id"] in self.text_lessons:
+                    continue
+                for i, e in enumerate(les["exercises"]):
+                    texts = [e.get("gr") or "", e.get("q") or "", e.get("sub") or "", e.get("form") or ""]
+                    if e.get("greekTokens"):
+                        texts += e.get("tokens") or []
+                    if e.get("greekOpts") and e["k"] != "ending":  # terminatiile (-ου, -ος) nu sunt cuvinte
+                        opts = e.get("opts") or []
+                        ans = opts[e["ans"]] if isinstance(e.get("ans"), int) and e["ans"] < len(opts) else ""
+                        texts += [o for o in opts if not self._letter_trap(o, ans)]
+                    texts += [p.get("label") or "" for p in e.get("pics") or []]
+                    texts += [p.get("l") or "" for p in e.get("pairs") or [] if isinstance(p.get("l"), str)]
+                    bad = []
+                    for t in texts:
+                        for w in split_words(str(t)):
+                            w = strip_punct(w)
+                            if not w or not is_greek_word(w) or len(bare(w)) < 2:
+                                continue
+                            keys = self._lemmas_of(w)
+                            if keys and not (keys & known) and not (keys & always) and w not in bad:
+                                bad.append(w)
+                    if bad:
+                        msg = f"{les['id']} ex {i + 1} ({e['k']}): cuvinte neînvățate încă: " + ", ".join(bad)
+                        (self.errors if unit["strict"] else self.warnings).append(msg)
 
     # ------------------------------------------------------------ test final
     TEST_SIZE = 15
@@ -400,11 +480,16 @@ class Course:
         pools = [p[:] for p in pools if p]
         for p in pools:
             r.shuffle(p)
-        picked = []
+        picked, typed = [], set()
         while len(picked) < self.TEST_SIZE and any(pools):
             for p in pools:
                 if p and len(picked) < self.TEST_SIZE:
-                    picked.append(copy.deepcopy(p.pop()))
+                    e = p.pop()
+                    if e.get("t") == "type":  # nici in test nu scrii de doua ori acelasi cuvant
+                        if bare(e["ans"]) in typed:
+                            continue
+                        typed.add(bare(e["ans"]))
+                    picked.append(copy.deepcopy(e))
         for e in picked:
             e.pop("mean", None)
         return {"id": u["id"] + "_test", "unit": u["id"], "ord": len(lessons) + 1, "title": "Test final",
@@ -497,8 +582,8 @@ class Course:
     def ex_form_meaning(self, where, form, key):
         g = self.gloss(key)
         r = self.rng(where)
-        pool = [self.gloss(k) for k in self.all_vocab if k != key]
-        trap = self.look_alike_glosses(r, key, self.all_vocab)
+        pool = [self.gloss(k) for k in self.option_keys() if k != key]
+        trap = self.look_alike_glosses(r, key, self.option_keys())
         opts = [g] + trap + self.pick_gloss(r, [p for p in pool if p not in trap], g, 3 - len(trap))
         lem = self.lemma_text(key)
         return {"k": "gr_ro", "t": "mc", "q": "Ce înseamnă?", "gr": form, "audio": self.word_audio(form),
@@ -512,6 +597,7 @@ class Course:
         theory = []
         text_ex = []
         if l.get("text"):
+            self.text_lessons.add(where)
             cards, text_ex = self.text_lesson(where, l["text"], l)
             theory += cards
         for card in l.get("theory", []) or []:
@@ -548,9 +634,10 @@ class Course:
         self.learned_combos |= set(new_combos)
         self.learned_rough = self.learned_rough or bool(l.get("teaches_rough"))
         self.learned_iota = self.learned_iota or bool(l.get("teaches_iota"))
+        self.learned_article = self.learned_article or bool(l.get("teaches_article"))
         ex += self.alphabet_exercises(where, new_letters, new_combos, l, u)
         if vocab and l.get("auto_vocab", True):
-            ex += self.vocab_exercises(where, vocab, u)
+            ex += self.vocab_exercises(where, vocab, u, l)
         if vocab:
             ex += self.picture_exercises(where, vocab)
         for i, spec in enumerate(l.get("exercises", []) or []):
@@ -584,6 +671,16 @@ class Course:
         if l.get("practice"):
             ex += self.practice_exercises(where, int(l["practice"]), new_letters, new_combos, l)
         ex += text_ex
+        # acelasi cuvant nu se scrie de doua ori in aceeasi lectie
+        typed, kept = set(), []
+        for it in ex:
+            if it.get("t") == "type":
+                b = bare(it["ans"])
+                if b in typed:
+                    continue
+                typed.add(b)
+            kept.append(it)
+        ex = kept
         if not ex and not l.get("reader"):
             self.err(where, "lecția nu are exerciții")
         for it in ex:
@@ -605,7 +702,7 @@ class Course:
             self._sentences = SentenceMaker(self)
         return self._sentences
 
-    def vocab_exercises(self, where, vocab, u):
+    def vocab_exercises(self, where, vocab, u, l=None):
         r = self.rng(where, "vocab")
         out = []
         for i, k in enumerate(vocab):
@@ -615,10 +712,23 @@ class Course:
             for chunk in [vocab[i:i + 5] for i in range(0, len(vocab), 5)]:
                 if len(chunk) >= 3:
                     out.append(self.ex_match(where, [self.lemma_text(k) for k in chunk], set(), None, u))
-        typing = [k for k in vocab if not self.d.lex(k)["name"]] or vocab
-        if u.get("typing", True) and typing:
-            out.append(self.ex_listen(where, self.lemma_text(r.choice(typing)), set(), None, u))
-            out.append(self.ex_type(where, self.lemma_text(r.choice(typing)), set(), None, u))
+        # de scris: doua cuvinte diferite, altele decat cele pe care lectia le cere deja la scris;
+        # intai cuvintele obisnuite, apoi numele (ca sa nu scrii de 3 ori „amin”)
+        typed = set()
+        for spec in (l or {}).get("exercises", []) or []:
+            for t in ("type", "listen"):
+                if isinstance(spec, dict) and t in spec:
+                    v = spec[t]
+                    typed.add(bare(nfc(v if isinstance(v, str) else v.get("word", ""))))
+        common = [k for k in vocab if not self.d.lex(k)["name"]]
+        names = [k for k in vocab if self.d.lex(k)["name"]]
+        r.shuffle(common)
+        r.shuffle(names)
+        cands = [k for k in common + names if bare(self.lemma_text(k)) not in typed]
+        if u.get("typing", True) and cands:
+            out.append(self.ex_listen(where, self.lemma_text(cands[0]), set(), None, u))
+            if len(cands) > 1:
+                out.append(self.ex_type(where, self.lemma_text(cands[1]), set(), None, u))
         return out
 
     # ------------------------------------------------------------ alfabet: generare automata
@@ -813,24 +923,35 @@ class Course:
         return lem
 
     def picture_pool(self, key):
-        """Alte cuvinte cu poza, pentru variantele gresite (nu cu acelasi sens)."""
+        """Alte cuvinte cu poza, pentru variantele gresite: doar cuvinte deja invatate (altfel
+        ghicesti prin eliminare) si nu cu acelasi sens."""
         aw = self._gwords(self.gloss(key))
-        return [k for k in sorted(self.images) if k != key and not (self._gwords(self.gloss(k)) & aw)]
+        learned = set(self.learned_keys())
+        return [k for k in sorted(self.images) if k != key and k in learned and not (self._gwords(self.gloss(k)) & aw)]
+
+    def can_ask_yes_no(self):
+        """„βλέπω τὸν …;” cu ναί / οὔ: doar dupa ce ai invatat toate trei cuvintele."""
+        return self.knows("βλέπω", "ναί", "οὐ")
 
     def picture_exercises(self, where, vocab):
         out = []
         with_pic = [k for k in vocab if self.image(k)]
         for i, k in enumerate(with_pic):
             pool = self.picture_pool(k)
-            if len(pool) < 3:
-                continue
             w = f"{where} pic {k}"
-            out.append(self.ex_pic_choose(w, k, pool, greek_prompt=(i % 2 == 0)))
-            out.append(self.ex_pic_listen(w, k, pool))
-            if self.d.pos(k) == "N":
-                for ex in (self.ex_pic_article(w, k), self.ex_pic_yesno(w, k, pool, yes=(i % 2 == 1))):
-                    if ex:
-                        out.append(ex)
+            if len(pool) >= 2:  # cel putin 3 poze, toate cu cuvinte invatate
+                out.append(self.ex_pic_choose(w, k, pool, greek_prompt=(i % 2 == 0)))
+                out.append(self.ex_pic_listen(w, k, pool))
+            if self.d.pos(k) != "N":
+                continue
+            if self.learned_article:  # ὁ / ἡ / τό: doar dupa ce s-au predat toate trei
+                ex = self.ex_pic_article(w, k)
+                if ex:
+                    out.append(ex)
+            if self.can_ask_yes_no():
+                ex = self.ex_pic_yesno(w, k, pool, yes=(i % 2 == 1) or not pool)
+                if ex:
+                    out.append(ex)
         return out
 
     def _pic_options(self, where, key, pool, n=4):
@@ -946,7 +1067,7 @@ class Course:
             for k in ("read", "type", "listen"):
                 if k in spec and isinstance(spec[k], str):
                     words.append(nfc(spec[k]))
-        words += [self.lemma_text(k) for k in self.all_vocab]
+        words += [self.lemma_text(k) for k in self.option_keys()]
         return words
 
     def ex_read(self, where, word, allow, l, u):
@@ -971,11 +1092,15 @@ class Course:
         g = self.gloss(key)
         r = self.rng(where, w, "gr_ro")
         pos = self.d.pos(key)
-        same = [self.gloss(k) for k in self.all_vocab if self.d.pos(k) == pos and k != key]
-        other = [self.gloss(k) for k in self.all_vocab if k != key]
-        trap = self.look_alike_glosses(r, key, self.all_vocab)
+        keys = self.option_keys()
+        same = [self.gloss(k) for k in keys if self.d.pos(k) == pos and k != key]
+        other = [self.gloss(k) for k in keys if k != key]
+        trap = self.look_alike_glosses(r, key, keys)
         opts = [g] + trap + self.pick_gloss(r, [p for p in (same if len(set(same)) >= 6 else other) if p not in trap],
                                             g, 3 - len(trap))
+        if len(opts) < 3:  # la inceput sunt prea putine cuvinte invatate: macar 3 variante
+            rest = [self.gloss(k) for k in self.all_vocab if k != key and self.gloss(k) not in opts]
+            opts += self.pick_gloss(r, rest, g, 3 - len(opts))
         e = self.d.lex(key)
         why = f"{w} (se citește „{pronounce_word(w)}”) înseamnă „{g}”. Apare de {self.d.freq[key]} ori în Noul Testament."
         return {"k": "gr_ro", "t": "mc", "q": "Ce înseamnă?", "gr": w, "audio": self.lemma_audio(key),
@@ -987,7 +1112,8 @@ class Course:
         r = self.rng(where, w, "ro_gr")
         pos = self.d.pos(key)
         aw = self._gwords(self.gloss(key))
-        ok = [k for k in self.all_vocab if k != key and not (self._gwords(self.gloss(k)) & aw)]
+        # variantele grecesti: doar cuvinte invatate (plus capcanele pe litere, care nu sunt cuvinte)
+        ok = [k for k in self.option_keys() if k != key and not (self._gwords(self.gloss(k)) & aw)]
         same = [self.lemma_text(k) for k in ok if self.d.pos(k) == pos]
         other = [self.lemma_text(k) for k in ok]
         opts = self.with_traps(r, w, self.spelling_traps(r, w), same if len(set(same)) >= 6 else other)
@@ -1246,7 +1372,8 @@ class Course:
         if ref:
             m = re.match(r"(\w+) (\d+):(\d+)", ref)
             _, _, ws = self.d.verse(m.group(1), int(m.group(2)), int(m.group(3)))
-            pool = [grave_to_acute(strip_punct(f)) for f, _, _ in ws]
+            learned = set(self.learned_keys())
+            pool = [grave_to_acute(strip_punct(f)) for f, k, _ in ws if k in learned]
         pool = [w for w in pool if bare(w) not in have and len(bare(w)) > 2]
         if not pool:
             pool = [self.lemma_text(k) for k, _ in self.vocab_order if bare(self.lemma_text(k)) not in have]

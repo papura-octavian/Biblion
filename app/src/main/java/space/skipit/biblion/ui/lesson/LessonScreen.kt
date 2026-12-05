@@ -345,13 +345,17 @@ fun TheoryPictures(pics: List<space.skipit.biblion.data.TheoryPic>) {
         for (row in pics.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (p in row) {
+                    // colturile rotunjite (pentru efectul de apasare) taiau prima litera a traducerii:
+                    // textul sta acum putin mai inauntru, iar jos ramane loc pentru colt
                     Column(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).clickable { audio?.speak(p.greek) }) {
                         space.skipit.biblion.ui.common.AssetImage(
                             p.image, Modifier.fillMaxWidth().aspectRatio(4f / 3f)
                                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
                         )
-                        Text(p.greek, fontFamily = Gentium, fontSize = gsp(20), lineHeight = gsp(28))
-                        Text(p.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 8.dp)) {
+                            Text(p.greek, fontFamily = Gentium, fontSize = gsp(20), lineHeight = gsp(28))
+                            Text(p.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))

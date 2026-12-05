@@ -5,6 +5,7 @@ tag: Substantive și adjective        # eticheta afișată deasupra titlului
 lessons:
   - id: u05l1
     title: ὁ, ἡ, τό
+    teaches_article: true   # de aici apar exercițiile „Completează ___ ἄνθρωπος” cu poze
     theory:
       - title: Articolul
         body: |
