@@ -50,7 +50,19 @@ import space.skipit.biblion.audio.AudioPlayer
 import space.skipit.biblion.data.Exercise
 import space.skipit.biblion.greek.Greek
 import space.skipit.biblion.ui.common.GreekKeyboard
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
+import space.skipit.biblion.hebrew.Hebrew
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.common.hebrewNow
+import space.skipit.biblion.ui.common.mixed
+import space.skipit.biblion.ui.common.scriptDirection
+import space.skipit.biblion.ui.common.scriptFont
 import space.skipit.biblion.ui.theme.gsp
 import space.skipit.biblion.ui.theme.LocalFeedback
 
@@ -91,7 +103,7 @@ fun ExerciseHeader(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
 @Composable
 fun ExerciseHeaderContent(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
     LaunchedEffect(ex) { if (autoPlay && ex.audio != null) audio.play(ex.audio) }
-    Text(ex.question, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+    Text(mixed(ex.question), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
     ex.image?.let { img ->
         Spacer(Modifier.padding(6.dp))
         space.skipit.biblion.ui.common.AssetImage(
@@ -101,12 +113,15 @@ fun ExerciseHeaderContent(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
     if (ex.greek.isNotEmpty()) {
         Spacer(Modifier.padding(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // ebraica: randuri mai inalte (vocalele de sus si de jos) si de la dreapta la stanga
+            val he = hebrewNow()
             Text(
                 ex.greek,
-                fontFamily = Gentium,
+                fontFamily = scriptFont(),
                 fontSize = if (ex.greek.length > 24) gsp(26) else gsp(38),
-                lineHeight = if (ex.greek.length > 24) gsp(34) else gsp(46),
+                lineHeight = if (ex.greek.length > 24) gsp(if (he) 39 else 34) else gsp(if (he) 57 else 46),
                 textAlign = TextAlign.Center,
+                style = LocalTextStyle.current.copy(textDirection = scriptDirection()),
                 modifier = Modifier.weight(1f, fill = false).then(
                     when {
                         audio.has(ex.audio) -> Modifier.clickable { audio.play(ex.audio) }
@@ -122,11 +137,11 @@ fun ExerciseHeaderContent(ex: Exercise, audio: AudioPlayer, autoPlay: Boolean) {
         SpeakerButton(audio, ex.audio, size = 72)
     }
     if (ex.sub.isNotEmpty()) {
-        Text(ex.sub, fontFamily = Gentium, fontSize = gsp(18), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(mixed(ex.sub), fontFamily = Gentium, fontSize = gsp(18), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (ex.meaning.isNotEmpty()) {
         Text(
-            "„${ex.meaning}”",
+            mixed("„${ex.meaning}”"),
             fontFamily = Gentium, fontSize = gsp(18), textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -235,10 +250,11 @@ fun OptionCard(
                 )
             } else {
                 Text(
-                    text,
-                    fontFamily = Gentium,
+                    if (greek) AnnotatedString(text) else mixed(text),
+                    fontFamily = if (greek) scriptFont() else Gentium,
                     fontSize = if (greek) gsp(24) else gsp(18),
                     textAlign = TextAlign.Center,
+                    style = LocalTextStyle.current.copy(textDirection = if (greek) scriptDirection() else TextDirection.Unspecified),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -324,9 +340,15 @@ fun TypeAnswer(ex: Exercise, answer: AnswerState, strict: Boolean, checked: Bool
     var text by remember(ex, seed) { mutableStateOf("") }
     answer.ready = text.isNotBlank()
     answer.correctText = ex.answer
+    val he = hebrewNow()
     answer.evaluate = {
-        val t = Greek.finalSigma(text.trim())
-        (listOf(ex.answer) + ex.alternatives).any { Greek.matches(t, it, strict) }
+        if (he) {
+            val t = Hebrew.withFinals(text.trim())
+            (listOf(ex.answer) + ex.alternatives).any { Hebrew.matches(t, it, strict) }
+        } else {
+            val t = Greek.finalSigma(text.trim())
+            (listOf(ex.answer) + ex.alternatives).any { Greek.matches(t, it, strict) }
+        }
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Surface(
@@ -335,19 +357,29 @@ fun TypeAnswer(ex: Exercise, answer: AnswerState, strict: Boolean, checked: Bool
             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
         ) {
             Text(
-                text.ifEmpty { " " } + if (!checked) "▏" else "",
-                fontFamily = Gentium,
+                (if (he) Hebrew.withFinals(text) else text).ifEmpty { " " } + if (!checked) "▏" else "",
+                fontFamily = scriptFont(),
                 fontSize = gsp(30),
+                lineHeight = if (he) gsp(45) else TextUnit.Unspecified,
                 textAlign = TextAlign.Center,
+                style = LocalTextStyle.current.copy(textDirection = scriptDirection()),
                 modifier = Modifier.padding(12.dp),
             )
         }
         Text(
-            if (strict) "Verificare strictă: accentele și respirațiile contează." else "Accentele și respirațiile nu sunt obligatorii.",
+            when {
+                he && strict -> "Verificare strictă: vocalele, dagheșul și punctul lui ש contează."
+                he -> "Vocalele nu sunt obligatorii."
+                strict -> "Verificare strictă: accentele și respirațiile contează."
+                else -> "Accentele și respirațiile nu sunt obligatorii."
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (!checked) GreekKeyboard(text, onChange = { text = it })
+        if (!checked) {
+            if (he) space.skipit.biblion.ui.common.HebrewKeyboard(text, onChange = { text = it })
+            else GreekKeyboard(text, onChange = { text = it })
+        }
     }
 }
 
@@ -360,9 +392,11 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
     val chosen = remember(ex, seed) { mutableStateListOf<Int>() }
     answer.ready = chosen.isNotEmpty()
     answer.correctText = ex.answers.firstOrNull()?.joinToString(" ") ?: ""
+    val he = hebrewNow()
     answer.evaluate = {
-        val got = norm(chosen.joinToString(" ") { ex.tokens[it] }, ex.greekTokens)
-        ex.answers.any { norm(it.joinToString(" "), ex.greekTokens) == got }
+        // in ebraica jetoanele se compara cu tot cu vocale (variantele in plus pot diferi doar prin ele)
+        val got = norm(chosen.joinToString(" ") { ex.tokens[it] }, ex.greekTokens, he)
+        ex.answers.any { norm(it.joinToString(" "), ex.greekTokens, he) == got }
     }
     val audio = space.skipit.biblion.audio.LocalAudio.current
     fun say(i: Int) { if (ex.greekTokens && (checked || !ex.listening)) audio?.speak(ex.tokens[i]) }
@@ -372,13 +406,18 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
         ) {
-            FlowRow(
-                Modifier.padding(10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            // propozitia ebraica se aseaza de la dreapta la stanga
+            CompositionLocalProvider(
+                LocalLayoutDirection provides if (he && ex.greekTokens) LayoutDirection.Rtl else LocalLayoutDirection.current,
             ) {
-                for (i in chosen.toList()) {
-                    TokenChip(ex.tokens[i], ex.greekTokens) { say(i); if (!checked) chosen.remove(i) }
+                FlowRow(
+                    Modifier.padding(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    for (i in chosen.toList()) {
+                        TokenChip(ex.tokens[i], ex.greekTokens) { say(i); if (!checked) chosen.remove(i) }
+                    }
                 }
             }
         }
@@ -397,12 +436,17 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
 @Composable
 private fun TokenChip(text: String, greek: Boolean, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, shape = RoundedCornerShape(12.dp)) {
-        Text(text, fontFamily = Gentium, fontSize = if (greek) gsp(22) else gsp(18), fontWeight = FontWeight.Normal)
+        Text(
+            if (greek) AnnotatedString(text) else mixed(text),
+            fontFamily = if (greek) scriptFont() else Gentium,
+            fontSize = if (greek) gsp(22) else gsp(18), fontWeight = FontWeight.Normal,
+        )
     }
 }
 
-private fun norm(s: String, greek: Boolean): String =
-    if (greek) Greek.bare(s) else s.lowercase().replace(Regex("[\\p{P}]"), "").replace(Regex("\\s+"), " ").trim()
+private fun norm(s: String, greek: Boolean, he: Boolean = false): String =
+    if (greek && he) java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).trim()
+    else if (greek) Greek.bare(s) else s.lowercase().replace(Regex("[\\p{P}]"), "").replace(Regex("\\s+"), " ").trim()
 
 
 // ---------------------------------------------------------------- alege poza
@@ -439,7 +483,7 @@ fun PicturesChoice(ex: Exercise, answer: AnswerState, checked: Boolean, seed: In
                             space.skipit.biblion.ui.common.AssetImage(p.image, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
                             p.label?.let {
                                 Text(
-                                    it, fontFamily = Gentium, fontSize = gsp(22), textAlign = TextAlign.Center,
+                                    it, fontFamily = scriptFont(), fontSize = gsp(22), textAlign = TextAlign.Center,
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                 )
                             }

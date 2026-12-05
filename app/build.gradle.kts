@@ -95,5 +95,6 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
     implementation(libs.media3.exoplayer)
+    testImplementation(libs.junit)
     debugImplementation(libs.compose.ui.tooling)
 }

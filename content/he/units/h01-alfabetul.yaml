@@ -1,0 +1,150 @@
+# Alfabetul ebraic, in pronuntia israeliana moderna.
+# `letters:` / `vowels:` genereaza exercitiile pentru literele si semnele noi (si tabelele din teorie);
+# `practice: N` adauga N cuvinte din VT scrise doar cu ce s-a invatat pana acum, fiecare cu sensul in romana.
+id: h01
+title: Alfabetul
+subtitle: Cele 22 de litere, în pronunția israeliană modernă
+tag: Citirea
+base_level: 1        # marcat ca terminat pentru cine „știe deja alfabetul”
+typing: false
+rounds: 3
+per_round: 12
+lessons:
+  - id: h01l01
+    title: Primele litere
+    theory:
+      - title: Bine ai venit!
+        body: |
+          Vechiul Testament e scris aproape tot în **ebraică** (câteva capitole din Daniel și Ezra sunt în aramaică).
+
+          Ebraica se scrie și se citește **de la dreapta la stânga**. Alfabetul are **22 de litere** și toate sunt consoane. Vocalele sunt **puncte și liniuțe** puse sub literă, deasupra ei sau în ea.
+
+          În Biblion folosim **pronunția israeliană modernă**: cea din seminarii și din cântări. Audio-ul din aplicație o urmează.
+      - title: Primele vocale
+        body: |
+          Liniuța de sub literă (patah) și semnul ca un T mic (qamaț) se citesc amândouă **a**: מַ = ma, מָ = ma.
+
+          א nu se aude: ține locul vocalei. אָ se citește a.
+      - title: Punctul din ב
+        body: |
+          Punctul din mijlocul literei se numește **dagheș**. La ב schimbă sunetul: בּ = **b**, ב = **v**.
+
+          Unele litere au o formă aparte la sfârșitul cuvântului: מ devine ם.
+    letters: [א, בּ, ב, מ, ל]
+    vowels: [patah, qamaț]
+    practice: 6
+    exercises:
+      - mc:
+          q: Care literă se citește „b”?
+          opts: [בּ, ב, מ, ל]
+          why: בּ (bet, cu punct) se citește b. ב (vet, fără punct) se citește v.
+  - id: h01l02
+    title: Încă cinci litere
+    theory:
+      - title: Litere care seamănă
+        body: |
+          ד și ר se deosebesc prin colț: ד are colțul ascuțit, ר e rotunjită.
+
+          ה are piciorul din stânga desprins de acoperiș. ת are piciorul din stânga lipit și îndoit.
+
+          ה de la sfârșitul cuvântului nu se aude: לָמָה se citește lama.
+      - title: Dagheș în alte litere
+        body: |
+          Și alte litere pot avea dagheș: תּ, דּ, שּׁ. La ele punctul **nu schimbă sunetul**: תּ și ת se citesc tot t.
+      - title: Șin
+        body: |
+          Litera ש are un punct sus. Când punctul e **în dreapta**, se citește **ș**: שׁ.
+    letters: [ד, ר, ה, ת, שׁ]
+    vowels: [dagheș]
+    practice: 8
+    exercises:
+      - mc:
+          q: Care literă e reș (r)?
+          opts: [ר, ד, ה, ת]
+          why: ר (reș) e rotunjită. ד (dalet) are colțul ascuțit.
+      - mc:
+          q: Care literă e he (h)?
+          opts: [ה, ת, ד, ר]
+          why: ה (he) are piciorul din stânga desprins. ת (tav) are piciorul lipit și îndoit.
+  - id: h01l03
+    title: Recapitulare 1
+    theory:
+      - title: Ce știi până acum
+        body: |
+          Zece litere, două vocale (amândouă **a**) și dagheșul. Citește încet, de la dreapta la stânga.
+    practice: 12
+  - id: h01l04
+    title: נ, ק, ו, ז, י
+    theory:
+      - title: Litere noi
+        body: |
+          ו (vav) se citește **v**. Mai târziu vei vedea că וֹ și וּ sunt vocale (o și u).
+
+          י (iod) se citește **i**, ca în „iarbă”: יָד = iad.
+
+          נ are formă de final: ן, cu piciorul lung.
+      - title: Litere care seamănă
+        body: |
+          ו (vav), ז (zain) și ן (nun de la sfârșit) sunt toate subțiri. ז are o liniuță deasupra, ן coboară sub rând.
+    letters: [נ, ק, ו, ז, י]
+    practice: 8
+    exercises:
+      - mc:
+          q: Care literă e zain (z)?
+          opts: [ז, ו, ן, י]
+          why: ז (zain) are o liniuță deasupra. ו (vav) e drept, ן (nun final) coboară sub rând.
+  - id: h01l05
+    title: כּ, כ, פּ, פ
+    theory:
+      - title: Încă două litere cu dagheș
+        body: |
+          Ca la ב, dagheșul schimbă sunetul și la כ și la פ:
+
+          - כּ = **k**, כ = **h**
+          - פּ = **p**, פ = **f**
+
+          Amândouă au formă de final: ך și ף.
+      - title: Litere care seamănă
+        body: |
+          ב, כ și פ seamănă. ב are colț jos în dreapta, כ e rotunjită, פ are o buclă înăuntru.
+    letters: [כּ, כ, פּ, פ]
+    practice: 8
+    exercises:
+      - mc:
+          q: Care literă e kaf (k)?
+          opts: [כּ, בּ, פּ, כ]
+          why: כּ (kaf, cu punct) se citește k. Fără punct, כ (haf) se citește h.
+  - id: h01l06
+    title: Ultimele litere
+    theory:
+      - title: Litere noi
+        body: |
+          ח (het) se citește **h**, ca ה. ט (tet) se citește **t**, ca ת. Când asculți, nu le poți deosebi: la scris, da.
+
+          ע (ain) nu se aude, ca א. צ (țadi) se citește **ț** și are formă de final: ץ.
+      - title: Sin
+        body: |
+          Cu punctul **în stânga**, ש se citește **s**: שׂ. Cu punctul în dreapta, ș: שׁ.
+      - title: Litere care seamănă
+        body: |
+          ס (samek) și ם (mem de la sfârșit) sunt amândouă închise: ס e rotundă, ם are colțuri.
+
+          ע și צ au amândouă două brațe. ט și מ: ט e deschisă sus.
+    letters: [ג, ח, ט, ס, ע, צ, שׂ]
+    practice: 8
+    exercises:
+      - mc:
+          q: Care literă e samek (s)?
+          opts: [ס, ם, ט, מ]
+          why: ס (samek) e rotundă. ם (mem de la sfârșit) are colțuri.
+      - mc:
+          q: Care literă e het (h)?
+          opts: [ח, ה, ת, ט]
+          why: ח (het) e închisă sus, cu amândouă picioarele lipite. ה are piciorul din stânga desprins.
+  - id: h01l07
+    title: Recapitulare 2
+    theory:
+      - title: Tot alfabetul
+        body: |
+          Acum știi toate cele 22 de litere. Vocalele de până acum sunt doar **a**; în unitatea următoare vin celelalte.
+    practice: 14

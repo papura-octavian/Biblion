@@ -1,0 +1,31 @@
+# Primul verset din Biblie, citit cuvant cu cuvant si construit din auz.
+id: h04
+title: Geneza 1:1
+subtitle: Primul verset din Biblie, în original
+tag: Texte
+base_level: 0
+typing: true
+rounds: 2
+per_round: 12
+lessons:
+  - id: h04l01
+    title: La început
+    theory:
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | בְּרֵאשִׁית | bereșit | la început (בְּ = în) |
+          | בָּרָא | bara | a creat |
+          | אֱלֹהִים | elohim | Dumnezeu |
+          | אֵת | et | (arată ce urmează: complementul direct) |
+          | הַשָּׁמַיִם | hașamaim | cerurile (הַ = articolul) |
+          | וְאֵת | veet | și (וְ = și) |
+          | הָאָרֶץ | haareț | pământul (הָ = articolul) |
+      - title: Ce observi
+        body: |
+          Verbul stă înaintea subiectului: „a creat Dumnezeu”.
+
+          Mai multe cuvinte mici se lipesc de cuvântul următor: בְּ (în), הַ (articolul), וְ (și).
+
+          אֵת nu se traduce: arată că urmează complementul direct, aici „cerurile” și „pământul”.
+    text: "gn 1:1"

@@ -45,7 +45,10 @@ fun GrammarScreen(repo: Repository, onOpen: (String) -> Unit) {
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + space.skipit.biblion.ui.common.LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text("Gramatică", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Toate explicațiile și tabelele din lecții.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "Toate explicațiile și tabelele din lecții.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         var lastUnit = ""
         for (l in lessons) {

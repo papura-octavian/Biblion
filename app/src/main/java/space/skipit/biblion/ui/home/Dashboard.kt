@@ -123,6 +123,8 @@ fun Dashboard(
     vm: DashboardViewModel,
     settings: AppSettings,
     audio: AudioPlayer,
+    language: space.skipit.biblion.data.Language,
+    onTitle: () -> Unit,
     onLesson: (String) -> Unit,
     onGame: (String) -> Unit,
 ) {
@@ -130,7 +132,15 @@ fun Dashboard(
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        Text("Βιβλίον", fontFamily = Gentium, fontSize = 28.sp, modifier = Modifier.padding(top = 14.dp, bottom = 12.dp))
+        // titlul e cuvantul „carte” in limba invatata; apasat, schimba limba
+        Row(
+            Modifier.padding(top = 14.dp, bottom = 12.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onTitle),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(language.title, fontFamily = space.skipit.biblion.ui.theme.fontOf(language), fontSize = 28.sp)
+            LineIcon(LineIcons.ChevronDown, c.onSurfaceVariant, 18.dp, description = "Schimbă limba")
+        }
 
         s.next?.let { n ->
             Row(
@@ -156,7 +166,16 @@ fun Dashboard(
         s.verse?.let { v ->
             Spacer(Modifier.height(28.dp))
             SectionLabel("Versetul zilei", trailing = v.reference)
-            PlainVerse(v.verse.gr) { i, f -> vm.tapWord(i, f) }
+            if (language == space.skipit.biblion.data.Language.HE) {
+                // ebraica: de la dreapta la stanga, fiecare bucata (si cele legate prin maqaf) se poate atinge
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+                ) {
+                    space.skipit.biblion.ui.reader.HebrewWords(v.verse.gr, Modifier.fillMaxWidth(), size = 24) { i, f -> vm.tapWord(i, f) }
+                }
+            } else {
+                PlainVerse(v.verse.gr) { i, f -> vm.tapWord(i, f) }
+            }
             if (v.verse.ro.isNotEmpty()) {
                 Text(v.verse.ro, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp))
@@ -173,7 +192,7 @@ fun Dashboard(
         ListRow("Greșelile mele", { onGame("mistakes") }, subtitle = "doar ce ai greșit recent", meta = "${s.mistakes}",
             leading = { LineIcon(LineIcons.Mistakes, c.onSurface) })
         ListRow("Ascultă repede", { onGame("quick") }, subtitle = "60 de secunde: auzi și alege",
-            meta = "record ${settings.bestQuickListen}", leading = { LineIcon(LineIcons.Listen, c.onSurface) })
+            meta = "record ${settings.bestQuickOf(settings.language)}", leading = { LineIcon(LineIcons.Listen, c.onSurface) })
 
         Row(
             Modifier.fillMaxWidth().clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(VERSET_FINDER_URL))) }

@@ -2,6 +2,7 @@ package space.skipit.biblion.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -19,14 +20,21 @@ class Repository(
     val content: ContentDb,
     private val user: UserDb,
     val settings: SettingsStore,
+    /** Limba acestui continut; progresul din UserDb (comuna) se vede doar pentru ea. */
+    val language: Language,
 ) {
     val units: List<UnitInfo> by lazy { content.units() }
     val lessons: List<LessonMeta> by lazy { content.lessons() }
     val vocab: List<Pair<String, String>> by lazy { content.vocab() }
+    private val lessonIds: Set<String> by lazy { lessons.map { it.id }.toSet() }
 
-    val progress: Flow<List<LessonProgress>> = user.progress().all()
-    val cards: Flow<List<SrsCard>> = user.srs().all()
-    val mistakes: Flow<List<Mistake>> = user.mistakes().all()
+    private fun List<SrsCard>.mine() = ofLanguage(language, { it.key }, null)
+
+    val progress: Flow<List<LessonProgress>> =
+        user.progress().all().map { it.ofLanguage(language, { p -> p.lessonId }, lessonIds) }
+    val cards: Flow<List<SrsCard>> = user.srs().all().map { it.mine() }
+    val mistakes: Flow<List<Mistake>> =
+        user.mistakes().all().map { it.ofLanguage(language, { m -> m.lessonId }, lessonIds) }
 
     suspend fun progressOf(id: String): LessonProgress? = user.progress().get(id)
 
@@ -63,7 +71,7 @@ class Repository(
      * dar pot fi refacute).
      */
     suspend fun applyLevel(level: Int) {
-        settings.setLevel(level)
+        settings.setLevel(language, level)
         if (level <= Level.BEGINNER) return
         val done = lessons.filter { it.baseLevel in 1..level }
         user.progress().upsertAll(done.map { LessonProgress(it.id, completed = true, bestCorrect = 0, total = 0, completedAt = 0, roundsDone = 99) })
@@ -75,12 +83,12 @@ class Repository(
 
     suspend fun clearMistake(lessonId: String, exIndex: Int) = user.mistakes().delete(lessonId, exIndex)
 
-    suspend fun recentMistakes(limit: Int): List<Mistake> = user.mistakes().recent(limit)
+    suspend fun recentMistakes(limit: Int): List<Mistake> = user.mistakes().recentIn(lessonIds.toList(), limit)
 
     // ------------------------------------------------------------ repetitie spatiata
-    suspend fun dueCards(): List<SrsCard> = user.srs().due(today())
+    suspend fun dueCards(): List<SrsCard> = user.srs().due(today()).mine()
 
-    suspend fun allCards(): List<SrsCard> = user.srs().allNow()
+    suspend fun allCards(): List<SrsCard> = user.srs().allNow().mine()
 
     /** Leitner: raspuns corect -> cutia urmatoare; gresit -> inapoi in cutia 1. */
     suspend fun review(key: String, correct: Boolean) {
@@ -91,11 +99,12 @@ class Repository(
         user.srs().upsert(c.copy(box = box, dueDay = due, reviews = c.reviews + 1, correct = c.correct + if (correct) 1 else 0))
     }
 
-    suspend fun resetAll() {
-        user.progress().clear()
-        user.srs().clear()
-        user.mistakes().clear()
-        settings.resetProgress()
+    /** Sterge progresul limbii curente (lectii, cartonase, greseli, nivel); cealalta limba ramane. */
+    suspend fun resetLanguage() {
+        user.progress().deleteIn(lessonIds.toList())
+        user.srs().deletePrefix(language.keyPrefix)
+        user.mistakes().deleteIn(lessonIds.toList())
+        settings.resetProgress(language)
     }
 
     suspend fun currentSettings() = settings.settings.first()

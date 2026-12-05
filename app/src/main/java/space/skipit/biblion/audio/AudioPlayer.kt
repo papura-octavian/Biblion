@@ -16,6 +16,8 @@ val LocalAudio = androidx.compose.runtime.staticCompositionLocalOf<AudioPlayer?>
 
 class AudioPlayer(
     private val context: Context,
+    /** Folderul din assets cu sunetele limbii: „audio” (greaca) sau „audio_he” (ebraica). */
+    private val dir: String = "audio",
     /** Forma greaca (cuvant sau lema) -> fisierul audio; vine din content.db. */
     private val wordIndex: () -> List<Pair<String, String>> = { emptyList() },
 ) {
@@ -28,7 +30,7 @@ class AudioPlayer(
     }
     private var player: ExoPlayer? = null
     private val available: Set<String> by lazy {
-        context.assets.list("audio")?.toSet() ?: emptySet()
+        context.assets.list(dir)?.toSet() ?: emptySet()
     }
 
     private val sfx: SoundPool by lazy {
@@ -49,7 +51,7 @@ class AudioPlayer(
         if (!has(file)) return
         val p = player ?: ExoPlayer.Builder(context).build().also { player = it }
         p.stop()
-        p.setMediaItem(MediaItem.fromUri("asset:///audio/$file"))
+        p.setMediaItem(MediaItem.fromUri("asset:///$dir/$file"))
         p.prepare()
         p.play()
     }
@@ -69,7 +71,7 @@ class AudioPlayer(
         if (files.isEmpty()) return
         val p = player ?: ExoPlayer.Builder(context).build().also { player = it }
         p.stop()
-        p.setMediaItems(files.map { MediaItem.fromUri("asset:///audio/$it") })
+        p.setMediaItems(files.map { MediaItem.fromUri("asset:///$dir/$it") })
         p.prepare()
         p.play()
     }
@@ -87,6 +89,11 @@ class AudioPlayer(
     fun answerSound(correct: Boolean) {
         preloadEffects()
         sfxIds[if (correct) "correct" else "wrong"]?.let { sfx.play(it, 0.8f, 0.8f, 1, 0, 1f) }
+    }
+
+    /** Opreste ce se aude acum (ex. la schimbarea limbii). */
+    fun stop() {
+        player?.stop()
     }
 
     fun release() {

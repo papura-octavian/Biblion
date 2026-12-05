@@ -41,6 +41,7 @@ object LineIcons {
     val Review by lazy { line("review", "M20 12a8 8 0 1 1-2.3-5.6 M20 4v4h-4") }
     val Listen by lazy { line("listen", "M5 10v4h3l4 4V6L8 10z M16 9a4 4 0 0 1 0 6") }
     val Chevron by lazy { line("chevron", "M9 6l6 6-6 6") }
+    val ChevronDown by lazy { line("chevron_down", "M6 9l6 6 6-6") }
     val Back by lazy { line("back", "M15 6l-6 6 6 6") }
     val Arrow by lazy { line("arrow", "M5 12h14M13 6l6 6-6 6") }
     val External by lazy { line("external", "M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4") }

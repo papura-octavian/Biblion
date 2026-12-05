@@ -37,7 +37,17 @@ data class AppSettings(
     val bestQuickListen: Int = 0,
     /** La fiecare deschidere a aplicatiei intreaba GitHub daca exista o versiune noua. */
     val checkUpdates: Boolean = true,
-)
+    /** Limba invatata acum (greaca pentru instalarile de dinainte de ebraica). */
+    val language: Language = Language.GRC,
+    /** False doar la o instalare noua, inainte de „Ce vrei sa inveti?”. */
+    val languageChosen: Boolean = false,
+    /** Nivelul ales pentru ebraica (`level` ramane al grecii). */
+    val levelHe: Int = Level.NONE,
+    val bestQuickListenHe: Int = 0,
+) {
+    fun levelOf(l: Language): Int = if (l == Language.HE) levelHe else level
+    fun bestQuickOf(l: Language): Int = if (l == Language.HE) bestQuickListenHe else bestQuickListen
+}
 
 class SettingsStore(private val context: Context) {
     private object K {
@@ -49,7 +59,13 @@ class SettingsStore(private val context: Context) {
         val textScale = androidx.datastore.preferences.core.floatPreferencesKey("text_scale")
         val bestQuick = intPreferencesKey("best_quick_listen")
         val checkUpdates = booleanPreferencesKey("check_updates")
+        val language = androidx.datastore.preferences.core.stringPreferencesKey("language")
+        val levelHe = intPreferencesKey("level_he")
+        val bestQuickHe = intPreferencesKey("best_quick_listen_he")
     }
+
+    private fun levelKey(l: Language) = if (l == Language.HE) K.levelHe else K.level
+    private fun bestKey(l: Language) = if (l == Language.HE) K.bestQuickHe else K.bestQuick
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p: Preferences ->
         AppSettings(
@@ -61,17 +77,26 @@ class SettingsStore(private val context: Context) {
             textScale = p[K.textScale] ?: 1.0f,
             bestQuickListen = p[K.bestQuick] ?: 0,
             checkUpdates = p[K.checkUpdates] ?: true,
+            language = Language.fromCode(p[K.language]) ?: Language.GRC,
+            // instalarile vechi (au nivel, n-au limba) sunt pe greaca
+            languageChosen = p[K.language] != null || (p[K.level] ?: Level.NONE) != Level.NONE,
+            levelHe = p[K.levelHe] ?: Level.NONE,
+            bestQuickListenHe = p[K.bestQuickHe] ?: 0,
         )
     }
 
-    suspend fun setLevel(v: Int) = context.dataStore.edit { it[K.level] = v }
+    suspend fun setLanguage(l: Language) = context.dataStore.edit { it[K.language] = l.code }
+
+    /** Uita limba aleasa (instalare noua care renunta): apare din nou ecranul de alegere. */
+    suspend fun clearLanguage() = context.dataStore.edit { it.remove(K.language) }
+    suspend fun setLevel(l: Language, v: Int) = context.dataStore.edit { it[levelKey(l)] = v }
     suspend fun setTheme(v: Int) = context.dataStore.edit { it[K.theme] = v }
     suspend fun setStrict(v: Boolean) = context.dataStore.edit { it[K.strict] = v }
     suspend fun setCornilescu(v: Boolean) = context.dataStore.edit { it[K.cornilescu] = v }
     suspend fun setSounds(v: Boolean) = context.dataStore.edit { it[K.sounds] = v }
     suspend fun setTextScale(v: Float) = context.dataStore.edit { it[K.textScale] = v }
     suspend fun setCheckUpdates(v: Boolean) = context.dataStore.edit { it[K.checkUpdates] = v }
-    suspend fun setBestQuick(v: Int) = context.dataStore.edit { p -> if (v > (p[K.bestQuick] ?: 0)) p[K.bestQuick] = v }
+    suspend fun setBestQuick(l: Language, v: Int) = context.dataStore.edit { p -> if (v > (p[bestKey(l)] ?: 0)) p[bestKey(l)] = v }
 
     /** Toate valorile, pentru export (backup in fisier). */
     suspend fun exportMap(): Map<String, Any> {
@@ -90,11 +115,17 @@ class SettingsStore(private val context: Context) {
         (m["text_scale"] as? Number)?.let { p[K.textScale] = it.toFloat() }
         (m["best_quick_listen"] as? Number)?.let { p[K.bestQuick] = it.toInt() }
         (m["check_updates"] as? Boolean)?.let { p[K.checkUpdates] = it }
+        (m["language"] as? String)?.let { p[K.language] = it }
+        (m["level_he"] as? Number)?.let { p[K.levelHe] = it.toInt() }
+        (m["best_quick_listen_he"] as? Number)?.let { p[K.bestQuickHe] = it.toInt() }
     }
 
 
-    suspend fun resetProgress() = context.dataStore.edit { p ->
-        p[K.level] = Level.NONE
+    /** Dupa stergerea progresului unei limbi: nivelul ei se alege din nou (limba ramane aleasa). */
+    suspend fun resetProgress(l: Language) = context.dataStore.edit { p ->
+        p[K.language] = l.code
+        p[levelKey(l)] = Level.NONE
+        p[bestKey(l)] = 0
     }
 }
 

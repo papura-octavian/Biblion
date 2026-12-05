@@ -58,6 +58,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import space.skipit.biblion.data.AppSettings
+import space.skipit.biblion.data.Language
 import space.skipit.biblion.data.Level
 import space.skipit.biblion.data.Repository
 import space.skipit.biblion.ui.grammar.GrammarScreen
@@ -65,9 +66,16 @@ import space.skipit.biblion.ui.grammar.TheoryScreen
 import space.skipit.biblion.ui.home.HomeScreen
 import space.skipit.biblion.ui.lesson.LessonScreen
 import space.skipit.biblion.ui.lesson.LessonViewModel
+import space.skipit.biblion.data.startRoute
+import space.skipit.biblion.ui.home.LanguageRow
+import space.skipit.biblion.ui.home.LanguageSheet
+import space.skipit.biblion.ui.home.languageRows
+import space.skipit.biblion.ui.onboarding.LanguageScreen
 import space.skipit.biblion.ui.onboarding.OnboardingScreen
 import space.skipit.biblion.ui.reader.ReaderScreen
 import space.skipit.biblion.ui.reader.ReaderViewModel
+import space.skipit.biblion.ui.reader.SongScreen
+import space.skipit.biblion.ui.reader.SongViewModel
 import space.skipit.biblion.ui.review.ReviewScreen
 import space.skipit.biblion.ui.review.ReviewViewModel
 import space.skipit.biblion.ui.settings.AboutScreen
@@ -81,14 +89,7 @@ class MainActivity : ComponentActivity() {
         hideSystemBars()
         val app = application as BiblionApp
         setContent {
-            // continutul (7 MB) se copiaza din APK la prima pornire: pe un fir de fundal
-            val repo by produceState<Repository?>(null) {
-                value = withContext(Dispatchers.IO) {
-                    app.audio.preloadEffects()
-                    app.repository.also { it.units; it.lessons }
-                }
-            }
-            val settings by (repo?.settings?.settings ?: kotlinx.coroutines.flow.flowOf(null)).collectAsState(initial = null)
+            val settings by app.settings.settings.collectAsState(initial = null)
             // iconitele din bara de sus / de jos a telefonului urmeaza tema aplicatiei, nu pe a sistemului
             val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
             val dark = when (settings?.theme) {
@@ -102,13 +103,43 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             BiblionTheme(settings?.theme ?: 0, settings?.textScale ?: 1f) {
-                val r = repo
                 val s = settings
-                if (r == null || s == null) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                } else {
-                    androidx.compose.runtime.CompositionLocalProvider(space.skipit.biblion.audio.LocalAudio provides app.audio) {
-                        BiblionNav(r, s, app)
+                val scope = rememberCoroutineScope()
+                when {
+                    s == null -> Loading()
+                    // instalare noua: intai limba (nu se incarca niciun continut inainte de alegere)
+                    !s.languageChosen -> LanguageScreen { l -> scope.launch { app.settings.setLanguage(l) } }
+                    else -> {
+                        UpdateCheck(s)
+                        // la schimbarea limbii se reface toata navigarea, cu continutul limbii noi
+                        androidx.compose.runtime.key(s.language) {
+                            val lang = s.language
+                            // la schimbarea limbii nu se mai aude nimic din limba veche
+                            androidx.compose.runtime.DisposableEffect(lang) { onDispose { app.audio(lang).stop() } }
+                            // continutul (7 MB / 19 MB) se copiaza din APK la prima folosire: pe un fir de fundal
+                            val repo by produceState<Result<Repository>?>(null) {
+                                value = withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        app.audio(lang).preloadEffects()
+                                        app.repository(lang).also { it.units; it.lessons }
+                                    }
+                                }
+                            }
+                            val r = repo?.getOrNull()
+                            if (repo?.isFailure == true) {
+                                // ex. telefonul nu are loc pentru continut: nu ramai blocat in limba asta
+                                ContentError { scope.launch { app.settings.leaveLanguage(s, lang) } }
+                            } else if (r == null) {
+                                Loading()
+                            } else {
+                                androidx.compose.runtime.CompositionLocalProvider(
+                                    space.skipit.biblion.audio.LocalAudio provides app.audio(lang),
+                                    space.skipit.biblion.ui.common.LocalLanguage provides lang,
+                                ) {
+                                    BiblionNav(r, s, app)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -130,40 +161,94 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing) (application as BiblionApp).audio.release()
+        if (isFinishing) (application as BiblionApp).releaseAudio()
         super.onDestroy()
     }
 }
 
 private enum class Tab(val label: String) { HOME("Acasă"), LEARN("Învață"), READ("Citire"), GRAMMAR("Gramatică"), SETTINGS("Setări") }
 
+/** Renunta la limba curenta: inapoi la cealalta limba inceputa, sau la „Ce vrei să înveți?”. */
+private suspend fun space.skipit.biblion.data.SettingsStore.leaveLanguage(s: AppSettings, current: Language) {
+    val back = space.skipit.biblion.data.fallbackLanguage(s, current)
+    if (back != null) setLanguage(back) else clearLanguage()
+}
+
 @Composable
-private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
-    val nav = rememberNavController()
-    val scope = rememberCoroutineScope()
+private fun ContentError(onLeave: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    ) {
+        Text("Conținutul nu a putut fi pregătit.", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+        Text("Verifică dacă telefonul mai are spațiu liber, apoi deschide din nou aplicația.",
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp, bottom = 20.dp))
+        androidx.compose.material3.OutlinedButton(onClick = onLeave) { Text("Alege altă limbă") }
+    }
+}
+
+@Composable
+private fun Loading() =
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+
+/**
+ * Actualizari: la fiecare deschidere (dupa alegerea nivelului) intreaba GitHub daca e o versiune noua.
+ * Sta in afara navigarii pe limba, ca schimbarea limbii sa nu mai intrebe o data; `checked`
+ * supravietuieste rotirii ecranului.
+ */
+@Composable
+private fun UpdateCheck(s: AppSettings) {
     val ctx = LocalContext.current
-    val start = if (s.level == Level.NONE) "onboarding" else "main"
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    val readerVm: ReaderViewModel = viewModel { ReaderViewModel(repo) }
-    val dashVm: DashboardViewModel = viewModel { DashboardViewModel(repo) }
-    fun toast(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
-    // actualizari: la fiecare deschidere (dupa alegerea nivelului) intreaba GitHub daca e o versiune noua;
-    // `checked` supravietuieste rotirii ecranului, ca sa nu intrebe din nou doar pentru ca s-a rotit
+    val scope = rememberCoroutineScope()
     val updates = androidx.compose.runtime.remember { space.skipit.biblion.update.UpdateState(ctx.applicationContext, scope) }
     var updateChecked by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(s.level != Level.NONE) {
-        if (s.level != Level.NONE && !updateChecked) {
+    val ready = s.levelOf(s.language) != Level.NONE
+    androidx.compose.runtime.LaunchedEffect(ready) {
+        if (ready && !updateChecked) {
             updateChecked = true
             updates.checkOnStart(s.checkUpdates)
         }
     }
     space.skipit.biblion.update.UpdatePrompt(updates)
+}
+
+@Composable
+private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
+    val nav = rememberNavController()
+    val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
+    val lang = repo.language
+    val start = androidx.compose.runtime.remember { startRoute(s) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    // ViewModel-urile de la nivelul activitatii: cate unul pe limba
+    val readerVm: ReaderViewModel = viewModel(key = "reader_${lang.code}") { ReaderViewModel(repo) }
+    val dashVm: DashboardViewModel = viewModel(key = "dash_${lang.code}") { DashboardViewModel(repo) }
+    fun toast(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+    // „Ce înveți”: alta limba -> se salveaza, iar navigarea se reface pentru ea (cu nivelul, daca lipseste)
+    var showLanguages by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (showLanguages) {
+        val rows by produceState<List<LanguageRow>?>(null) {
+            value = withContext(Dispatchers.IO) { languageRows(s) { app.repository(it) } }
+        }
+        LanguageSheet(
+            lang,
+            rows ?: Language.entries.map { LanguageRow(it, "…") },
+            onPick = { l ->
+                showLanguages = false
+                if (l != lang) scope.launch { app.settings.setLanguage(l) }
+            },
+            onDismiss = { showLanguages = false },
+        )
+    }
     NavHost(nav, startDestination = start) {
-        composable("onboarding") {
-            OnboardingScreen { level ->
+        composable("level") {
+            // Inapoi: renunti la limba asta (fara sa alegi un nivel in ea)
+            OnboardingScreen(lang, onBack = { scope.launch { app.settings.leaveLanguage(s, lang) } }) { level ->
                 scope.launch {
                     repo.applyLevel(level)
-                    nav.navigate("main") { popUpTo("onboarding") { inclusive = true } }
+                    nav.navigate("main") { popUpTo("level") { inclusive = true } }
                 }
             }
         }
@@ -201,12 +286,17 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                     ) { page ->
                     when (Tab.entries[page]) {
                         Tab.HOME -> Dashboard(
-                            dashVm, s, app.audio,
+                            dashVm, s, app.audio(repo.language), lang,
+                            onTitle = { showLanguages = true },
                             onLesson = { nav.navigate("lesson/$it") },
                             onGame = { nav.navigate(it) },
                         )
                         Tab.LEARN -> HomeScreen(repo, onLesson = { nav.navigate("lesson/$it") })
-                        Tab.READ -> ReaderScreen(readerVm, app.audio, s.showCornilescu) { v -> scope.launch { repo.settings.setCornilescu(v) } }
+                        Tab.READ -> ReaderScreen(
+                            readerVm, app.audio(repo.language), s.showCornilescu,
+                            onToggleRo = { v -> scope.launch { repo.settings.setCornilescu(v) } },
+                            onSong = { nav.navigate("song/$it") },
+                        )
                         Tab.GRAMMAR -> GrammarScreen(repo) { nav.navigate("theory/$it") }
                         Tab.SETTINGS -> SettingsScreen(
                             s,
@@ -240,9 +330,9 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             },
                             onReset = {
                                 scope.launch {
-                                    repo.resetAll()
+                                    repo.resetLanguage()
                                     tab = 0
-                                    nav.navigate("onboarding") { popUpTo("main") { inclusive = true } }
+                                    nav.navigate("level") { popUpTo("main") { inclusive = true } }
                                 }
                             },
                             onAbout = { nav.navigate("about") },
@@ -257,7 +347,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             val id = e.arguments?.getString("id") ?: return@composable
             val vm: LessonViewModel = viewModel(key = "lesson_$id") { LessonViewModel(repo, id, startWithExercises = false) }
             LessonScreen(
-                vm, app.audio,
+                vm, app.audio(repo.language),
                 onClose = { nav.popBackStack() },
                 onOpenReader = { ref ->
                     readerVm.openRef(ref)
@@ -271,24 +361,29 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             val vm: LessonViewModel = viewModel {
                 LessonViewModel(repo, "mistakes", startWithExercises = true, mistakesPractice = true)
             }
-            LessonScreen(vm, app.audio, onClose = { nav.popBackStack() }, onOpenReader = {})
+            LessonScreen(vm, app.audio(repo.language), onClose = { nav.popBackStack() }, onOpenReader = {})
         }
         composable("flashcards") {
-            FlashcardsScreen(viewModel { FlashcardsViewModel(repo) }, app.audio, onClose = { nav.popBackStack() })
+            FlashcardsScreen(viewModel { FlashcardsViewModel(repo) }, app.audio(repo.language), onClose = { nav.popBackStack() })
         }
         composable("quick") {
-            QuickListenScreen(viewModel { QuickListenViewModel(repo, app.audio) }, onClose = { nav.popBackStack() })
+            QuickListenScreen(viewModel { QuickListenViewModel(repo, app.audio(repo.language)) }, onClose = { nav.popBackStack() })
         }
         composable("review") {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 IconButton(onClick = { nav.popBackStack() }, modifier = Modifier.padding(4.dp)) {
                     Icon(Icons.Default.Close, contentDescription = "Închide")
                 }
-                ReviewScreen(viewModel { ReviewViewModel(repo) }, app.audio, s.sounds)
+                ReviewScreen(viewModel { ReviewViewModel(repo) }, app.audio(repo.language), s.sounds)
             }
         }
         composable("theory/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
             TheoryScreen(repo, e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() })
+        }
+        composable("song/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
+            val id = e.arguments?.getString("id") ?: return@composable
+            val vm: SongViewModel = viewModel(key = "song_${lang.code}_$id") { SongViewModel(repo, id) }
+            SongScreen(vm, app.audio(repo.language), onBack = { nav.popBackStack() }, onLesson = { nav.navigate("lesson/$it") })
         }
         composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
     }

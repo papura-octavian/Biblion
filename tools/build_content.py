@@ -25,34 +25,13 @@ import morph as M  # noqa: E402
 from vfdata import Data  # noqa: E402
 from lessons import Course, LETTERS, LETTER_AUDIO, COMBOS, combo_audio, audio_lemma, audio_word, ROOT  # noqa: E402
 from sentences import to_acute  # noqa: E402
+from content_schema import SCHEMA  # noqa: E402
 
 ASSETS = os.path.join(ROOT, "app", "src", "main", "assets")
 AUDIO_DIR = os.path.join(ASSETS, "audio")
 OUT = os.path.join(ROOT, "tools", "out")
 VOCAB_TOP = 150
 READER_TARGET = [("jo", 1, v) for v in range(1, 6)]
-
-SCHEMA = """
-CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID;
-CREATE TABLE book(id INTEGER PRIMARY KEY, abbrev TEXT NOT NULL, name TEXT NOT NULL, chapters INTEGER NOT NULL);
-CREATE TABLE verse(book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL,
-                   gr TEXT NOT NULL, ro TEXT NOT NULL, words TEXT NOT NULL, audio TEXT,
-                   PRIMARY KEY(book, chapter, verse)) WITHOUT ROWID;
-CREATE TABLE lemma(key TEXT PRIMARY KEY, lemma TEXT NOT NULL, pron TEXT NOT NULL, gloss TEXT NOT NULL,
-                   expl TEXT NOT NULL, freq INTEGER NOT NULL, pos TEXT NOT NULL, dict TEXT NOT NULL,
-                   audio TEXT) WITHOUT ROWID;
-CREATE TABLE morph(code TEXT PRIMARY KEY, ro TEXT NOT NULL, taught INTEGER NOT NULL) WITHOUT ROWID;
-CREATE TABLE form(form TEXT PRIMARY KEY, pron TEXT NOT NULL, audio TEXT) WITHOUT ROWID;
-CREATE TABLE note(key TEXT PRIMARY KEY, text TEXT NOT NULL) WITHOUT ROWID;
-CREATE TABLE unit(id TEXT PRIMARY KEY, ord INTEGER NOT NULL, title TEXT NOT NULL, subtitle TEXT NOT NULL,
-                  base_level INTEGER NOT NULL, tag TEXT NOT NULL) WITHOUT ROWID;
-CREATE TABLE lesson(id TEXT PRIMARY KEY, unit TEXT NOT NULL, ord INTEGER NOT NULL, gord INTEGER NOT NULL,
-                    title TEXT NOT NULL, base_level INTEGER NOT NULL, rounds INTEGER NOT NULL,
-                    json TEXT NOT NULL) WITHOUT ROWID;
-CREATE TABLE vocab(key TEXT PRIMARY KEY, lesson TEXT NOT NULL, ord INTEGER NOT NULL) WITHOUT ROWID;
-CREATE TABLE daily(ord INTEGER PRIMARY KEY, book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL);
-"""
-
 
 def audio_exists(f):
     return os.path.exists(os.path.join(AUDIO_DIR, f))

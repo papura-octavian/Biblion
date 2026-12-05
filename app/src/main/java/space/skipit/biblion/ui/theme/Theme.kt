@@ -23,6 +23,13 @@ val Gentium = FontFamily(
     Font(R.font.gentium_bold, FontWeight.Bold),
 )
 
+/** Ezra SIL (SIL, OFL + MIT): textul ebraic cu vocale, asezate corect sub si deasupra literelor. */
+val EzraSil = FontFamily(Font(R.font.ezra_sil, FontWeight.Normal))
+
+/** Fontul textului original al limbii. */
+fun fontOf(l: space.skipit.biblion.data.Language): FontFamily =
+    if (l == space.skipit.biblion.data.Language.HE) EzraSil else Gentium
+
 // Alb-negru: textul si butoanele principale in negru (luminos) sau alb (intunecat), restul in gri.
 // Singurele culori: verde / rosu dupa raspuns.
 private val Light = lightColorScheme(

@@ -12,20 +12,27 @@ import java.io.File
  * Room ar lega schema pipeline-ului Python de entitatile Kotlin (orice coloana
  * noua ar cere migrari). Progresul utilizatorului sta separat, in Room (UserDb).
  */
-class ContentDb(context: Context) {
+class ContentDb(context: Context, asset: String) {
     private val db: SQLiteDatabase
 
     init {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         val dir = File(context.noBackupFilesDir, "content").apply { mkdirs() }
-        val target = File(dir, "content-${info.lastUpdateTime}.db")
+        val target = File(dir, "$asset-${info.lastUpdateTime}")
         if (!target.exists()) {
-            dir.listFiles()?.forEach { it.delete() }
-            val tmp = File(dir, "tmp.db")
-            context.assets.open("content.db").use { input ->
-                tmp.outputStream().use { input.copyTo(it) }
+            // doar copiile vechi ale aceluiasi asset (si numele vechi „content-….db”, de dinainte de ebraica)
+            dir.listFiles()?.filter { it.name.startsWith("$asset-") || it.name.startsWith("content-") }
+                ?.forEach { it.delete() }
+            val tmp = File(dir, "$asset.tmp")
+            try {
+                context.assets.open(asset).use { input ->
+                    tmp.outputStream().use { input.copyTo(it) }
+                }
+                check(tmp.renameTo(target)) { "nu am putut pregati $asset" }
+            } catch (e: Exception) {
+                tmp.delete() // ex. spatiu plin: nu ramane o copie pe jumatate
+                throw e
             }
-            tmp.renameTo(target)
         }
         db = SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READONLY)
     }
@@ -61,7 +68,7 @@ class ContentDb(context: Context) {
     ) { c ->
         val words = c.getString(3).split(' ').filter { it.isNotEmpty() }.map {
             val p = it.split('|')
-            WordRef(p[0], p.getOrElse(1) { "" })
+            WordRef(p[0], p.getOrElse(1) { "" }, p.getOrElse(2) { "" })
         }
         Verse(c.getInt(0), c.getString(1), c.getString(2), words, c.getString(4))
     }
@@ -105,6 +112,24 @@ class ContentDb(context: Context) {
         val book = books().first { it.id == bookId }
         val verse = chapter(bookId, ch).firstOrNull { it.number == v } ?: return null
         return DailyVerse(book, ch, verse)
+    }
+
+    /** Cantarile din Scriptura (doar baza ebraica are tabelul `song`; in greaca lista e goala). */
+    fun songs(): List<Song> {
+        val has = query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'song'") { true }.isNotEmpty()
+        if (!has) return emptyList()
+        return query("SELECT id, title, artist, ref, youtube, lesson, first, json FROM song ORDER BY ord") {
+            Song.fromRow(it.getString(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4) ?: "",
+                it.getString(5) ?: "", it.getString(6), it.getString(7))
+        }
+    }
+
+    fun song(id: String): Song? = songs().firstOrNull { it.id == id }
+
+    /** Un verset dupa prescurtarea cartii („zp”), capitol si numar. */
+    fun verse(abbrev: String, chapter: Int, verse: Int): Verse? {
+        val book = query("SELECT id FROM book WHERE abbrev = ?", abbrev) { it.getInt(0) }.firstOrNull() ?: return null
+        return chapter(book, chapter).firstOrNull { it.number == verse }
     }
 
     /** Vocabularul cursului, in ordinea predarii: cheie -> id lectie. */

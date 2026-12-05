@@ -24,3 +24,5 @@ __pycache__/
 app/src/main/assets/content.db.tmp
 tools/images/.venv/
 tools/images/models/
+.superpowers/
+app/src/main/assets/content_he.db.tmp

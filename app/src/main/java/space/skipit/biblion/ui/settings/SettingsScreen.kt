@@ -77,19 +77,28 @@ fun SettingsScreen(
             }
         }
         HorizontalDivider()
-        SwitchRow("Verificare strictă", "La tastare, accentele și respirațiile trebuie scrise corect.", s.strictTyping, onStrict)
-        SwitchRow("Cornilescu în Citire", "Afișează traducerea sub fiecare verset grecesc.", s.showCornilescu, onCornilescu)
+        val he = s.language == space.skipit.biblion.data.Language.HE
+        SwitchRow("Verificare strictă",
+            if (he) "La tastare, vocalele trebuie scrise corect." else "La tastare, accentele și respirațiile trebuie scrise corect.",
+            s.strictTyping, onStrict)
+        SwitchRow("Cornilescu în Citire", "Afișează traducerea sub fiecare verset.", s.showCornilescu, onCornilescu)
         SwitchRow("Sunete la răspuns", "Un sunet scurt la răspuns corect sau greșit.", s.sounds, onSounds)
         HorizontalDivider()
         Text("Mărimea textului", style = MaterialTheme.typography.titleMedium)
-        Text("Pentru textul grecesc și textele din lecții.", style = MaterialTheme.typography.bodySmall,
+        Text(if (he) "Pentru textul ebraic și textele din lecții." else "Pentru textul grecesc și textele din lecții.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         androidx.compose.material3.Slider(
             value = scale, onValueChange = { scale = it }, onValueChangeFinished = { onTextScale(scale) },
             valueRange = 0.8f..1.6f, steps = 7,
         )
-        Text("Ἐν ἀρχῇ ἦν ὁ Λόγος", fontFamily = space.skipit.biblion.ui.theme.Gentium,
-            fontSize = (22 * scale).sp, modifier = Modifier.fillMaxWidth())
+        if (he) {
+            Text("בְּרֵאשִׁית בָּרָא אֱלֹהִים", fontFamily = space.skipit.biblion.ui.theme.EzraSil,
+                fontSize = (23 * scale).sp, lineHeight = (23 * scale * 1.5f).sp, modifier = Modifier.fillMaxWidth(),
+                style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl))
+        } else {
+            Text("Ἐν ἀρχῇ ἦν ὁ Λόγος", fontFamily = space.skipit.biblion.ui.theme.Gentium,
+                fontSize = (22 * scale).sp, modifier = Modifier.fillMaxWidth())
+        }
         HorizontalDivider()
         Column {
             Text("Progres", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
@@ -116,7 +125,7 @@ fun SettingsScreen(
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Ștergi tot progresul?") },
+            title = { Text("Ștergi progresul la ${s.language.label.lowercase()}?") },
             text = { space.skipit.biblion.ui.common.HideSystemBarsInDialog(); Text("Lecțiile terminate, XP-ul, seria de zile și cuvintele din recapitulare se șterg definitiv. Vei alege din nou nivelul.") },
             confirmButton = { TextButton(onClick = { confirmReset = false; onReset() }) { Text("Șterge") } },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Renunță") } },
@@ -136,7 +145,7 @@ private fun SwitchRow(title: String, desc: String?, value: Boolean, onChange: (B
 }
 
 private const val ABOUT = """
-Biblion este o aplicație gratuită și open-source (licență MIT) pentru învățarea limbii grecești a Noului Testament, în limba română. Funcționează complet offline: fără cont, fără reclame, fără urmărire. Internetul e folosit doar ca să verifice, la deschidere, dacă a apărut o versiune nouă pe GitHub (se poate opri din Setări).
+Biblion este o aplicație gratuită și open-source (licență MIT) pentru învățarea limbii grecești a Noului Testament și a limbii ebraice a Vechiului Testament, în limba română. Funcționează complet offline: fără cont, fără reclame, fără urmărire. Internetul e folosit doar ca să verifice, la deschidere, dacă a apărut o versiune nouă pe GitHub (se poate opri din Setări).
 
 **Surse și atribuiri**
 
@@ -148,9 +157,17 @@ Biblion este o aplicație gratuită și open-source (licență MIT) pentru înv�
 
 **Traducerea românească**: Dumitru Cornilescu (1924), ediția corectată RCCV, domeniu public, prin eBible.org.
 
-**Font**: Gentium Plus, SIL International, SIL Open Font License 1.1.
+**Textul ebraic al Vechiului Testament**: Westminster Leningrad Codex (WLC 4.20), domeniu public, prin Open Scriptures Hebrew Bible (github.com/openscriptures/morphhb). Fără accentele de cantilație; versetele sunt numerotate ca în Cornilescu.
 
-**Pronunția**: erasmică (cea predată la ITP București). **Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0; textul e rescris ca vocea să pronunțe erasmic. Sunetele de răspuns sunt create de autorul Biblion. **Desenele** cuvintelor: generate local cu FLUX.2 [klein] 4B (licență Apache 2.0).
+**Lemele și morfologia ebraică**: Open Scriptures Hebrew Bible (OSHB), licență CC BY 4.0. Analiza a fost tradusă în română.
+
+**Lexiconul ebraic**: STEPBible, „Translators Brief lexicon of Extended Strongs for Hebrew” (TBESH), Tyndale House Cambridge, licență CC BY 4.0. Sensurile scurte au fost traduse în română.
+
+**Fonturi**: Gentium Plus (greacă) și Ezra SIL (ebraică), SIL International, SIL Open Font License 1.1; în Ezra SIL, așezarea semnelor e de Ralph Hancock și John Hudson, licență MIT.
+
+**Pronunția**: erasmică (cea predată la ITP București). **Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0; textul e rescris ca vocea să pronunțe erasmic. În ebraică: pronunția israeliană modernă, cu vocea Phonikud (Piper, „model.onnx”), licență CC BY-NC 4.0, doar pentru uz educațional; Kolani et al. 2025, „Phonikud”, arXiv:2506.12311. Sunetele de răspuns sunt create de autorul Biblion. **Desenele** cuvintelor: generate local cu FLUX.2 [klein] 4B (licență Apache 2.0).
+
+**Cântări din Scriptură**: în aplicație e doar textul biblic (WLC), pe rândurile cântării. Înregistrările aparțin artiștilor (Barry și Batya Segal) și se ascultă pe YouTube, în afara aplicației.
 
 Datele au fost pregătite în proiectul Verset-Finder al aceluiași autor.
 
