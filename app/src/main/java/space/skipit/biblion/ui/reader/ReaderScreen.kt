@@ -31,10 +31,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -372,11 +370,9 @@ internal fun VerseView(v: Verse, language: Language, highlighted: Boolean, showR
 @Composable
 internal fun WordSheet(d: WordDetail, audio: AudioPlayer, onDismiss: () -> Unit) {
     if (d.language == Language.HE) return HebrewWordSheet(d, onDismiss)
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val audioFile = d.formInfo?.audio ?: d.lemma?.audio?.takeIf { d.lemma.lemma == d.form }
     LaunchedEffect(d) { audio.play(audioFile) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        space.skipit.biblion.ui.common.HideSystemBarsInDialog()
+    space.skipit.biblion.ui.common.AppSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -457,10 +453,8 @@ internal fun HebrewWords(text: String, modifier: Modifier = Modifier, size: Int 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun HebrewWordSheet(d: WordDetail, onDismiss: () -> Unit) {
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        space.skipit.biblion.ui.common.HideSystemBarsInDialog()
+    space.skipit.biblion.ui.common.AppSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

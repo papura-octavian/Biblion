@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -105,10 +104,10 @@ fun LessonScreen(vm: LessonViewModel, audio: AudioPlayer, onClose: () -> Unit, o
         }
     }
     if (confirmExit) {
-        AlertDialog(
+        space.skipit.biblion.ui.common.AppDialog(
             onDismissRequest = { confirmExit = false },
             title = { Text("Ieși din lecție?") },
-            text = { space.skipit.biblion.ui.common.HideSystemBarsInDialog(); Text("Progresul din această lecție nu se salvează.") },
+            text = { Text("Progresul din această lecție nu se salvează.") },
             confirmButton = { TextButton(onClick = onClose) { Text("Ieși") } },
             dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Continuă lecția") } },
         )
@@ -241,11 +240,10 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
         }
     }
     if (showWhy) {
-        AlertDialog(
+        space.skipit.biblion.ui.common.AppDialog(
             onDismissRequest = { showWhy = false },
             title = { Text("De ce?") },
             text = {
-                space.skipit.biblion.ui.common.HideSystemBarsInDialog()
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(mixed(ex.why), fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(if (hebrewNow()) 27 else 26))
                 }

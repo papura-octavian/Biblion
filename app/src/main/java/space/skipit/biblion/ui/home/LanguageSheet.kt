@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,8 +52,7 @@ private suspend fun whereIn(repo: Repository): String {
 @Composable
 fun LanguageSheet(current: Language, rows: List<LanguageRow>, onPick: (Language) -> Unit, onDismiss: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        space.skipit.biblion.ui.common.HideSystemBarsInDialog()
+    space.skipit.biblion.ui.common.AppSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
             Text("Ce înveți", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(bottom = 10.dp))
