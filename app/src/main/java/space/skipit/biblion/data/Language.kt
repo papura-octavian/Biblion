@@ -15,8 +15,8 @@ enum class Language(
     val label: String,
     val testament: String,
 ) {
-    GRC("grc", "content.db", "audio", "Βιβλίον", "G", "Greaca", "Noul Testament"),
-    HE("he", "content_he.db", "audio_he", "סֵפֶר", "H", "Ebraica", "Vechiul Testament");
+    GRC("grc", "content.db", "audio", "Βιβλίον", "G", "Greacă", "Noul Testament"),
+    HE("he", "content_he.db", "audio_he", "סֵפֶר", "H", "Ebraică", "Vechiul Testament");
 
     companion object {
         fun fromCode(c: String?): Language? = entries.firstOrNull { it.code == c }

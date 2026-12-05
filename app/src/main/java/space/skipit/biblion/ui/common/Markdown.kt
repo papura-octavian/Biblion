@@ -32,7 +32,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.TextUnit
+import space.skipit.biblion.data.Language
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.theme.fontOf
 import space.skipit.biblion.ui.theme.gsp
 
 /**
@@ -42,37 +46,42 @@ import space.skipit.biblion.ui.theme.gsp
 @Composable
 fun MarkdownText(body: String, modifier: Modifier = Modifier) {
     val blocks = parseBlocks(body)
+    // in ebraica: bucatile ebraice cu Ezra SIL si randuri mai inalte (1,5), ca vocalele sa nu se taie
+    val he = hebrewNow()
+    val hf = if (he) fontOf(Language.HE) else null
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         for (b in blocks) when (b) {
-            is Block.Para -> Text(inline(b.text), fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(26))
+            is Block.Para -> Text(inline(b.text, hf), fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(if (he) 27 else 26))
             is Block.Tip -> Text(
-                inline(b.text),
-                fontFamily = Gentium, fontSize = gsp(17), lineHeight = gsp(24),
+                inline(b.text, hf),
+                fontFamily = Gentium, fontSize = gsp(17), lineHeight = gsp(if (he) 26 else 24),
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.fillMaxWidth()
                     .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp))
                     .padding(12.dp),
             )
-            is Block.Table -> TableView(b.rows)
+            is Block.Table -> TableView(b.rows, hf)
         }
     }
 }
 
 @Composable
-private fun TableView(rows: List<List<String>>) {
+private fun TableView(rows: List<List<String>>, hf: FontFamily?) {
     val cols = rows.maxOf { it.size }
     val line = MaterialTheme.colorScheme.outlineVariant
     val audio = space.skipit.biblion.audio.LocalAudio.current
     val small = cols > 4
     val fontSize = if (small) gsp(14) else gsp(17)
     val padH = if (small) 4.dp else 10.dp
-    val base = LocalTextStyle.current.merge(TextStyle(fontFamily = Gentium, fontSize = fontSize))
+    val base = LocalTextStyle.current.merge(
+        TextStyle(fontFamily = Gentium, fontSize = fontSize, lineHeight = if (hf != null) fontSize * 1.5f else TextUnit.Unspecified),
+    )
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // coloanele se fac dupa continut, ca niciun cuvant sa nu se rupa la jumatate („înseamn-ă”)
         val weights = remember(rows, base, maxWidth, density) {
-            with(density) { columnWeights(rows, cols, measurer, base, (padH * 2 + 1.dp).toPx(), maxWidth.toPx()) }
+            with(density) { columnWeights(rows, cols, measurer, base, (padH * 2 + 1.dp).toPx(), maxWidth.toPx(), hf) }
         }
         Column(Modifier.fillMaxWidth().border(1.dp, line, RoundedCornerShape(8.dp))) {
             rows.forEachIndexed { r, row ->
@@ -85,9 +94,10 @@ private fun TableView(rows: List<List<String>>) {
                         val plain = row.getOrElse(c) { "" }.replace("*", "")
                         val speakable = r > 0 && audio?.canSpeak(plain) == true
                         Text(
-                            inline(row.getOrElse(c) { "" }),
+                            inline(row.getOrElse(c) { "" }, hf),
                             fontFamily = Gentium,
                             fontSize = fontSize,
+                            lineHeight = base.lineHeight,
                             fontWeight = if (r == 0) FontWeight.Bold else FontWeight.Normal,
                             modifier = Modifier.weight(weights[c]).fillMaxHeight()
                                 .then(if (speakable) Modifier.clickable { audio?.speak(plain) } else Modifier)
@@ -108,6 +118,7 @@ private fun TableView(rows: List<List<String>>) {
  */
 private fun columnWeights(
     rows: List<List<String>>, cols: Int, measurer: TextMeasurer, base: TextStyle, pad: Float, avail: Float,
+    hf: FontFamily? = null,
 ): List<Float> {
     val minW = FloatArray(cols)
     val maxW = FloatArray(cols)
@@ -118,11 +129,11 @@ private fun columnWeights(
         for (c in 0 until cols) {
             val text = row.getOrElse(c) { "" }
             if (text.isBlank()) continue
-            maxW[c] = maxOf(maxW[c], width(inline(text), style))
+            maxW[c] = maxOf(maxW[c], width(inline(text, hf), style))
             // cuvintele dintr-un **...** sunt aldine: le masuram aldine, ca sa nu iasa mai inguste
             val wordStyle = if ("**" in text) style.copy(fontWeight = FontWeight.Bold) else style
             for (w in text.replace("**", "").split(' ')) {
-                if (w.isNotEmpty()) minW[c] = maxOf(minW[c], width(AnnotatedString(w), wordStyle))
+                if (w.isNotEmpty()) minW[c] = maxOf(minW[c], width(inline(w, hf), wordStyle))
             }
         }
     }
@@ -186,8 +197,11 @@ private fun parseBlocks(body: String): List<Block> {
     return out
 }
 
-/** **bold** -> AnnotatedString */
-fun inline(text: String): AnnotatedString = buildAnnotatedString {
+/** **bold** -> AnnotatedString; cu `hebrewFont`, bucatile ebraice primesc fontul ebraic. */
+fun inline(text: String, hebrewFont: FontFamily? = null): AnnotatedString =
+    if (hebrewFont == null) inlineBold(text) else inlineBold(text).withScript(hebrewFont)
+
+private fun inlineBold(text: String): AnnotatedString = buildAnnotatedString {
     val parts = text.split("**")
     parts.forEachIndexed { i, p ->
         if (i % 2 == 1) {

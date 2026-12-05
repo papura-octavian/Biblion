@@ -46,8 +46,7 @@ fun GrammarScreen(repo: Repository, onOpen: (String) -> Unit) {
         item {
             Text("Gramatică", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(
-                if (repo.language == space.skipit.biblion.data.Language.HE && repo.lessons.isEmpty()) space.skipit.biblion.ui.common.HEBREW_COMING
-                else "Toate explicațiile și tabelele din lecții.",
+                "Toate explicațiile și tabelele din lecții.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

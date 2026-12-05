@@ -5,6 +5,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import space.skipit.biblion.data.Language
@@ -15,8 +19,60 @@ import space.skipit.biblion.ui.theme.gsp
 /** Limba invatata acum (data de MainActivity pentru toata navigarea limbii). */
 val LocalLanguage = androidx.compose.runtime.staticCompositionLocalOf { Language.GRC }
 
-/** Randul gri care tine locul lectiilor ebraice pana in partea 2 (se sterge atunci). */
-const val HEBREW_COMING = "Lecțiile de ebraică vin în versiunea următoare."
+/** Ebraica e limba invatata acum. */
+@Composable
+fun hebrewNow(): Boolean = LocalLanguage.current == Language.HE
+
+/** Directia textului in limba originala: ebraica de la dreapta la stanga, greaca neschimbata. */
+@Composable
+fun scriptDirection(): TextDirection = if (hebrewNow()) TextDirection.Rtl else TextDirection.Unspecified
+
+/** Text romanesc care poate contine ebraica: in ebraica, bucatile ebraice primesc Ezra SIL. */
+@Composable
+fun mixed(text: String): AnnotatedString =
+    if (hebrewNow()) withScript(text, fontOf(Language.HE)) else AnnotatedString(text)
+
+/** Fontul textelor in limba originala pentru limba invatata acum (Gentium sau Ezra SIL). */
+@Composable
+fun scriptFont(): FontFamily = fontOf(LocalLanguage.current)
+
+private fun isHebrew(ch: Char) = ch in '֐'..'׿' || ch in 'יִ'..'ﭏ'
+
+/**
+ * Bucatile de text ebraic dintr-un text amestecat (ex. „בּ se citește b”). Doua cuvinte ebraice
+ * despartite doar de spatii raman o singura bucata, ca sa se citeasca impreuna de la dreapta la stanga.
+ */
+fun scriptRuns(text: String): List<IntRange> {
+    val out = ArrayList<IntRange>()
+    var i = 0
+    while (i < text.length) {
+        if (!isHebrew(text[i])) { i++; continue }
+        val start = i
+        var end = i
+        var j = i
+        while (j < text.length) {
+            if (isHebrew(text[j])) { end = j; j++ }
+            else if (text[j] == ' ') j++
+            else break
+        }
+        out += start..end
+        i = end + 1
+    }
+    return out
+}
+
+/** Pune fontul ebraic pe bucatile ebraice dintr-un text deja formatat (ex. cu **bold**). */
+fun AnnotatedString.withScript(hebrewFont: FontFamily): AnnotatedString {
+    val runs = scriptRuns(text)
+    if (runs.isEmpty()) return this
+    return buildAnnotatedString {
+        append(this@withScript)
+        for (r in runs) addStyle(SpanStyle(fontFamily = hebrewFont), r.first, r.last + 1)
+    }
+}
+
+/** Textul romanesc cu ebraica in Ezra SIL (teoria, „de ce”, sensul, randul de jos). */
+fun withScript(text: String, hebrewFont: FontFamily): AnnotatedString = AnnotatedString(text).withScript(hebrewFont)
 
 /**
  * Text in limba originala: greaca cu Gentium; ebraica cu Ezra SIL, de la dreapta la stanga

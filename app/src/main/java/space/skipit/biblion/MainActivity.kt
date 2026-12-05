@@ -112,6 +112,8 @@ class MainActivity : ComponentActivity() {
                         // la schimbarea limbii se reface toata navigarea, cu continutul limbii noi
                         androidx.compose.runtime.key(s.language) {
                             val lang = s.language
+                            // la schimbarea limbii nu se mai aude nimic din limba veche
+                            androidx.compose.runtime.DisposableEffect(lang) { onDispose { app.audio(lang).stop() } }
                             // continutul (7 MB / 19 MB) se copiaza din APK la prima folosire: pe un fir de fundal
                             val repo by produceState<Result<Repository>?>(null) {
                                 value = withContext(Dispatchers.IO) {

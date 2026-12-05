@@ -320,7 +320,7 @@ fun QuickListenScreen(vm: QuickListenViewModel, onClose: () -> Unit) {
                 }
                 if (s.picked >= 0) {
                     s.target?.let { t ->
-                        Text("${t.lemma} (${t.pron}) = ${t.gloss}", fontFamily = Gentium, fontSize = gsp(18),
+                        Text(space.skipit.biblion.ui.common.mixed("${t.lemma} (${t.pron}) = ${t.gloss}"), fontFamily = Gentium, fontSize = gsp(18),
                             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     }
                 }

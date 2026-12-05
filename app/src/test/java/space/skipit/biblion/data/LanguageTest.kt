@@ -5,6 +5,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LanguageTest {
+    /** Numele limbilor apar pe ecran: cu diacritice. */
+    @Test fun labelsHaveDiacritics() = assertEquals(listOf("Greacă", "Ebraică"), Language.entries.map { it.label })
+
     @Test fun oldInstallGoesToGreekMain() =
         assertEquals("main", startRoute(AppSettings(level = Level.BEGINNER, language = Language.GRC, languageChosen = true)))
 

@@ -55,7 +55,11 @@ fun OnboardingScreen(language: Language, onBack: (() -> Unit)? = null, onChoose:
         Spacer(Modifier.height(16.dp))
         Text("De unde începi?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Choice("Sunt începător", if (he) "Încep cu alfabetul ebraic." else "Încep cu alfabetul grecesc.") { onChoose(Level.BEGINNER) }
-        Choice("Știu deja alfabetul", "Lecțiile despre alfabet sunt marcate ca terminate (le poți reface oricând).") { onChoose(Level.ALPHABET) }
+        Choice(
+            "Știu deja alfabetul",
+            if (he) "Lecțiile despre alfabet și vocale sunt marcate ca terminate (le poți reface oricând)."
+            else "Lecțiile despre alfabet sunt marcate ca terminate (le poți reface oricând).",
+        ) { onChoose(Level.ALPHABET) }
         if (!he) Choice("Știu alfabetul și accentele", "Încep direct cu primele cuvinte.") { onChoose(Level.ACCENTS) }
         Spacer(Modifier.height(8.dp))
         Text(

@@ -125,7 +125,7 @@ fun SettingsScreen(
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Ștergi tot progresul?") },
+            title = { Text("Ștergi progresul la ${s.language.label.lowercase()}?") },
             text = { space.skipit.biblion.ui.common.HideSystemBarsInDialog(); Text("Lecțiile terminate, XP-ul, seria de zile și cuvintele din recapitulare se șterg definitiv. Vei alege din nou nivelul.") },
             confirmButton = { TextButton(onClick = { confirmReset = false; onReset() }) { Text("Șterge") } },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Renunță") } },

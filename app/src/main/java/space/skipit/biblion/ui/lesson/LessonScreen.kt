@@ -48,6 +48,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import space.skipit.biblion.audio.AudioPlayer
 import space.skipit.biblion.ui.common.MarkdownText
 import space.skipit.biblion.ui.theme.Gentium
+import space.skipit.biblion.ui.common.hebrewNow
+import space.skipit.biblion.ui.common.mixed
+import space.skipit.biblion.ui.common.scriptFont
 import space.skipit.biblion.ui.theme.gsp
 import space.skipit.biblion.ui.theme.LocalFeedback
 
@@ -125,7 +128,7 @@ private fun TheoryPager(s: LessonState, vm: LessonViewModel) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
-            Text(card.title, style = MaterialTheme.typography.headlineSmall, fontFamily = Gentium, fontWeight = FontWeight.Bold)
+            Text(mixed(card.title), style = MaterialTheme.typography.headlineSmall, fontFamily = Gentium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             MarkdownText(card.body)
             if (card.pics.isNotEmpty()) {
@@ -202,7 +205,11 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
                 if (!s.lastCorrect && answer.correctText.isNotEmpty() && ex.type != "match") {
                     // daca randul de jos arata deja propozitia corecta, nu o mai scriem de doua ori
                     val same = ex.feedback?.greek?.trim() == answer.correctText.trim()
-                    Text(if (same) "Răspuns corect:" else "Răspuns corect: ${answer.correctText}", fontFamily = Gentium, fontSize = gsp(19))
+                    Text(
+                        mixed(if (same) "Răspuns corect:" else "Răspuns corect: ${answer.correctText}"),
+                        fontFamily = Gentium, fontSize = gsp(19),
+                        lineHeight = if (hebrewNow()) gsp(29) else androidx.compose.ui.unit.TextUnit.Unspecified,
+                    )
                 }
                 ex.feedback?.let { f -> FeedbackRow(f, audio) }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -240,7 +247,7 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
             text = {
                 space.skipit.biblion.ui.common.HideSystemBarsInDialog()
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(ex.why, fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(26))
+                    Text(mixed(ex.why), fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(if (hebrewNow()) 27 else 26))
                 }
             },
             confirmButton = { TextButton(onClick = { showWhy = false }) { Text("Am înțeles") } },
@@ -324,11 +331,11 @@ fun FeedbackRow(f: space.skipit.biblion.data.FeedbackLine, audio: AudioPlayer) {
         }
         Column(Modifier.weight(1f)) {
             Text(
-                buildString {
+                mixed(buildString {
                     append(f.greek)
                     if (f.pron.isNotEmpty()) append("  (").append(f.pron).append(")")
-                },
-                fontFamily = Gentium, fontSize = gsp(21), lineHeight = gsp(30),
+                }),
+                fontFamily = Gentium, fontSize = gsp(21), lineHeight = gsp(if (hebrewNow()) 32 else 30),
                 modifier = when {
                     audio.has(f.audio) -> Modifier.clickable { audio.play(f.audio) }
                     audio.canSpeak(f.greek) -> Modifier.clickable { audio.speak(f.greek) }
@@ -338,7 +345,7 @@ fun FeedbackRow(f: space.skipit.biblion.data.FeedbackLine, audio: AudioPlayer) {
             if (f.meaning.isNotEmpty()) {
                 val plain = f.meaning.startsWith("se citește") || f.meaning.startsWith("ca în") ||
                     f.meaning.startsWith("Versetul întreg")
-                Text(if (plain) f.meaning else "= ${f.meaning}", fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(26))
+                Text(mixed(if (plain) f.meaning else "= ${f.meaning}"), fontFamily = Gentium, fontSize = gsp(18), lineHeight = gsp(if (hebrewNow()) 27 else 26))
             }
         }
         SpeakerButton(audio, f.audio, size = 44)
@@ -361,7 +368,7 @@ fun TheoryPictures(pics: List<space.skipit.biblion.data.TheoryPic>) {
                                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
                         )
                         Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 8.dp)) {
-                            Text(p.greek, fontFamily = Gentium, fontSize = gsp(20), lineHeight = gsp(28))
+                            Text(p.greek, fontFamily = scriptFont(), fontSize = gsp(20), lineHeight = gsp(if (hebrewNow()) 30 else 28))
                             Text(p.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

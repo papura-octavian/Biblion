@@ -197,7 +197,7 @@ private fun ReviewSession(s: ReviewState, vm: ReviewViewModel, audio: AudioPlaye
         ) {
             if (s.checked) {
                 Text(if (s.lastCorrect) "Corect!" else "Nu chiar.", style = MaterialTheme.typography.titleLarge, color = if (s.lastCorrect) fb.good else fb.bad)
-                Text(item.exercise.why, fontFamily = Gentium, fontSize = gsp(19))
+                Text(space.skipit.biblion.ui.common.mixed(item.exercise.why), fontFamily = Gentium, fontSize = gsp(19))
                 Button(
                     onClick = vm::next,
                     colors = ButtonDefaults.buttonColors(containerColor = if (s.lastCorrect) fb.good else fb.bad),

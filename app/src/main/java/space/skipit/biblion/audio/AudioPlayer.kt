@@ -91,6 +91,11 @@ class AudioPlayer(
         sfxIds[if (correct) "correct" else "wrong"]?.let { sfx.play(it, 0.8f, 0.8f, 1, 0, 1f) }
     }
 
+    /** Opreste ce se aude acum (ex. la schimbarea limbii). */
+    fun stop() {
+        player?.stop()
+    }
+
     fun release() {
         player?.release()
         player = null
