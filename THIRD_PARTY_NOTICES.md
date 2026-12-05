@@ -129,7 +129,16 @@ ca proiectul (MIT).
   intelligence) © Ralph Hancock și John Hudson, licență **MIT**. Textul ambelor licențe
   e în `licenses/OFL-MIT-EzraSIL.txt`.
 
-## 12. Biblioteci Android
+## 12. Cântările din Scriptură
+
+- **Ce e în aplicație:** doar textul biblic al cântărilor (WLC, vezi secțiunea 9), așezat
+  pe rânduri după cum se cântă, cu pronunția și audio-ul vocii Phonikud (secțiunea 6).
+  Versurile se potrivesc automat cu cuvintele din WLC; nimic nu e adăugat la text.
+- **Înregistrările** nu sunt incluse. Ele aparțin artiștilor (Barry și Batya Segal:
+  „Hallelu Et Adonai”, Psalmul 117; „Rejoice, Daughter of Zion”, Țefania 3:14–17).
+  Butonul „Ascultă cântarea” deschide linkul oficial de pe YouTube, în afara aplicației.
+
+## 13. Biblioteci Android
 
 AndroidX (Jetpack Compose, Room, DataStore, Navigation, Lifecycle, Media3 ExoPlayer),
 licență **Apache 2.0**.

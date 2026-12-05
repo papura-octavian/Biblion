@@ -1,7 +1,8 @@
 # Biblion
 
 **Βιβλίον**: o aplicație Android gratuită și open-source în care vorbitorii de limba română învață
-greaca koine a Noului Testament, de la alfabet până la citirea directă a textului.
+greaca koine a Noului Testament și ebraica Vechiului Testament, de la alfabet până la citirea directă a textului.
+Limba se alege din titlul ecranului principal (Greacă / Ebraică); progresul fiecărei limbi e separat.
 
 - Lecții scurte, complet în română, fără XP, serii de zile sau alte mecanisme de motivare. Nicio lecție nu e blocată: există un drum sugerat („Continuă”), dar poți deschide orice lecție.
 - 15 unități, 91 de lecții, ~1700 de exerciții, cu propoziții scurte construite din cuvintele învățate, cu buton „De ce?” la fiecare. Fiecare lecție se face în mai multe runde (3 la alfabet și accente, 2 în rest), cu alte exerciții la fiecare rundă.
@@ -10,6 +11,8 @@ greaca koine a Noului Testament, de la alfabet până la citirea directă a text
 - **Desene** pentru cuvintele concrete (ușă, mare, pâine, a mânca...) și exerciții cu ele: „Care este ἡ θύρα?”, „Ce auzi?”, articolul sub desen, „βλέπω τὴν θάλασσαν; ναί / οὔ”. Desenele sunt generate local, pe calculator (vezi [4.5](#45-desenele-cuvintelor)).
 - Vocabular: cele mai frecvente 150 de leme din NT + toate lemele din Ioan 1:1-5 (162 de leme), cu recapitulare prin repetiție spațiată (Leitner).
 - Citire asistată: tot Noul Testamentul (Nestle 1904); atingi un cuvânt și vezi lema, sensul, analiza gramaticală în română și audio. Opțional, Cornilescu sub fiecare verset.
+- **Ebraica** (din v2.0.0): 5 unități, 24 de lecții: literele, vocalele, cuvintele și scrisul cu tastatura ebraică din aplicație, cu **pronunția israeliană modernă**. Citire asistată în tot Vechiul Testament (WLC), cu lema, sensul și analiza OSHB în română la fiecare cuvânt.
+- **Cântări din Scriptură** (în ebraică): Psalmul 117 și Țefania 3:14–17, așa cum le cântă Barry și Batya Segal. Pagina cântării arată versurile rând cu rând, din cuvintele textului biblic (fiecare cuvânt se poate atinge), cum se citesc, Cornilescu sub fiecare strofă și lecția „Învață versurile”. Înregistrările nu sunt în aplicație: butonul „Ascultă cântarea” deschide YouTube, în afara aplicației.
 - **Complet offline**: fără cont, server, reclame sau urmărire. Lecțiile, textul și audio sunt în aplicație. Internetul e folosit doar ca să verifice, la fiecare deschidere, dacă a apărut o versiune nouă pe GitHub și s-o descarce dacă vrei (se poate opri din Setări → Actualizări).
 
 Licență: [MIT](LICENSE). Datele au licențele lor: vezi [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -129,6 +132,22 @@ Raportul complet apare în `tools\out\report.md` (dimensiuni, tipuri de exerciț
 | `tools/greek.py` | pronunția erasmică (ἀγάπη → agápē) și rescrierea textului pentru vocea TTS |
 | `tools/lessons.py` | compilează lecțiile YAML în exerciții concrete, cu explicațiile „De ce?” |
 | `tools/build_content.py` | scrie `content.db`, lista pentru audio și raportul; validează |
+
+**Ebraica** are pipeline-ul ei, cu aceeași schemă și aceeași validare. Scrie `app\src\main\assets\content_he.db` și `tools\out\report_he.md`:
+
+```powershell
+tools\.venv\Scripts\python tools\build_hebrew.py
+```
+
+| Fișier | Rol |
+|---|---|
+| `tools/hebrew.py` | literele, vocalele, șva, pronunția israeliană modernă și rescrierea pentru voce |
+| `tools/hebrew_morph.py` | codurile morfologice OSHB → română |
+| `tools/hebrew_lessons.py` | compilează lecțiile din `content/he/units/` |
+| `tools/hebrew_songs.py` | potrivește versurile din `content/he/songs.yaml` cu cuvintele WLC din pasaj; un cuvânt cântat care nu e în pasaj oprește build-ul |
+| `tools/build_hebrew.py` | scrie `content_he.db` (cu tabelul `song`), lista audio și raportul; validează |
+
+O cântare nouă se adaugă în `content/he/songs.yaml`: titlul, artistul, pasajul („zp 3:14-17”), linkul YouTube oficial (fără parametri de urmărire) și versurile pe secțiuni (`[Refren x2]`, apoi rândurile). Versurile se scriu fără vocale, ca în ebraica modernă; ה׳ înseamnă numele divin.
 
 ---
 
@@ -362,11 +381,12 @@ Articolul cu substantivul formează o singură plăcuță, iar printre plăcuțe
 
 ```
 app/                      aplicația Android (Kotlin + Jetpack Compose, Material 3)
-  src/main/assets/        content.db (conținutul) + audio/ (Opus)
+  src/main/assets/        content.db + audio/ (greaca), content_he.db + audio_he/ (ebraica), Opus
   src/main/java/space/skipit/biblion/
     data/                 ContentDb (SQLite read-only), UserDb (Room), Settings (DataStore), Repository
     ui/                   ecranele: onboarding, home, lesson, review, reader, grammar, settings
     greek/                comparare greacă (tolerant/strict), sigma finală, diacritice
+    hebrew/               litere și semne ebraice, forme finale, comparare (tolerant/strict)
     audio/                redare Media3 ExoPlayer din assets
 content/                  lecțiile (YAML), sensuri completate, note pentru cititor
 tools/                    pipeline-ul de date (Python)
@@ -385,7 +405,8 @@ tools/audio/              pipeline-ul audio (Piper / eSpeak-NG + ffmpeg)
 
 ## 8. Probleme deschise
 
-- **Vocea**: `joy` (CC BY-NC 4.0). Dacă proiectul ar deveni vreodată comercial, audio-ul trebuie regenerat cu altă voce.
+- **Vocea**: `joy` (CC BY-NC 4.0) la greacă și Phonikud (CC BY-NC 4.0, doar uz educațional și cercetare) la ebraică. Dacă proiectul ar deveni vreodată comercial, audio-ul trebuie regenerat cu alte voci.
+- **Ebraica, de ascultat**: câteva cuvinte generate (mai ales cele terminate în ר) trebuie ascultate și, la nevoie, regenerate. În Țefania 3:14, רָנִּי se citește după regulile noastre „rani”, dar în cântare se aude „roni” (qamats qatan înaintea unui dagheș); o regulă generală ar strica alte cuvinte, așa că a rămas așa.
 - **Recitire de specialitate**: explicațiile gramaticale sunt scrise cu grijă și verificate automat cu morfologia Nestle1904, dar e recomandat să le recitească, înainte de release, cineva care știe greaca biblică.
 - **Date lipsă în Verset-Finder**: trei leme din vocabularul v1 nu aveau sens în română (Πέτρος G4074, Ἰωάννης G2491, Ἰουδαῖος G2453). Sunt completate în `content/glosses.yaml`. Lista actualizată apare la fiecare build în `tools/out/report.md`.
 - **Mai târziu (după v1)**: export/import al progresului într-un fișier, notificare zilnică opțională, unitățile v2+ (imperfect, aorist, viitor, diateza medie/pasivă, declinarea a 3-a, participii, infinitiv, conjunctiv; texte precum 1 Ioan 1 și Marcu 1).
