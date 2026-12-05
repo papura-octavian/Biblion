@@ -165,7 +165,7 @@ Biblion este o aplicație gratuită și open-source (licență MIT) pentru înv�
 
 **Fonturi**: Gentium Plus (greacă) și Ezra SIL (ebraică), SIL International, SIL Open Font License 1.1; în Ezra SIL, așezarea semnelor e de Ralph Hancock și John Hudson, licență MIT.
 
-**Pronunția**: erasmică (cea predată la ITP București). **Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0; textul e rescris ca vocea să pronunțe erasmic. Sunetele de răspuns sunt create de autorul Biblion. **Desenele** cuvintelor: generate local cu FLUX.2 [klein] 4B (licență Apache 2.0).
+**Pronunția**: erasmică (cea predată la ITP București). **Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0; textul e rescris ca vocea să pronunțe erasmic. În ebraică: pronunția israeliană modernă, cu vocea Phonikud (Piper, „model.onnx”), licență CC BY-NC 4.0, doar pentru uz educațional; Kolani et al. 2025, „Phonikud”, arXiv:2506.12311. Sunetele de răspuns sunt create de autorul Biblion. **Desenele** cuvintelor: generate local cu FLUX.2 [klein] 4B (licență Apache 2.0).
 
 Datele au fost pregătite în proiectul Verset-Finder al aceluiași autor.
 

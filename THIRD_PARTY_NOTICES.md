@@ -70,6 +70,25 @@ README, secțiunea „Audio”.
 - Motorul Piper (`piper-tts`, GPL-3.0) e folosit doar pe PC-ul autorului și nu e inclus
   în aplicație.
 
+### Audio în ebraică
+
+Audio-ul ebraic (literele, cuvintele, Geneza 1:1) e generat local cu
+`tools/audio/generate.py --lang he`; vocea și licența sunt scrise în
+`tools/out/audio_manifest_he.json`.
+
+- **Vocea:** checkpoint-ul Piper `model.onnx` din proiectul Phonikud
+  (https://huggingface.co/Phonikud/phonikud-tts-checkpoints, https://github.com/thewh1teagle/phonikud-tts),
+  licență **CC BY-NC 4.0**, cu restricția suplimentară a autorilor: doar pentru uz
+  educațional și cercetare academică. Biblion e gratuit, fără reclame, și educațional.
+- **Setul de date:** autorii nu precizează pe ce înregistrări a fost antrenat acest
+  checkpoint; proiectul Phonikud folosește corpusurile ILSpeech și SASPEECH, ambele
+  cu licență necomercială.
+- **Fonemizarea:** `phonikud` (licență CC BY 4.0), folosit doar pe PC-ul autorului.
+- **Articolul:** Y. Kolani, M. Melichov, C. Calev, M. Alper, „Phonikud: Overcoming
+  Phonetic Underspecification for Hebrew Text-To-Speech”, 2025, arXiv:2506.12311.
+- **Consecință:** fișierele din `app/src/main/assets/audio_he/` sunt sub aceeași licență
+  necomercială, doar pentru uz educațional.
+
 ## 7. Sunetele de răspuns
 
 `app/src/main/assets/sfx/correct.ogg` și `wrong.ogg` sunt create de autorul Biblion
