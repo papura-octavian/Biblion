@@ -2,7 +2,8 @@
 
 Biblion include date și resurse din sursele de mai jos. Datele au fost pregătite
 în proiectul [Verset-Finder](https://github.com/papura-octavian/Verset-Finder) și
-convertite pentru Biblion de `tools/build_content.py` în `app/src/main/assets/content.db`.
+convertite pentru Biblion de `tools/build_content.py` în `app/src/main/assets/content.db`
+(greaca) și de `tools/build_hebrew.py` în `app/src/main/assets/content_he.db` (ebraica).
 Aceleași atribuiri apar în aplicație, în ecranul **Setări → Despre Biblion și surse**,
 și în panoul fiecărui cuvânt din **Citire**.
 
@@ -81,7 +82,35 @@ README, secțiunea „Audio”.
 **Apache 2.0**. Modelul nu e inclus în aplicație; desenele se distribuie sub aceeași licență
 ca proiectul (MIT).
 
-## 9. Biblioteci Android
+## 9. Textul ebraic al Vechiului Testament: WLC și OSHB
+
+- **Text:** Westminster Leningrad Codex (WLC 4.20), prin Open Scriptures Hebrew Bible,
+  https://github.com/openscriptures/morphhb (folderul `wlc/`).
+- **Licență text:** **domeniu public**.
+- **Leme și morfologie:** OSHB (Open Scriptures Hebrew Bible), licență **Creative Commons
+  Attribution 4.0 (CC BY 4.0)**, https://creativecommons.org/licenses/by/4.0/
+- **Modificări:** accentele de cantilație și meteg-ul eliminate (vocalele păstrate), la
+  ketiv/qere se afișează qere, versetele renumerotate ca în Cornilescu (KJV), în
+  Verset-Finder; codurile morfologice explicate în română de `tools/hebrew_morph.py`;
+  prepozițiile cu sufix (בּוֹ, לוֹ) primesc lemele proprii `Hp-b`, `Hp-l`, `Hp-k`, `Hp-i`.
+
+## 10. Lexiconul ebraic: STEPBible TBESH
+
+- **Sursă:** STEPBible, „Translators Brief lexicon of Extended Strongs for Hebrew”
+  (TBESH), Tyndale House, Cambridge, https://github.com/STEPBible/STEPBible-Data.
+- **Licență:** **Creative Commons Attribution 4.0 (CC BY 4.0)**.
+- **Modificări:** păstrate doar lemele din VT; sensurile scurte traduse în română
+  (Verset-Finder); transliterarea scrisă cu litere românești; câteva sensuri pot fi
+  completate în `content/he/glosses.yaml`.
+
+## 11. Fontul ebraic: Ezra SIL
+
+- **Font:** Ezra SIL 2.51, SIL International, https://software.sil.org/ezra/
+- **Licență:** **SIL Open Font License 1.1**; așezarea semnelor (Hebrew layout
+  intelligence) © Ralph Hancock și John Hudson, licență **MIT**. Textul ambelor licențe
+  e în `licenses/OFL-MIT-EzraSIL.txt`.
+
+## 12. Biblioteci Android
 
 AndroidX (Jetpack Compose, Room, DataStore, Navigation, Lifecycle, Media3 ExoPlayer),
 licență **Apache 2.0**.

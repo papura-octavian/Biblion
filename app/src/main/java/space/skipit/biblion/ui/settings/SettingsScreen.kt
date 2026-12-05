@@ -145,7 +145,7 @@ private fun SwitchRow(title: String, desc: String?, value: Boolean, onChange: (B
 }
 
 private const val ABOUT = """
-Biblion este o aplicație gratuită și open-source (licență MIT) pentru învățarea limbii grecești a Noului Testament, în limba română. Funcționează complet offline: fără cont, fără reclame, fără urmărire. Internetul e folosit doar ca să verifice, la deschidere, dacă a apărut o versiune nouă pe GitHub (se poate opri din Setări).
+Biblion este o aplicație gratuită și open-source (licență MIT) pentru învățarea limbii grecești a Noului Testament și a limbii ebraice a Vechiului Testament, în limba română. Funcționează complet offline: fără cont, fără reclame, fără urmărire. Internetul e folosit doar ca să verifice, la deschidere, dacă a apărut o versiune nouă pe GitHub (se poate opri din Setări).
 
 **Surse și atribuiri**
 
@@ -157,7 +157,13 @@ Biblion este o aplicație gratuită și open-source (licență MIT) pentru înv�
 
 **Traducerea românească**: Dumitru Cornilescu (1924), ediția corectată RCCV, domeniu public, prin eBible.org.
 
-**Font**: Gentium Plus, SIL International, SIL Open Font License 1.1.
+**Textul ebraic al Vechiului Testament**: Westminster Leningrad Codex (WLC 4.20), domeniu public, prin Open Scriptures Hebrew Bible (github.com/openscriptures/morphhb). Fără accentele de cantilație; versetele sunt numerotate ca în Cornilescu.
+
+**Lemele și morfologia ebraică**: Open Scriptures Hebrew Bible (OSHB), licență CC BY 4.0. Analiza a fost tradusă în română.
+
+**Lexiconul ebraic**: STEPBible, „Translators Brief lexicon of Extended Strongs for Hebrew” (TBESH), Tyndale House Cambridge, licență CC BY 4.0. Sensurile scurte au fost traduse în română.
+
+**Fonturi**: Gentium Plus (greacă) și Ezra SIL (ebraică), SIL International, SIL Open Font License 1.1; în Ezra SIL, așezarea semnelor e de Ralph Hancock și John Hudson, licență MIT.
 
 **Pronunția**: erasmică (cea predată la ITP București). **Audio**: generat local cu sinteza vocală Piper, vocea „joy” (vorbitoare Chara Kaltsou), licență CC BY-NC 4.0; textul e rescris ca vocea să pronunțe erasmic. Sunetele de răspuns sunt create de autorul Biblion. **Desenele** cuvintelor: generate local cu FLUX.2 [klein] 4B (licență Apache 2.0).
 
