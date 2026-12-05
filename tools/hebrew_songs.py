@@ -178,7 +178,16 @@ def load_songs(db, path=SONGS):
 
 
 def song_unit(songs):
-    """Unitatea „Cântări din Scriptură”: o lectie „Învață versurile” pentru fiecare cantare."""
+    """Unitatea „Cântări din Scriptură”: cate o lectie pentru fiecare strofa / refren (scrise o data).
+
+    `song["lesson"]` = prima lectie a cantarii (butonul „Învață versurile” de pe pagina ei)."""
+    lessons = []
+    for s in songs:
+        for n, sec in enumerate(s["sections"]):
+            if sec["short"]:
+                continue
+            lid = f"hs{len(lessons) + 1:02d}"
+            s.setdefault("lesson", lid)
+            lessons.append({"id": lid, "title": f"{s['title']}: {sec['title']}", "song": s, "section": n})
     return {"id": "hs", "title": "Cântări din Scriptură", "subtitle": "Versurile cântărilor, cuvânt cu cuvânt",
-            "tag": "Cântări", "base_level": 0, "rounds": 2, "per_round": 12, "test": False,
-            "lessons": [{"id": f"hs{n + 1:02d}", "title": s["title"], "song": s} for n, s in enumerate(songs)]}
+            "tag": "Cântări", "base_level": 0, "rounds": 2, "per_round": 12, "test": False, "lessons": lessons}

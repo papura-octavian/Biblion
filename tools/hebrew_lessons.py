@@ -72,6 +72,27 @@ def _has_vowel(word):
     return any(is_point(ch) for ch in word)
 
 
+# treptele din aplicatie (LessonViewModel.stage): 0 = recunosti, 1 = produci, 2 = propozitii
+_STAGE2 = {"sentence", "listen_build", "pic_yesno", "pic_what", "pic_where", "pic_whither", "pic_whoami",
+           "pic_whatdo", "q_who", "q_whose", "q_howmany", "q_when"}
+_STAGE1 = {"ro_gr", "listen", "type", "pic_listen", "pic_article", "verb", "ending", "hear", "audio_letter"}
+
+
+def rounds_to_show_all(exercises, per_round, minimum):
+    """Cate runde trebuie ca fiecare exercitiu sa apara macar o data (ca roundExercises din aplicatie:
+    fiecare treapta primeste o felie proportionala, alta la fiecare runda)."""
+    n = len(exercises)
+    if n == 0:
+        return minimum
+    per = max(1, min(per_round, n))
+    sizes = Counter(2 if e["k"] in _STAGE2 else 1 if e["k"] in _STAGE1 else 0 for e in exercises)
+    need = minimum
+    for size in sizes.values():
+        share = max(1, int(per * size / n + 0.5))
+        need = max(need, -(-size // share))
+    return need
+
+
 def _name_like(word):
     """Cuvantul e numele lui Dumnezeu (יהוה) sau difera de el printr-o singura litera."""
     b = strip_points(word)
@@ -222,7 +243,7 @@ class HebrewCourse:
         if l.get("text"):
             ex += self.text_exercises(lid, str(l["text"]), learned)
         if l.get("song"):
-            th, sx, keys = self.song_exercises(lid, l["song"], learned)
+            th, sx, keys = self.song_exercises(lid, l["song"], learned, l.get("section"))
             theory += th
             ex += sx
             vocab += keys
@@ -233,6 +254,9 @@ class HebrewCourse:
         les = {"id": lid, "unit": u["id"], "ord": li + 1, "title": l["title"], "base_level": u.get("base_level", 0),
                "theory": theory, "vocab": vocab, "exercises": ex,
                "rounds": int(l.get("rounds", u.get("rounds", 1))), "perRound": int(u.get("per_round", 12))}
+        if l.get("song"):
+            # versurile se invata pe de-a-ntregul: destule runde ca sa apara fiecare rand
+            les["rounds"] = rounds_to_show_all(ex, les["perRound"], les["rounds"])
         self.check_learned(les, learned)
         return les
 
@@ -472,12 +496,18 @@ class HebrewCourse:
         return out
 
     # ------------------------------------------------------------ cantarile
-    def song_exercises(self, lid, song, learned):
-        """„Învață versurile”: cuvintele cantarii (cu sens), citirea si ascultarea lor, apoi fiecare rand."""
+    def song_exercises(self, lid, song, learned, section=None):
+        """„Învață versurile” pentru o sectiune: cuvintele ei (cu sens), citirea si ascultarea celor
+        care nu au aparut in sectiunile de dinainte ale cantarii, apoi fiecare rand al sectiunii."""
+        secs = song["sections"] if section is None else [song["sections"][section]]
+        before = {w["gr"] for sec in song["sections"][:section or 0] for ln in sec["lines"] for w in ln["words"]}
         words, seen = [], set()
-        for sec in song["sections"]:
+        for sec in secs:
             for ln in sec["lines"]:
                 for w in ln["words"]:
+                    if not self.lex.get(w["k"], ("", "", 0))[1]:
+                        raise CompileError(f"{lid}: cuvântul cântat „{w['gr']}” ({w['k'] or '?'}) nu are sens "
+                                           "în română (se completează în content/he/glosses.yaml)")
                     if w["gr"] not in seen:
                         seen.add(w["gr"])
                         words.append(w)
@@ -493,11 +523,13 @@ class HebrewCourse:
                 keys.append(k)
         ex = self.vocab_exercises(lid, keys, learned, False) if keys else []
         for w in words:
+            if w["gr"] in before:
+                continue
             for e in (self.read_ex(lid, w["gr"], w["k"], w["p"], learned),
                       self.hear_ex(lid, w["gr"], w["k"], w["p"], learned)):
                 if e:
                     ex.append(e)
-        lines, done = [ln for sec in song["sections"] for ln in sec["lines"]], set()
+        lines, done = [ln for sec in secs for ln in sec["lines"]], set()
         pool = [w["gr"] for w in words]
         for ln in lines:
             if ln["text"] in done:

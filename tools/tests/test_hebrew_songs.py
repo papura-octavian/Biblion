@@ -66,15 +66,76 @@ class TestSongs(unittest.TestCase):
         units_out, errors, _ = HebrewCourse(self.db, units).compile()
         self.assertEqual(errors, [])
         hs = units_out[-1]
-        self.assertEqual([l["id"] for l in hs["lessons"]], ["hs01", "hs02"])
+        self.assertEqual([l["id"] for l in hs["lessons"]], [f"hs0{n}" for n in range(1, 8)])
         zp = next(s for s in songs if s["id"] == "zp3")
         sung = {strip_points(w["gr"]) for sec in zp["sections"] for ln in sec["lines"] for w in ln["words"]}
-        les = hs["lessons"][1]
-        builds = [e for e in les["exercises"] if e["k"] == "listen_build"]
-        self.assertTrue(builds)
-        for e in builds:
-            for t in e["answers"][0]:
-                self.assertIn(strip_points(t), sung)
+        for les in hs["lessons"][3:]:
+            builds = [e for e in les["exercises"] if e["k"] == "listen_build"]
+            self.assertTrue(builds)
+            for e in builds:
+                for t in e["answers"][0]:
+                    self.assertIn(strip_points(t), sung)
+
+
+    def _compiled(self):
+        from build_hebrew import _units, CONTENT
+        from hebrew_lessons import HebrewCourse
+        songs = load_songs(self.db)
+        course = HebrewCourse(self.db, _units(os.path.join(CONTENT, "units")) + [song_unit(songs)])
+        units_out, errors, _ = course.compile()
+        self.assertEqual(errors, [])
+        return songs, course, units_out[-1]
+
+    def test_every_sung_word_has_meaning(self):
+        # fiecare cuvant cantat are sens in romana (tabelul „Cuvintele cântării” nu are celule goale)
+        songs, course, hs = self._compiled()
+        for s in songs:
+            for sec in s["sections"]:
+                for ln in sec["lines"]:
+                    for w in ln["words"]:
+                        self.assertTrue(course.lex.get(w["k"], ("", "", 0))[1], f"{w['k']} fără sens")
+        for les in hs["lessons"]:
+            for th in les["theory"]:
+                for row in th["body"].splitlines():
+                    if row.startswith("| ") and not row.startswith("| cuvânt"):
+                        self.assertNotEqual(row.split("|")[3].strip(), "", f"{les['id']}: {row}")
+
+    def test_song_lessons_show_every_line(self):
+        # o lectie pe sectiune; dupa toate rundele, fiecare exercitiu apare (ca roundExercises din aplicatie)
+        songs, _, hs = self._compiled()
+        self.assertEqual(len(hs["lessons"]), sum(len([x for x in s["sections"] if not x["short"]]) for s in songs))
+        for les in hs["lessons"]:
+            shown = set()
+            for r in range(les["rounds"]):
+                shown |= set(_round_exercises(les, r))
+            self.assertEqual(shown, set(range(len(les["exercises"]))), les["id"])
+        self.assertEqual([s["lesson"] for s in songs], ["hs01", "hs04"])
+
+
+def _stage(kind):
+    if kind in ("sentence", "listen_build", "pic_yesno", "pic_what", "pic_where", "pic_whither", "pic_whoami",
+                "pic_whatdo", "q_who", "q_whose", "q_howmany", "q_when"):
+        return 2
+    if kind in ("ro_gr", "listen", "type", "pic_listen", "pic_article", "verb", "ending", "hear", "audio_letter"):
+        return 1
+    return 0
+
+
+def _round_exercises(les, done):
+    """Ca LessonViewModel.roundExercises (fara amestecare): indicii aratati in runda `done`."""
+    exs = les["exercises"]
+    n = len(exs)
+    per = max(1, min(les["perRound"], n))
+    by = {}
+    for i, e in enumerate(exs):
+        by.setdefault(_stage(e["k"]), []).append(i)
+    out = []
+    for st in sorted(by):
+        idx = by[st]
+        share = max(1, int(per * len(idx) / n + 0.5))
+        start = (done * share) % len(idx)
+        out += [idx[(start + j) % len(idx)] for j in range(min(share, len(idx)))]
+    return out
 
 
 if __name__ == "__main__":

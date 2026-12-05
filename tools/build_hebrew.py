@@ -121,7 +121,8 @@ def build(out, units_dir=None, audio_list=None, songs=None):
     units_in = _units(units_dir or os.path.join(CONTENT, "units"))
     db.execute(SONG_TABLE)
     song_list = []
-    if units_dir is None if songs is None else songs:  # cantarile cer tot blocul de citire
+    use_songs = units_dir is None if songs is None else songs  # cantarile cer tot blocul de citire
+    if use_songs:
         try:
             song_list = load_songs(db)
             units_in.append(song_unit(song_list))
@@ -143,7 +144,7 @@ def build(out, units_dir=None, audio_list=None, songs=None):
             db.execute("INSERT INTO lesson VALUES(?,?,?,?,?,?,?,?)",
                        (les["id"], u["id"], les["ord"], g, les["title"], les["base_level"], les["rounds"],
                         json.dumps(les, ensure_ascii=False)))
-    # cantarile: fisierele audio ale randurilor doar daca exista; lectia „Învață versurile” = hsNN
+    # cantarile: fisierele audio ale randurilor doar daca exista; lectia = prima lectie a cantarii
     for n, s in enumerate(song_list):
         for sec in s["sections"]:
             for ln in sec["lines"]:
@@ -152,7 +153,7 @@ def build(out, units_dir=None, audio_list=None, songs=None):
                     w.pop("k", None)
                     w.pop("p", None)
         db.execute("INSERT INTO song VALUES(?,?,?,?,?,?,?,?,?)",
-                   (s["id"], n + 1, s["title"], s["artist"], s["ref"], s["youtube"], f"hs{n + 1:02d}", s["first"],
+                   (s["id"], n + 1, s["title"], s["artist"], s["ref"], s["youtube"], s.get("lesson", ""), s["first"],
                     json.dumps({"sections": s["sections"]}, ensure_ascii=False)))
     for i, (k, lid) in enumerate(course.vocab_order):
         db.execute("INSERT OR IGNORE INTO vocab VALUES(?,?,?)", (k, lid, i))
