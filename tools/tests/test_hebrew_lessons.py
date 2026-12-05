@@ -95,6 +95,22 @@ class TestHebrewLessons(unittest.TestCase):
                     near = sum(x != y for x, y in zip(strip_points(o), "יהוה")) + abs(len(strip_points(o)) - 4)
                     self.assertGreater(near, 1, (e["k"], o))
 
+    def test_divine_name_typing(self):
+        from hebrew import strip_points
+        # vocea spune „Adonai” (ca אֲדֹנָי): fara „Ascultă și scrie”; la scris se accepta si forma din text, יְהוָה
+        u = _fixture()
+        u["typing"] = True
+        u["lessons"].append({"id": "hxl03", "title": "Numele", "letters": ["י", "ה", "ו", "ד", "ר", "שׁ", "ת"],
+                             "vowels": ["șva", "holam", "hiriq", "țere", "segol", "yhwh", "dagheș"],
+                             "vocab": ["H3068"]})
+        units, errors, _ = HebrewCourse(self.db, [u]).compile()
+        self.assertEqual(errors, [])
+        ex = [e for l in units[0]["lessons"] for e in l["exercises"] if e["t"] == "type" and strip_points(e["ans"]) == "יהוה"]
+        self.assertEqual([e["k"] for e in ex if e["k"] == "listen"], [])
+        typed = [e for e in ex if e["k"] == "type"]
+        self.assertTrue(typed)
+        self.assertIn("יְהוָה", [typed[0]["ans"]] + typed[0]["alts"])
+
     def test_voice_text_has_stress(self):
         # vocea primeste accentul (U+05AB): din lexicon pentru leme, din accentele WLC pentru forme
         course = HebrewCourse(self.db, [_fixture()], stress={"H0001": "אָ֫ב"})

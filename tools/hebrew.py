@@ -175,7 +175,10 @@ def _read(word):
             role[i] = "holam"
         elif u.ch == "י" and not only and i > 0 and role[i - 1] == "cons":
             pv = us[i - 1].vowel()
-            if pv in (HIRIQ, SEGOL):
+            nxt = us[i + 1] if i + 1 < n else None
+            if nxt and nxt.ch == "ו" and [m for m in nxt.marks if m not in (SHIN_DOT, SIN_DOT)] == [DAGESH]:
+                pass  # iod consoana, urmat de șuruq: הָיוּ = haiu
+            elif pv in (HIRIQ, SEGOL):
                 role[i] = "mute"  # dupa țere se aude: „ei”
             elif pv == QAMATS and i == n - 2 and us[-1].ch == "ו" and not us[-1].marks:
                 role[i] = "mute"
@@ -192,8 +195,14 @@ def _read(word):
     def forte(i):
         return i > 0 and us[i].has(DAGESH) and ends_vowel(i - 1)
 
+    def silent_tail(i):
+        # dupa litera i nu se mai aude nimic (doar litere mute, ex. א din שָׁוְא)
+        return all(role[k] == "mute" for k in range(i + 1, n))
+
     def vocal_shva(i):
-        if i == n - 1 or (i == n - 2 and us[-1].has(SHEVA)):
+        if n == 1:
+            return True  # silaba singura: בְּ = be
+        if silent_tail(i) or (i == n - 2 and us[-1].has(SHEVA)):
             return False
         if i == 0 or forte(i) or us[i - 1].has(SHEVA):
             return True
@@ -208,7 +217,7 @@ def _read(word):
         closed_end = i == n - 2 and not us[-1].marks
         if closed_end and (maqaf or base.endswith("כל") and u.ch == "כ"):
             return True
-        if i + 1 < n - 1 and us[i + 1].has(SHEVA) and role[i + 1] == "cons" and not vocal_shva(i + 1):
+        if i + 1 < n and not silent_tail(i + 1) and us[i + 1].has(SHEVA) and role[i + 1] == "cons"                 and not vocal_shva(i + 1):
             return True
         return i + 1 < n and us[i + 1].has(HQAMATS)
 

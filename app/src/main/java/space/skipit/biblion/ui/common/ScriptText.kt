@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -43,15 +44,18 @@ private fun isHebrew(ch: Char) = ch in '֐'..'׿' || ch in 'יִ'..'ﭏ'
  * despartite doar de spatii raman o singura bucata, ca sa se citeasca impreuna de la dreapta la stanga.
  */
 fun scriptRuns(text: String): List<IntRange> {
+    // ◌ urmat de un semn ebraic („◌ַ”) e parte din bucata ebraica: semnul se deseneaza pe cerc
+    fun hebrewAt(k: Int) = isHebrew(text[k]) ||
+        (text[k] == '◌' && k + 1 < text.length && text[k + 1] in '֑'..'ׇ')
     val out = ArrayList<IntRange>()
     var i = 0
     while (i < text.length) {
-        if (!isHebrew(text[i])) { i++; continue }
+        if (!hebrewAt(i)) { i++; continue }
         val start = i
         var end = i
         var j = i
         while (j < text.length) {
-            if (isHebrew(text[j])) { end = j; j++ }
+            if (hebrewAt(j)) { end = j; j++ }
             else if (text[j] == ' ') j++
             else break
         }
@@ -68,6 +72,8 @@ fun AnnotatedString.withScript(hebrewFont: FontFamily): AnnotatedString {
     return buildAnnotatedString {
         append(this@withScript)
         for (r in runs) addStyle(SpanStyle(fontFamily = hebrewFont), r.first, r.last + 1)
+        // textul e romanesc: de la stanga la dreapta chiar daca incepe cu ebraica (bucata ebraica ramane RTL)
+        addStyle(ParagraphStyle(textDirection = TextDirection.Ltr), 0, length)
     }
 }
 

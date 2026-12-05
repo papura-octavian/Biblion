@@ -72,6 +72,23 @@ class TestPronounce(unittest.TestCase):
         self.assertEqual(pron_breakdown("שָׁלוֹם"), "שָׁ = șa, לוֹ = lo, ם = m")
 
 
+class TestReviewFixes(unittest.TestCase):
+    # gasite la revizia finala: silaba singura cu șva, iod urmat de șuruq, șva final inaintea unui א mut
+    def test_lone_letter_shva_is_vocal(self):
+        from hebrew import pronounce_word
+        self.assertEqual(pronounce_word("בְּ"), "be")
+        self.assertEqual(pronounce_word("מְ"), "me")
+
+    def test_yod_before_shuruq(self):
+        from hebrew import pronounce_word, graphemes
+        self.assertEqual(pronounce_word("הָיוּ"), "haiu")
+        self.assertIn("וּ", graphemes("הָיוּ"))
+
+    def test_shva_before_mute_alef_is_final(self):
+        from hebrew import pronounce_word
+        self.assertEqual(pronounce_word("שָׁוְא"), "șav")
+
+
 class TestLetters(unittest.TestCase):
     def test_letters_table(self):
         from hebrew import LETTERS, LETTER_AUDIO, LETTER_SPOKEN

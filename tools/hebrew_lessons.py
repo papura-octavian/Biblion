@@ -418,8 +418,13 @@ class HebrewCourse:
                             "opts": [lem] + opts, "greekOpts": True, "ans": 0, "form": lem, "lemma": k,
                             "why": f"Ai auzit „{p}”, adică {lem}: {pron_breakdown(lem, ' · ')}.", "fb": fb})
             if typing:
+                # numele divin: in text apare si fara holam (יְהוָה); vocea spune „Adonai”, ca אֲדֹנָי,
+                # deci „Ascultă și scrie” ar avea doua raspunsuri corecte si se sare
+                name = strip_points(lem) == "יהוה"
+                alts = [x for x in ("יְהוָה", "יְהֹוָה") if x != lem] if name else []
                 out.append({"k": "type", "t": "type", "q": f"Scrie în ebraică: „{gloss}”", "sub": "", "ans": lem,
-                            "alts": [], "why": f"Se scrie {lem} (se citește „{p}”). Înseamnă „{gloss}”.", "fb": fb})
+                            "alts": alts, "why": f"Se scrie {lem} (se citește „{p}”). Înseamnă „{gloss}”.", "fb": fb})
+            if typing and strip_points(lem) != "יהוה":
                 out.append({"k": "listen", "t": "type", "q": "Ascultă și scrie în ebraică", "audio": aud, "ans": lem,
                             "alts": [], "why": f"Ai auzit „{p}”, care se scrie {lem}.", "fb": fb})
             pairs.append({"l": lem, "r": gloss})

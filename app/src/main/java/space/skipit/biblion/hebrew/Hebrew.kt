@@ -72,11 +72,14 @@ object Hebrew {
         val sb = StringBuilder(text)
         for (i in sb.indices) {
             val k = PLAIN.indexOf(sb[i])
-            if (k < 0) continue
+            val f = FINALS.indexOf(sb[i])
+            if (k < 0 && f < 0) continue
             // sfarsitul cuvantului: dupa litera (si semnele ei) nu mai urmeaza alta litera
             var j = i + 1
             while (j < sb.length && isPoint(sb[j])) j++
-            if (j >= sb.length || !isLetter(sb[j])) sb.setCharAt(i, FINALS[k])
+            val end = j >= sb.length || !isLetter(sb[j])
+            if (k >= 0 && end) sb.setCharAt(i, FINALS[k])
+            if (f >= 0 && !end) sb.setCharAt(i, PLAIN[f]) // ex. dupa „spațiu” si ⌫ s-a scris mai departe
         }
         return sb.toString()
     }

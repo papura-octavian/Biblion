@@ -29,4 +29,7 @@ class HebrewTypingTest {
     @Test fun strictShinDotCounts() = assertFalse(Hebrew.matches("שָׂלוֹם", "שָׁלוֹם", true))
 
     @Test fun maqafIsASpace() = assertEquals("את יהוה", Hebrew.consonants("אֶת־יְהוָה"))
+
+    /** Dupa „spațiu” si ⌫, o litera finala ajunsa in mijlocul cuvantului redevine obisnuita. */
+    @Test fun finalInsideWordBecomesPlain() = assertEquals("מלכים", Hebrew.withFinals("מלךים"))
 }
