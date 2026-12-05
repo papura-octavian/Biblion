@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -114,19 +113,19 @@ fun SettingsScreen(
         }
     }
     pendingImport?.let { uri ->
-        AlertDialog(
+        space.skipit.biblion.ui.common.AppDialog(
             onDismissRequest = { pendingImport = null },
             title = { Text("Încarci progresul din fișier?") },
-            text = { space.skipit.biblion.ui.common.HideSystemBarsInDialog(); Text("Progresul de acum de pe telefon (lecții, XP, recapitulare, setări) va fi înlocuit cu cel din fișier.") },
+            text = { Text("Progresul de acum de pe telefon (lecții, XP, recapitulare, setări) va fi înlocuit cu cel din fișier.") },
             confirmButton = { TextButton(onClick = { pendingImport = null; onImport(uri) }) { Text("Încarcă") } },
             dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Renunță") } },
         )
     }
     if (confirmReset) {
-        AlertDialog(
+        space.skipit.biblion.ui.common.AppDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Ștergi progresul la ${s.language.label.lowercase()}?") },
-            text = { space.skipit.biblion.ui.common.HideSystemBarsInDialog(); Text("Lecțiile terminate, XP-ul, seria de zile și cuvintele din recapitulare se șterg definitiv. Vei alege din nou nivelul.") },
+            text = { Text("Lecțiile terminate, XP-ul, seria de zile și cuvintele din recapitulare se șterg definitiv. Vei alege din nou nivelul.") },
             confirmButton = { TextButton(onClick = { confirmReset = false; onReset() }) { Text("Șterge") } },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Renunță") } },
         )

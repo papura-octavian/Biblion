@@ -103,6 +103,8 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             BiblionTheme(settings?.theme ?: 0, settings?.textScale ?: 1f) {
+            // dialogurile si panourile de jos se deseneaza deasupra, in aceeasi fereastra (ecranul ramane complet)
+            space.skipit.biblion.ui.common.OverlayRoot {
                 val s = settings
                 val scope = rememberCoroutineScope()
                 when {
@@ -142,6 +144,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
             }
         }
     }

@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,7 +20,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import space.skipit.biblion.ui.common.HideSystemBarsInDialog
 import java.io.File
 
 /** Ce arata dialogul de actualizare. */
@@ -80,11 +78,10 @@ fun UpdatePrompt(state: UpdateState) {
     val ctx = LocalContext.current
     when (val s = state.step) {
         UpdateStep.Hidden -> Unit
-        is UpdateStep.Available -> AlertDialog(
+        is UpdateStep.Available -> space.skipit.biblion.ui.common.AppDialog(
             onDismissRequest = state::dismiss,
             title = { Text("Versiune nouă: ${s.release.version}") },
             text = {
-                HideSystemBarsInDialog()
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Ai versiunea ${Updater.installedVersion(ctx)}. Progresul se păstrează după actualizare.")
                     if (s.release.notes.isNotEmpty()) {
@@ -96,11 +93,10 @@ fun UpdatePrompt(state: UpdateState) {
             confirmButton = { TextButton(onClick = { state.download(s.release) }) { Text("Actualizează") } },
             dismissButton = { TextButton(onClick = state::dismiss) { Text("Mai târziu") } },
         )
-        is UpdateStep.Downloading -> AlertDialog(
+        is UpdateStep.Downloading -> space.skipit.biblion.ui.common.AppDialog(
             onDismissRequest = {},
             title = { Text("Se descarcă ${s.release.version}…") },
             text = {
-                HideSystemBarsInDialog()
                 if (s.progress < 0f) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
             },
@@ -113,21 +109,20 @@ fun UpdatePrompt(state: UpdateState) {
                 if (Updater.canInstall(ctx)) state.installOrAsk(s.apk)
                 onPauseOrDispose {}
             }
-            AlertDialog(
+            space.skipit.biblion.ui.common.AppDialog(
                 onDismissRequest = state::dismiss,
                 title = { Text("Mai e un pas") },
                 text = {
-                    HideSystemBarsInDialog()
                     Text("Android cere o singură dată voie ca Biblion să-și instaleze actualizările. Activează „Permite din această sursă”, apoi revino aici.")
                 },
                 confirmButton = { TextButton(onClick = { Updater.openInstallPermission(ctx) }) { Text("Deschide setările") } },
                 dismissButton = { TextButton(onClick = state::dismiss) { Text("Renunță") } },
             )
         }
-        is UpdateStep.Failed -> AlertDialog(
+        is UpdateStep.Failed -> space.skipit.biblion.ui.common.AppDialog(
             onDismissRequest = state::dismiss,
             title = { Text("Descărcarea nu a reușit") },
-            text = { HideSystemBarsInDialog(); Text("${s.message}. Verifică internetul și încearcă din nou.") },
+            text = { Text("${s.message}. Verifică internetul și încearcă din nou.") },
             confirmButton = { TextButton(onClick = { state.download(s.release) }) { Text("Încearcă din nou") } },
             dismissButton = { TextButton(onClick = state::dismiss) { Text("Închide") } },
         )
