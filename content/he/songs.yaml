@@ -1,0 +1,71 @@
+# Cantarile din Scriptura (le alege autorul, manual).
+# lyrics: versurile cantate, fara vocale, pe sectiuni ([Refren x2], [Strofa 1]...), cum le-a dat autorul.
+# La build, fiecare cuvant cantat se potriveste cu un cuvant din pasaj (WLC, cu vocale); ה׳ = יהוה.
+# Un cuvant care nu e in pasaj opreste build-ul: nimic nu se inventeaza.
+# youtube: doar linkul oficial al artistului, fara parametrii de urmarire; fara link, cantarea nu are buton.
+
+- id: ps117
+  title: Lăudați pe Domnul
+  artist: Barry și Batya Segal („Hallelu Et Adonai”)
+  passage: ps 117:1-2
+  youtube: https://music.youtube.com/watch?v=k24o2WnJhtw
+  lyrics: |
+    [Strofa 1 x2]
+    הללו את ה׳ כל גוים,
+    שבחוהו כל האמים!
+
+    [Strofa 2 x2]
+    כי גבר עלינו חסדו,
+    ואמת ה׳ לעולם!
+
+    [Refren]
+    הללו, הללו, הללו, הללויה!
+    הללו, הללו, הללו, הללויה!
+
+- id: zp3
+  title: Strigă de bucurie, fiica Sionului
+  artist: Barry și Batya Segal („Rejoice, Daughter of Zion”)
+  passage: zp 3:14-17
+  youtube: https://music.youtube.com/watch?v=N4Ygp9B6B7Q
+  lyrics: |
+    [Refren x2]
+    רוני, רוני בת ציון,
+    הריעו ישראל!
+    שמחי ועלזי בכל לב,
+    בת ירושלים!
+
+    [Strofa 1]
+    הסיר ה׳ משפטיך,
+    פינה אויבך;
+    מלך ישראל ה׳ בקרבך,
+    אל תיראי!
+
+    [Refren x2]
+    רוני, רוני בת ציון,
+    הריעו ישראל!
+    שמחי ועלזי בכל לב,
+    בת ירושלים!
+
+    [Strofa 2]
+    ביום ההוא יאמר
+    לירושלים:
+    אל תיראי ציון,
+    אל ירפו ידיך!
+
+    [Refren x2]
+    רוני, רוני בת ציון,
+    הריעו ישראל!
+    שמחי ועלזי בכל לב,
+    בת ירושלים!
+
+    [Strofa 3]
+    ה׳ אלוהיך בקרבך,
+    גיבור יושיע;
+    ישיש עליך בשמחה,
+    יגיל עליך ברינה!
+
+    [Refren]
+    רוני, רוני בת ציון,
+    הריעו ישראל!
+    שמחי ועלזי בכל לב,
+    בת ירושלים!

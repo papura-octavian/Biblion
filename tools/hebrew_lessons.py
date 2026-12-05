@@ -221,6 +221,11 @@ class HebrewCourse:
             ex += self.vocab_exercises(lid, vocab, learned, bool(u.get("typing")))
         if l.get("text"):
             ex += self.text_exercises(lid, str(l["text"]), learned)
+        if l.get("song"):
+            th, sx, keys = self.song_exercises(lid, l["song"], learned)
+            theory += th
+            ex += sx
+            vocab += keys
         for item in l.get("exercises") or []:
             ex.append(self.explicit(lid, item, learned))
         if not ex:
@@ -465,6 +470,51 @@ class HebrewCourse:
                     "why": "Cuvânt cu cuvânt: " + "; ".join(f"{f} = {self.mean_of(f, k, p)}" for f, k, p in words) + ".",
                     "fb": {"gr": text, "pron": pronounce(text), "mean": ro, "audio": aud}})
         return out
+
+    # ------------------------------------------------------------ cantarile
+    def song_exercises(self, lid, song, learned):
+        """„Învață versurile”: cuvintele cantarii (cu sens), citirea si ascultarea lor, apoi fiecare rand."""
+        words, seen = [], set()
+        for sec in song["sections"]:
+            for ln in sec["lines"]:
+                for w in ln["words"]:
+                    if w["gr"] not in seen:
+                        seen.add(w["gr"])
+                        words.append(w)
+        rows = [f"| {w['gr']} | {pronounce_word(w['gr'])} | {self.mean_of(w['gr'], w['k'], w['p'])} |" for w in words]
+        theory = [{"title": "Cuvintele cântării",
+                   "body": "Fiecare cuvânt din cântare, în ordinea în care se cântă.\n\n"
+                           "| cuvânt | se citește | înseamnă |\n" + "\n".join(rows)}]
+        known = {k for k, _ in self.vocab_order}
+        keys = []
+        for w in words:
+            k = w["k"]
+            if k and k not in known and k not in keys and k in self.lex and self.lex[k][1]:
+                keys.append(k)
+        ex = self.vocab_exercises(lid, keys, learned, False) if keys else []
+        for w in words:
+            for e in (self.read_ex(lid, w["gr"], w["k"], w["p"], learned),
+                      self.hear_ex(lid, w["gr"], w["k"], w["p"], learned)):
+                if e:
+                    ex.append(e)
+        lines, done = [ln for sec in song["sections"] for ln in sec["lines"]], set()
+        pool = [w["gr"] for w in words]
+        for ln in lines:
+            if ln["text"] in done:
+                continue
+            done.add(ln["text"])
+            tokens = [w["gr"] for w in ln["words"]]
+            tts = " ".join(stress_like(w["gr"], self.stress.get(w["k"], "")) for w in ln["words"]) + "."
+            aud = self.add_audio(ln["audio"], ln["text"], spoken(tts))
+            extra = [g for g in pool if g not in tokens]
+            self.rng(lid, "song", ln["text"]).shuffle(extra)
+            ex.append({"k": "listen_build", "t": "bank", "dir": "ro_gr", "ref": song["ref"], "audio": aud,
+                       "q": "Ce auzi? Construiește rândul", "gr": "", "tokens": tokens + extra[:2],
+                       "greekTokens": True, "answers": [tokens],
+                       "why": "Cuvânt cu cuvânt: " + "; ".join(
+                           f"{w['gr']} = {self.mean_of(w['gr'], w['k'], w['p'])}" for w in ln["words"]) + ".",
+                       "fb": {"gr": ln["text"], "pron": ln["pron"], "mean": "", "audio": aud}})
+        return theory, ex, keys
 
     # ------------------------------------------------------------ exercitii scrise de mana
     def explicit(self, lid, item, learned):

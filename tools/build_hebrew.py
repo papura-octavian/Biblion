@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yaml  # noqa: E402
 
 import hebrew_morph as HM  # noqa: E402
+from hebrew_songs import load_songs, song_unit  # noqa: E402
 from content_schema import create  # noqa: E402
 from hebrew import clean_lemma, is_point, pronounce_word, ro_translit  # noqa: E402
 from hebrew_lessons import HebrewCourse, form_audio  # noqa: E402
@@ -54,7 +55,11 @@ def _units(units_dir):
     return out
 
 
-def build(out, units_dir=None, audio_list=None):
+SONG_TABLE = ("CREATE TABLE song(id TEXT PRIMARY KEY, ord INTEGER, title TEXT, artist TEXT, ref TEXT, "
+              "youtube TEXT, lesson TEXT, first TEXT, json TEXT)")
+
+
+def build(out, units_dir=None, audio_list=None, songs=None):
     """Scrie baza in `out`; intoarce (conexiunea deschisa, lista de erori).
 
     Lectiile vin din `units_dir` (implicit content/he/units); lista audio se scrie in `audio_list`, daca e dat."""
@@ -113,7 +118,16 @@ def build(out, units_dir=None, audio_list=None):
             errors.append(f"versetul zilei: referința „{ref}” nu există")
     # lectiile
     stress = {k: e[0].split(",")[0].strip() for k, e in lexicon.items() if e and e[0]}
-    course = HebrewCourse(db, _units(units_dir or os.path.join(CONTENT, "units")), stress=stress)
+    units_in = _units(units_dir or os.path.join(CONTENT, "units"))
+    db.execute(SONG_TABLE)
+    song_list = []
+    if units_dir is None if songs is None else songs:  # cantarile cer tot blocul de citire
+        try:
+            song_list = load_songs(db)
+            units_in.append(song_unit(song_list))
+        except ValueError as e:
+            errors.append(f"cântări: {e}")
+    course = HebrewCourse(db, units_in, stress=stress)
     units, lesson_errors, warnings = course.compile()
     errors += lesson_errors
 
@@ -129,6 +143,17 @@ def build(out, units_dir=None, audio_list=None):
             db.execute("INSERT INTO lesson VALUES(?,?,?,?,?,?,?,?)",
                        (les["id"], u["id"], les["ord"], g, les["title"], les["base_level"], les["rounds"],
                         json.dumps(les, ensure_ascii=False)))
+    # cantarile: fisierele audio ale randurilor doar daca exista; lectia „Învață versurile” = hsNN
+    for n, s in enumerate(song_list):
+        for sec in s["sections"]:
+            for ln in sec["lines"]:
+                ln["audio"] = aud(ln["audio"])
+                for w in ln["words"]:
+                    w.pop("k", None)
+                    w.pop("p", None)
+        db.execute("INSERT INTO song VALUES(?,?,?,?,?,?,?,?,?)",
+                   (s["id"], n + 1, s["title"], s["artist"], s["ref"], s["youtube"], f"hs{n + 1:02d}", s["first"],
+                    json.dumps({"sections": s["sections"]}, ensure_ascii=False)))
     for i, (k, lid) in enumerate(course.vocab_order):
         db.execute("INSERT OR IGNORE INTO vocab VALUES(?,?,?)", (k, lid, i))
     for f in sorted(course.forms):
