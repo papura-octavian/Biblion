@@ -1,0 +1,84 @@
+# Vocalele (niqqud) si semnele care schimba citirea.
+id: h02
+title: Vocalele
+subtitle: Punctele și liniuțele care dau sunetul
+tag: Citirea
+base_level: 1
+typing: false
+rounds: 3
+per_round: 12
+lessons:
+  - id: h02l01
+    title: i și e
+    theory:
+      - title: Vocalele i și e
+        body: |
+          Un punct sub literă se citește **i** (hiriq). Trei puncte (segol) și două puncte alăturate (țere) se citesc **e**.
+
+          Un י după aceste vocale nu se citește ca o literă nouă: דִּי = di. După țere se aude ușor: אֵין = ein.
+    vowels: [hiriq, țere, segol]
+    practice: 10
+  - id: h02l02
+    title: o și u
+    theory:
+      - title: Vocalele o și u
+        body: |
+          Un punct sus, la stânga literei (holam), se citește **o**. Deseori stă pe un ו: וֹ = **o**.
+
+          Trei puncte oblice (qubuț) se citesc **u**. ו cu punct în mijloc, וּ, se citește tot **u**.
+
+          Așa, ו nu se mai citește v: שָׁלוֹם = șalom, הוּא = hu.
+    vowels: [holam, holam male, qubuț, șuruq]
+    practice: 10
+  - id: h02l03
+    title: Recapitulare
+    theory:
+      - title: Toate vocalele lungi
+        body: |
+          a, e, i, o, u: fiecare are semnul ei. Citește întâi consoana, apoi vocala de sub ea.
+    practice: 12
+  - id: h02l04
+    title: Vocalele scurte
+    theory:
+      - title: Hataf
+        body: |
+          Unele vocale se scriu cu două puncte verticale lângă ele (hataf). Se citesc la fel, doar mai scurt: אֲ = a, אֱ = e, אֳ = o.
+
+          Le vei vedea mai ales sub א, ה, ח, ע: אֱלֹהִים = elohim.
+    vowels: [hataf patah, hataf segol, hataf qamaț]
+    practice: 10
+  - id: h02l05
+    title: Șva
+    theory:
+      - title: Două puncte verticale
+        body: |
+          Două puncte verticale sub literă se numesc **șva**. Uneori se citește un **e** scurt, alteori nu se citește deloc.
+
+          Se citește **e**:
+          - la începutul cuvântului: בְּ = be;
+          - când două șva stau unul după altul, la al doilea.
+
+          Nu se citește la sfârșitul cuvântului și, de regulă, în mijloc: מֶלֶךְ = meleh, מִשְׁפָּט = mișpat.
+    vowels: [șva]
+    practice: 12
+  - id: h02l06
+    title: Trei reguli mici
+    theory:
+      - title: Qamaț citit o
+        body: |
+          Qamaț se citește **o** când silaba se închide repede, înaintea unui șva care nu se citește: חָכְמָה = hohma.
+      - title: Patah înainte
+        body: |
+          Patah sub ח, ע sau הּ de la sfârșit se citește **înaintea** literei: רוּחַ = ruah.
+      - title: ה care se aude
+        body: |
+          ה de la sfârșit nu se aude, dar cu un punct în ea (הּ) se aude: לָהּ = lah.
+    vowels: [qamaț qatan, patah furtiv, mappiq]
+    practice: 9
+  - id: h02l07
+    title: Recapitulare
+    theory:
+      - title: Poți citi tot
+        body: |
+          Acum știi literele și semnele. Cu ele poți citi orice cuvânt din Vechiul Testament.
+    practice: 14

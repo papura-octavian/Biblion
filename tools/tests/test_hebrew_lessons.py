@@ -69,6 +69,32 @@ class TestHebrewLessons(unittest.TestCase):
                 if e["k"] in ("read", "hear", "gr_ro", "ro_gr", "type", "listen"):
                     self.assertTrue(e["fb"]["mean"] and e["fb"]["pron"], e)
 
+    def test_no_ambiguous_practice_words(self):
+        # verbele la perfect au qamaț citit „a” (אָמְרוּ = amru), nu „o”; dagheșul de la inceput vine din maqaf
+        forms = {f for f, _ in self.course.candidates()}
+        self.assertNotIn("אָמְרוּ", forms)
+        self.assertNotIn("הָיְתָה", forms)
+        self.assertIn("חָכְמָה", forms)
+        self.assertNotIn("נָּא", forms)
+
+    def test_divine_name_never_misspelled(self):
+        # variantele gresite pentru יהוה sunt alte cuvinte, nu numele scris altfel
+        from hebrew import strip_points
+        u = _fixture()
+        u["lessons"].append({"id": "hxl03", "title": "Numele", "letters": ["י", "ה", "ו", "ד", "ר", "שׁ", "ת"],
+                             "vowels": ["șva", "holam", "hiriq", "țere", "segol", "yhwh", "dagheș"],
+                             "vocab": ["H3068"]})
+        units, errors, _ = HebrewCourse(self.db, [u]).compile()
+        self.assertEqual(errors, [])
+        ex = [e for l in units[0]["lessons"] for e in l["exercises"]
+              if e.get("greekOpts") and "יהוה" in strip_points(str(e["opts"][e["ans"]]))]
+        self.assertTrue(ex)
+        for e in ex:
+            for i, o in enumerate(e["opts"]):
+                if i != e["ans"]:
+                    near = sum(x != y for x, y in zip(strip_points(o), "יהוה")) + abs(len(strip_points(o)) - 4)
+                    self.assertGreater(near, 1, (e["k"], o))
+
     def test_untaught_word_is_error(self):
         u = _fixture()
         u["lessons"][1]["exercises"] = [{"read": "שָׁלוֹם"}]

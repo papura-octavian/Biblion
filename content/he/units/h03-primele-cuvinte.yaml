@@ -1,0 +1,39 @@
+# Primele cuvinte: cele din Geneza 1:1 si cateva foarte frecvente, fiecare cu sensul in romana.
+id: h03
+title: Primele cuvinte
+subtitle: Cuvintele din Geneza 1:1 și câteva foarte des întâlnite
+tag: Cuvinte
+base_level: 0
+typing: true
+rounds: 2
+per_round: 12
+lessons:
+  - id: h03l01
+    title: Cerurile și pământul
+    theory:
+      - title: Cuvinte noi
+        body: |
+          Cuvintele apar aici în forma din dicționar. Lângă fiecare ai sensul în română.
+
+          אֱלֹהִים are terminația de plural -im, dar când e vorba de Dumnezeul lui Israel înseamnă **Dumnezeu**, cu verbul la singular.
+      - title: Scrisul
+        body: |
+          De acum vei și scrie în ebraică. Tastatura are cele 22 de litere; formele de final se pun singure la sfârșitul cuvântului.
+
+          Vocalele nu sunt obligatorii: ajung literele. În Setări poți cere și vocalele.
+    vocab: [H0430, H8064, H0776, H0216]
+  - id: h03l02
+    title: Numele Domnului
+    theory:
+      - title: יְהוָה
+        body: |
+          Numele lui Dumnezeu, scris cu patru litere (יהוה), nu se pronunță: se citește **Adonai**, „Domnul”, ca în tradiția evreiască și în cântări. În Biblia românească apare ca **Domnul**.
+    vowels: [yhwh]
+    vocab: [H3068, H1697, H3117, H8034]
+  - id: h03l03
+    title: Început și creație
+    theory:
+      - title: Cuvinte noi
+        body: |
+          בָּרָא înseamnă „a crea”. În Vechiul Testament, cu acest sens, subiectul e mereu Dumnezeu.
+    vocab: [H1254a, H7225, H0001, H1121a]

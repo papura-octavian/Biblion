@@ -72,6 +72,25 @@ def _has_vowel(word):
     return any(is_point(ch) for ch in word)
 
 
+def _name_like(word):
+    """Cuvantul e numele lui Dumnezeu (יהוה) sau difera de el printr-o singura litera."""
+    b = strip_points(word)
+    return len(b) == 4 and sum(x != y for x, y in zip(b, "יהוה")) <= 1
+
+
+def _unambiguous(f, morph):
+    """Formele pe care pronuntia din vocale le citeste sigur corect.
+
+    La verbe, qamaț inaintea unui șva mut e „a” (אָמְרוּ = amru), nu „o” ca la substantive (חָכְמָה = hohma);
+    fara meteg nu le putem deosebi, deci verbele cu aceasta regula nu intra la exersare. Un dagheș in prima
+    litera (alta decat בגדכפת) vine de la maqaf-ul dinainte (־נָּא) si nu are loc intr-un cuvant singur."""
+    segs = [g for g in morph[1:].split("/") if g and not g.startswith("S")]
+    if segs and segs[-1].startswith("V") and QAMATS_O in graphemes(f):
+        return False
+    head = f[:next((i for i in range(1, len(f)) if is_letter(f[i])), len(f))]
+    return not (DAGESH in head and head[0] not in "בגדכפת")
+
+
 class HebrewCourse:
     TEST_SIZE = 15
     TEST_PASS = 0.8
@@ -114,12 +133,12 @@ class HebrewCourse:
                     if pre or "/S" in morph or "Np" in morph or morph.startswith("A"):
                         continue
                     cnt[f] += 1
-                    info.setdefault(f, key)
+                    info.setdefault(f, (key, morph))
             out = []
             for f, _ in cnt.most_common():
-                key = info[f]
+                key, morph = info[f]
                 lem = self.lex.get(key)
-                if lem and lem[1] and 2 <= len(strip_points(f)) <= 6 and _has_vowel(f):
+                if lem and lem[1] and 2 <= len(strip_points(f)) <= 6 and _has_vowel(f) and _unambiguous(f, morph):
                     out.append((f, key))
             self._cands = out
         return self._cands
@@ -323,9 +342,15 @@ class HebrewCourse:
                 "opts": [p] + traps, "ans": 0, "why": f"{f} se citește „{p}”: {pron_breakdown(f, ' · ')}.",
                 "fb": self.fb(f, key, pre)}
 
+    def traps(self, f, r, audible, learned, n):
+        """Variante gresite scrise doar cu ce s-a invatat. Numele lui Dumnezeu nu se strica: acolo nu sunt."""
+        if _name_like(f):
+            return []
+        return [t for t in spelling_traps(f, r, audible, 20) if graphemes(t) <= learned][:n]
+
     def hear_opts(self, lid, f, learned):
         r = self.rng(lid, "hear", f)
-        opts = [t for t in spelling_traps(f, r, True, 20) if graphemes(t) <= learned][:3]
+        opts = self.traps(f, r, True, learned, 3)
         sounds = {pronounce_word(f)} | {pronounce_word(t) for t in opts}
         if len(opts) < 3:
             # completeaza cu alte cuvinte reale, scrise doar cu ce s-a invatat
@@ -334,7 +359,7 @@ class HebrewCourse:
             r.shuffle(more)
             for c in more:
                 pc = pronounce_word(c)
-                if len(opts) < 3 and pc not in sounds:
+                if len(opts) < 3 and pc not in sounds and not (_name_like(f) and _name_like(c)):
                     sounds.add(pc)
                     opts.append(c)
                     self.word_audio(c)
@@ -375,13 +400,14 @@ class HebrewCourse:
                         "opts": [gloss] + glosses[:3], "ans": 0, "lemma": k,
                         "why": f"{lem} (se citește „{p}”) înseamnă „{gloss}”. Apare de {freq} ori în Vechiul Testament.",
                         "fb": fb})
-            traps = [t for t in spelling_traps(lem, self.rng(lid, "ro_gr", k), False, 20)
-                     if graphemes(t) <= learned][:2]
+            traps = self.traps(lem, self.rng(lid, "ro_gr", k), False, learned, 2)
             others = [self.lex[k2][0] for k2 in known if k2 != k and self.lex[k2][0] != lem]
             r.shuffle(others)
-            out.append({"k": "ro_gr", "t": "mc", "q": f"Cum se spune în ebraică „{gloss}”?",
-                        "opts": [lem] + traps + others[:3 - len(traps)], "greekOpts": True, "ans": 0, "lemma": k,
-                        "why": f"„{gloss}” = {lem} (se citește „{p}”).", "fb": fb})
+            opts = [lem] + traps + others[:3 - len(traps)]
+            if len(opts) >= 2:
+                out.append({"k": "ro_gr", "t": "mc", "q": f"Cum se spune în ebraică „{gloss}”?",
+                            "opts": opts, "greekOpts": True, "ans": 0, "lemma": k,
+                            "why": f"„{gloss}” = {lem} (se citește „{p}”).", "fb": fb})
             opts = self.hear_opts(lid, lem, learned)
             if opts:
                 out.append({"k": "hear", "t": "mc", "q": "Ascultă și alege cuvântul", "audio": aud,
