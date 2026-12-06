@@ -12,6 +12,13 @@ object Grade {
         return g.coerceIn(1.0, 10.0)
     }
 
+    /**
+     * Cel mai bun rezultat pastrat: maximul doar daca testul are acelasi numar de exercitii;
+     * daca testul s-a schimbat (actualizare), conteaza doar runda noua.
+     */
+    fun bestCorrect(oldCorrect: Int?, oldTotal: Int?, correct: Int, total: Int): Int =
+        if (oldCorrect != null && oldTotal == total) maxOf(oldCorrect, correct) else correct
+
     /** „8”, „8,5” */
     fun label(g: Double): String =
         if (g % 1.0 == 0.0) g.toInt().toString() else g.toString().replace('.', ',')

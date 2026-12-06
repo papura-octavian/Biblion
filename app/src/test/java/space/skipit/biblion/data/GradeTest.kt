@@ -22,6 +22,15 @@ class GradeTest {
     }
 
     @Test
+    fun bestCorrectKeepsMaxOnlyForSameTest() {
+        assertEquals(15, Grade.bestCorrect(oldCorrect = 15, oldTotal = 20, correct = 12, total = 20))
+        assertEquals(18, Grade.bestCorrect(oldCorrect = 15, oldTotal = 20, correct = 18, total = 20))
+        // testul s-a schimbat la o actualizare: nota veche nu se amesteca cu noul total
+        assertEquals(9, Grade.bestCorrect(oldCorrect = 20, oldTotal = 24, correct = 9, total = 16))
+        assertEquals(7, Grade.bestCorrect(oldCorrect = null, oldTotal = null, correct = 7, total = 16))
+    }
+
+    @Test
     fun labelUsesRomanianComma() {
         assertEquals("8", Grade.label(8.0))
         assertEquals("8,5", Grade.label(8.5))

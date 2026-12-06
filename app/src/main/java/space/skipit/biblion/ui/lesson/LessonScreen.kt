@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.aspectRatio
@@ -255,8 +256,11 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
 
 @Composable
 private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) -> Unit) {
+    // la test sunt mai multe randuri (partile testului): pe ecrane mici se poate derula, altfel ramane centrat
+    BoxWithConstraints(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .heightIn(min = maxHeight).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -315,6 +319,7 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
             Spacer(Modifier.height(8.dp))
         }
         OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Continuă") }
+    }
     }
 }
 

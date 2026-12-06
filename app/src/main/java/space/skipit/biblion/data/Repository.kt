@@ -53,7 +53,7 @@ class Repository(
             LessonProgress(
                 lessonId = lesson.id,
                 completed = nowCompleted || old?.completed == true,
-                bestCorrect = maxOf(correct, old?.bestCorrect ?: 0),
+                bestCorrect = Grade.bestCorrect(old?.bestCorrect, old?.total, correct, total),
                 total = total,
                 completedAt = System.currentTimeMillis(),
                 roundsDone = rounds,
