@@ -30,6 +30,8 @@ data class LessonState(
     val lastCorrect: Boolean = false,
     val firstTryCorrect: Int = 0,
     val answeredOnce: Set<Int> = emptySet(),
+    /** Raspunsul din prima la fiecare exercitiu (indicele lui): pentru partile testului. */
+    val firstResults: Map<Int, Boolean> = emptyMap(),
     val passed: Boolean = true,
     val strict: Boolean = false,
     /** Cheie care se schimba la fiecare exercitiu nou (reseteaza starea UI). */
@@ -182,6 +184,7 @@ class LessonViewModel(
             lastCorrect = correct,
             firstTryCorrect = s.firstTryCorrect + if (correct && first) 1 else 0,
             answeredOnce = s.answeredOnce + idx,
+            firstResults = if (first) s.firstResults + (idx to correct) else s.firstResults,
             queue = queue,
         )
     }

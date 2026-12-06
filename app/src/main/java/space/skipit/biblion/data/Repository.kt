@@ -9,7 +9,7 @@ import java.time.LocalDate
 
 fun today(): Long = LocalDate.now().toEpochDay()
 
-/** Rezultatul unei runde: la teste, daca a fost trecut. */
+/** Rezultatul unei runde (testele se considera facute oricare ar fi nota). */
 data class RoundResult(val passed: Boolean = true)
 
 /**
@@ -41,14 +41,14 @@ class Repository(
     /**
      * Termina o runda dintr-o lectie: salveaza scorul si (dupa prima runda) pune
      * cuvintele noi in repetitia spatiata. Lectia devine
-     * „terminata” cand s-au facut toate rundele. Un test final se considera trecut doar
-     * cu scorul minim (ex. 80%); altfel nu se marcheaza si poate fi reluat.
+     * „terminata” cand s-au facut toate rundele. Un test terminat conteaza ca facut
+     * oricare ar fi nota (nota doar arata cat stii; cea mai buna ramane in `bestCorrect`).
      */
     suspend fun completeRound(lesson: Lesson, correct: Int, total: Int): RoundResult {
         val old = user.progress().get(lesson.id)
-        val passed = !lesson.isTest || (total > 0 && correct.toDouble() / total >= lesson.pass)
-        val rounds = (old?.roundsDone ?: 0) + if (passed) 1 else 0
-        val nowCompleted = passed && rounds >= lesson.rounds
+        val passed = true
+        val rounds = (old?.roundsDone ?: 0) + 1
+        val nowCompleted = rounds >= lesson.rounds
         user.progress().upsert(
             LessonProgress(
                 lessonId = lesson.id,

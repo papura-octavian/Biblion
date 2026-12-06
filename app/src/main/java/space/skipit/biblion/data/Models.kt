@@ -129,7 +129,7 @@ data class Lesson(
     val reader: String?,
     val rounds: Int,
     val perRound: Int,
-    /** Test final de unitate: trecut doar cu scorul `pass` (ex. 0.8). */
+    /** Test final de unitate: la final arata nota (Grade); `pass` nu mai blocheaza nimic. */
     val isTest: Boolean = false,
     val pass: Double = 0.0,
 ) {
