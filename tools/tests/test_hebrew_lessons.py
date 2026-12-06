@@ -73,9 +73,21 @@ class TestHebrewLessons(unittest.TestCase):
         # verbele la perfect au qamaț citit „a” (אָמְרוּ = amru), nu „o”; dagheșul de la inceput vine din maqaf
         forms = {f for f, _ in self.course.candidates()}
         self.assertNotIn("אָמְרוּ", forms)
-        self.assertNotIn("הָיְתָה", forms)
+        # הָיְתָה e citit corect („haita”, vezi _QAMATS_A), deci poate intra la exersare
+        from hebrew import pronounce_word
+        self.assertEqual(pronounce_word("הָיְתָה"), "haita")
         self.assertIn("חָכְמָה", forms)
         self.assertNotIn("נָּא", forms)
+
+    def test_theory_reading_must_match_exercises(self):
+        # tabelul „ebraică | se citește” din teorie trebuie sa spuna aceeasi citire ca exercitiile
+        u = _fixture()
+        u["lessons"][0]["theory"] = [{"title": "Cuvânt cu cuvânt", "body":
+                                      "| ebraică | se citește | înseamnă |\n| בָּרָא | bara | a creat |\n"
+                                      "| אֱלֹהִים | elohimm | Dumnezeu |"}]
+        _, errors, _ = HebrewCourse(self.db, [u]).compile()
+        self.assertEqual(len([e for e in errors if "se citește" in e]), 1, errors)
+        self.assertIn("elohimm", [e for e in errors if "se citește" in e][0])
 
     def test_divine_name_never_misspelled(self):
         # variantele gresite pentru יהוה sunt alte cuvinte, nu numele scris altfel

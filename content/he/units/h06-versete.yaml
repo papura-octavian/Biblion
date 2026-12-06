@@ -1,0 +1,108 @@
+# Versete cunoscute din Vechiul Testament: Psalmul 23, binecuvantarea preotilor, Shema.
+id: h06
+title: Versete cunoscute
+subtitle: Psalmul 23:1, binecuvântarea preoțească, Șema Israel
+tag: Texte
+base_level: 0
+typing: true
+rounds: 2
+per_round: 12
+lessons:
+  - id: h06l01
+    title: Domnul este Păstorul meu
+    theory:
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | מִזְמוֹר | mizmor | psalm |
+          | לְדָוִד | ledavid | al lui David (לְ = pentru, al) |
+          | יְהוָה | Adonai | Domnul |
+          | רֹעִי | roi | păstorul meu |
+          | לֹא | lo | nu |
+          | אֶחְסָר | ehsar | voi duce lipsă |
+      - title: Ce observi
+        body: |
+          רֹעִי = „păstorul meu”: terminația ◌ִי înseamnă „meu”.
+
+          Numele lui Dumnezeu, יְהוָה, nu se rostește: în locul lui se citește Adonai, „Domnul”.
+
+          Propoziția „Domnul (este) păstorul meu” nu are verbul „a fi”: în ebraică lipsește des.
+    text: "ps 23:1"
+
+  - id: h06l02
+    title: Domnul să te binecuvânteze
+    theory:
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | יְבָרֶכְךָ | ievareheha | să te binecuvânteze |
+          | יְהוָה | Adonai | Domnul |
+          | וְיִשְׁמְרֶךָ | veișmereha | și să te păzească |
+      - title: Ce observi
+        body: |
+          Terminația ◌ךָ înseamnă „pe tine”: este lipită direct de verb.
+
+          Este binecuvântarea pe care preoții o rosteau peste popor (Numeri 6:24–26).
+    text: "nm 6:24"
+
+  - id: h06l03
+    title: Să-și lumineze fața
+    vowels: [kaf final cu dagheș]
+    theory:
+      - title: Un semn nou, ךּ
+        body: |
+          כ de la sfârșitul cuvântului se scrie ך. Uneori are și punct (dagheș) și o vocală sub el: ךָּ. Atunci se citește **k**, nu h: וִיחֻנֶּךָּ = vihuneka.
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | יָאֵר | iaer | să lumineze |
+          | יְהוָה | Adonai | Domnul |
+          | פָּנָיו | panav | fața Lui |
+          | אֵלֶיךָ | eleha | spre tine |
+          | וִיחֻנֶּךָּ | vihuneka | și să te miluiască |
+      - title: Ce observi
+        body: |
+          פָּנָיו = „fața Lui”: terminația ◌ָיו înseamnă „lui”. „Față” este în ebraică la plural, ca „cerurile” și „apele”.
+
+          אוֹר („lumină”) din Geneza și יָאֵר („să lumineze”) au aceeași rădăcină.
+    text: "nm 6:25"
+
+  - id: h06l04
+    title: Să-ți dea pace
+    theory:
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | יִשָּׂא | isa | să ridice |
+          | יְהוָה | Adonai | Domnul |
+          | פָּנָיו | panav | fața Lui |
+          | אֵלֶיךָ | eleha | spre tine |
+          | וְיָשֵׂם | veiasem | și să pună |
+          | לְךָ | leha | ție |
+          | שָׁלוֹם | șalom | pace |
+      - title: Ce observi
+        body: |
+          שָׁלוֹם înseamnă mai mult decât „lipsa războiului”: este întregul, sănătatea, binele deplin.
+
+          לְךָ = „ție”: לְ („pentru”) + ◌ךָ („tu”).
+    text: "nm 6:26"
+
+  - id: h06l05
+    title: Ascultă, Israele
+    theory:
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | שְׁמַע | șema | ascultă |
+          | יִשְׂרָאֵל | israel | Israele |
+          | יְהוָה | Adonai | Domnul |
+          | אֱלֹהֵינוּ | eloheinu | Dumnezeul nostru |
+          | אֶחָד | ehad | unul |
+      - title: Ce observi
+        body: |
+          Este rugăciunea de bază a Israelului, numită după primul cuvânt: Șema.
+
+          אֱלֹהֵינוּ = „Dumnezeul nostru”: terminația ◌ֵינוּ înseamnă „nostru”.
+
+          Isus o citează când este întrebat care este cea mai mare poruncă (Marcu 12:29).
+    text: "dt 6:4"

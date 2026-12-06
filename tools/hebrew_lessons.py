@@ -21,7 +21,7 @@ from hebrew import (DAGESH, FURTIVE, LETTER_AUDIO, LETTER_SPOKEN, LETTERS, MAPPI
 
 # regulile care se predau ca „semne” (graphemes() le intoarce ca atare)
 RULES = {"dagheș": DAGESH, "qamaț qatan": QAMATS_O, "patah furtiv": FURTIVE, "mappiq": MAPPIQ,
-         "yhwh": "יהוה", "holam male": "וֹ"}
+         "yhwh": "יהוה", "holam male": "וֹ", "kaf final cu dagheș": "ךּ"}
 _VOWEL_BY_NAME = {name: sign for sign, name, _ in VOWELS}
 _VOWEL_INFO = {sign: (name, sound) for sign, name, sound in VOWELS}
 _LETTER = {e[0]: e for e in LETTERS}
@@ -594,6 +594,25 @@ class HebrewCourse:
                 if len(strip_points(w)) >= 2 and graphemes(w) - learned:
                     self.errors.append(f"{les['id']} teorie „{card['title']}”: „{w}” are semne nepredate încă: "
                                        + ", ".join(sorted(graphemes(w) - learned)))
+            self.check_table_readings(les["id"], card)
+
+    def check_table_readings(self, lid, card):
+        """Tabelele „ebraică | se citește” spun aceeasi citire ca exercitiile (altfel lectia preda una si noteaza alta)."""
+        lines = [ln.strip() for ln in card["body"].splitlines()]
+        in_table = False
+        for ln in lines:
+            cells = [c.strip() for c in ln.strip("|").split("|")] if ln.startswith("|") else []
+            if len(cells) >= 2 and cells[0] == "ebraică" and cells[1] == "se citește":
+                in_table = True
+                continue
+            if not cells:
+                in_table = False
+                continue
+            if in_table and any(is_letter(ch) for ch in cells[0]):
+                want = pronounce(clean(cells[0]))
+                if cells[1].lower() != want.lower():
+                    self.errors.append(f"{lid} teorie „{card['title']}”: „{cells[0]}” se citește „{want}” "
+                                       f"în exerciții, nu „{cells[1]}”")
 
     # ------------------------------------------------------------ test final
     def unit_test(self, u, lessons):
