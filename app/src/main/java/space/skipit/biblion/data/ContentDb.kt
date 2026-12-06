@@ -114,6 +114,13 @@ class ContentDb(context: Context, asset: String) {
         return DailyVerse(book, ch, verse)
     }
 
+    /** Ghidul de gramatica (cazurile, timpurile...), in ordine; lipseste in bazele vechi. */
+    fun guide(): List<GuideArticle> {
+        val has = query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'guide'") { true }.isNotEmpty()
+        if (!has) return emptyList()
+        return query("SELECT id, title, json FROM guide ORDER BY ord") { GuideArticle.fromRow(it.getString(0), it.getString(1), it.getString(2)) }
+    }
+
     /** Cantarile din Scriptura (doar baza ebraica are tabelul `song`; in greaca lista e goala). */
     fun songs(): List<Song> {
         val has = query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'song'") { true }.isNotEmpty()

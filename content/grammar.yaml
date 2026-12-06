@@ -1,0 +1,292 @@
+# Ghidul de gramatică greacă (ecranul Gramatică, sus): explicații scurte, cu tabele.
+# Fiecare cuvânt grecesc trebuie să apară în NT sau ca lemă; formele de paradigmă care nu apar se trec la `allow:`.
+# Terminațiile se scriu cu „-” în față (-ους) și nu se verifică.
+
+- id: cazuri
+  title: Cazurile
+  cards:
+    - title: Ce e un caz
+      body: |
+        În română, același cuvânt își schimbă forma după rolul lui: „**casa** e mare”, „ușa **casei**”, „**casei** îi trebuie un acoperiș”, „văd **casa**”. Formele acestea se numesc **cazuri**.
+
+        Greaca are aceleași cinci cazuri ca româna: **nominativ, genitiv, dativ, acuzativ, vocativ**. Diferența: în greacă terminațiile sunt mai clare, iar ordinea cuvintelor e liberă. Rolul îl arată **terminația**, nu locul în propoziție:
+
+        | greacă | înseamnă |
+        | ὁ ἄνθρωπος βλέπει τὸν λόγον | omul vede cuvântul |
+        | τὸν λόγον βλέπει ὁ ἄνθρωπος | (tot) omul vede cuvântul |
+
+        > ἄνθρωπος are terminația nominativului (cine vede?), λόγον pe a acuzativului (ce vede?), oriunde ar sta.
+    - title: Nominativul (cine? ce?)
+      body: |
+        **Subiectul**: cel care face acțiunea. Și numele de după „a fi” (numele predicativ).
+
+        - ὁ θεὸς ἀγάπη ἐστίν: „Dumnezeu este dragoste” (1 Ioan 4:8). Și θεὸς, și ἀγάπη sunt la nominativ.
+        - În dicționar, substantivele se scriu la nominativ: λόγος, ἀρχή.
+    - title: Genitivul (al cui? de unde?)
+      body: |
+        Arată **al cui** e ceva, din ce e făcut sau de unde vine. În română: „al, a, ai, ale” sau „lui”.
+
+        - ὁ λόγος τοῦ θεοῦ: „cuvântul **lui Dumnezeu**”.
+        - După unele prepoziții: ἐκ „din”, ἀπό „de la”, διά „prin”: ἐκ τοῦ οὐρανοῦ „din cer”.
+    - title: Dativul (cui? cu ce? în ce?)
+      body: |
+        Arată **cui** i se dă sau i se spune ceva, **cu ce** se face ceva și, după ἐν, **unde / când**.
+
+        - λέγει αὐτῷ: „**îi** spune” (cui? lui).
+        - ἐν ἀρχῇ: „**la** început” (Ioan 1:1).
+
+        > Româna are și ea dativ: „îi dau **omului**”, „**cui** îi spui?”.
+    - title: Acuzativul (pe cine? ce?)
+      body: |
+        **Complementul direct**: ce sau pe cine privește acțiunea. Și după prepoziții de mișcare: εἰς „în, spre”, πρός „către”.
+
+        - ἠγάπησεν ὁ θεὸς τὸν κόσμον: „Dumnezeu a iubit **lumea**” (Ioan 3:16).
+        - εἰς τὸν κόσμον: „**în** lume”.
+    - title: Vocativul (când chemi pe cineva)
+      body: |
+        Forma cu care te adresezi cuiva, ca în română „Doamne!”, „Ioane!”: κύριε „Doamne!”, πάτερ „Tată!”. Adesea e la fel ca nominativul.
+    - title: Pe scurt
+      body: |
+        | caz | întrebarea | rolul | exemplu |
+        | nominativ | cine? ce? | subiectul | ὁ λόγος |
+        | genitiv | al cui? | posesia, „de” | τοῦ λόγου |
+        | dativ | cui? cu ce? | complementul indirect | τῷ λόγῳ |
+        | acuzativ | pe cine? ce? | complementul direct | τὸν λόγον |
+        | vocativ | (chemare) | adresarea | κύριε |
+
+- id: articol
+  title: Articolul
+  cards:
+    - title: Ce face articolul
+      body: |
+        Articolul grecesc corespunde lui „-ul, -a, -le” din română, doar că stă **în fața** cuvântului: ὁ λόγος „cuvânt**ul**”. Greaca **nu** are articol nehotărât („un, o”): λόγος poate fi „un cuvânt”.
+
+        Articolul își schimbă forma după **gen, număr și caz**, la fel ca substantivul. De aceea e cel mai bun indiciu despre rolul unui cuvânt.
+    - title: Formele articolului
+      body: |
+        | | masculin | feminin | neutru |
+        | nominativ | ὁ | ἡ | τό |
+        | genitiv | τοῦ | τῆς | τοῦ |
+        | dativ | τῷ | τῇ | τῷ |
+        | acuzativ | τόν | τήν | τό |
+
+        | plural | masculin | feminin | neutru |
+        | nominativ | οἱ | αἱ | τά |
+        | genitiv | τῶν | τῶν | τῶν |
+        | dativ | τοῖς | ταῖς | τοῖς |
+        | acuzativ | τούς | τάς | τά |
+
+        > În text, accentul ascuțit din tabel devine grav în mijlocul propoziției: τὸν λόγον.
+
+- id: declinarea-2
+  title: Declinarea a 2-a (λόγος, ἔργον)
+  cards:
+    - title: Ce e o declinare
+      body: |
+        Substantivele care își schimbă terminațiile la fel formează o **declinare**. Greaca are trei. Cea mai ușoară e **a 2-a**: masculine în -ος (λόγος „cuvânt”) și neutre în -ον (ἔργον „lucrare”).
+    - title: λόγος (masculin)
+      body: |
+        | caz | singular | plural |
+        | nominativ | λόγος | λόγοι |
+        | genitiv | λόγου | λόγων |
+        | dativ | λόγῳ | λόγοις |
+        | acuzativ | λόγον | λόγους |
+
+        > Vocativul singular se termină în -ε: κύριε „Doamne!”.
+    - title: ἔργον (neutru)
+      body: |
+        | caz | singular | plural |
+        | nominativ | ἔργον | ἔργα |
+        | genitiv | ἔργου | ἔργων |
+        | dativ | ἔργῳ | ἔργοις |
+        | acuzativ | ἔργον | ἔργα |
+
+        > La neutru, nominativul și acuzativul sunt mereu la fel; la plural se termină în -α.
+
+- id: declinarea-1
+  title: Declinarea 1 (γραφή, ἡμέρα, προφήτης)
+  cards:
+    - title: Feminine în -η și -α
+      body: |
+        Declinarea 1 are mai ales substantive **feminine**, terminate în -η sau -α:
+
+        | caz | γραφή „Scriptură” | ἡμέρα „zi” |
+        | nominativ | γραφή | ἡμέρα |
+        | genitiv | γραφῆς | ἡμέρας |
+        | dativ | γραφῇ | ἡμέρᾳ |
+        | acuzativ | γραφήν | ἡμέραν |
+
+        | plural | γραφή | ἡμέρα |
+        | nominativ | γραφαί | ἡμέραι |
+        | genitiv | γραφῶν | ἡμερῶν |
+        | dativ | γραφαῖς | ἡμέραις |
+        | acuzativ | γραφάς | ἡμέρας |
+
+        > ἡμέρας poate fi genitiv singular („a zilei”) sau acuzativ plural („zilele”): articolul (τῆς sau τάς) lămurește.
+    - title: Câteva masculine
+      body: |
+        Unele masculine se declină tot aici, cu -ης la nominativ și -ου la genitiv: προφήτης „profet”.
+
+        | caz | singular | plural |
+        | nominativ | προφήτης | προφῆται |
+        | genitiv | προφήτου | προφητῶν |
+        | dativ | προφήτῃ | προφήταις |
+        | acuzativ | προφήτην | προφήτας |
+
+- id: declinarea-3
+  title: Declinarea a 3-a (πατήρ, ὄνομα)
+  allow: [ὀνόμασιν]
+  cards:
+    - title: Tema se vede la genitiv
+      body: |
+        La declinarea a 3-a, nominativul ascunde adesea tema cuvântului. Tema se vede la **genitiv**: πατήρ, πατρ-ός „tată”; ὄνομα, ὀνόματ-ος „nume”. De aceea dicționarele dau mereu și genitivul.
+    - title: πατήρ (masculin)
+      body: |
+        | caz | singular | plural |
+        | nominativ | πατήρ | πατέρες |
+        | genitiv | πατρός | πατέρων |
+        | dativ | πατρί | πατράσιν |
+        | acuzativ | πατέρα | πατέρας |
+
+        > Vocativul: πάτερ „Tată!”, ca în „Tatăl nostru”.
+    - title: ὄνομα (neutru)
+      body: |
+        | caz | singular | plural |
+        | nominativ | ὄνομα | ὀνόματα |
+        | genitiv | ὀνόματος | ὀνομάτων |
+        | dativ | ὀνόματι | ὀνόμασιν |
+        | acuzativ | ὄνομα | ὀνόματα |
+
+        > Terminațiile tipice: genitiv -ος, dativ -ι, dativ plural -σι(ν).
+
+- id: adjectiv-pronume
+  title: Adjectivul și pronumele
+  cards:
+    - title: Adjectivul ἀγαθός
+      body: |
+        Adjectivul ia genul, numărul și cazul substantivului. ἀγαθός „bun” are terminațiile declinării a 2-a (masculin, neutru) și 1 (feminin):
+
+        | caz | masculin | feminin | neutru |
+        | nominativ | ἀγαθός | ἀγαθή | ἀγαθόν |
+        | genitiv | ἀγαθοῦ | ἀγαθῆς | ἀγαθοῦ |
+        | dativ | ἀγαθῷ | ἀγαθῇ | ἀγαθῷ |
+        | acuzativ | ἀγαθόν | ἀγαθήν | ἀγαθόν |
+
+        > „Omul cel bun” se poate spune ὁ ἀγαθὸς ἄνθρωπος sau ὁ ἄνθρωπος ὁ ἀγαθός. Fără articol în fața adjectivului, ὁ ἄνθρωπος ἀγαθός înseamnă „omul e bun”.
+    - title: Pronumele personale
+      body: |
+        | caz | eu | tu | noi | voi |
+        | nominativ | ἐγώ | σύ | ἡμεῖς | ὑμεῖς |
+        | genitiv | μου | σου | ἡμῶν | ὑμῶν |
+        | dativ | μοι | σοι | ἡμῖν | ὑμῖν |
+        | acuzativ | με | σε | ἡμᾶς | ὑμᾶς |
+
+        Pentru „el, ea” se folosește αὐτός, αὐτή: αὐτοῦ „al lui”, αὐτῷ „lui”, αὐτόν „pe el”; αὐτῆς „al ei”; αὐτῶν „al lor”.
+
+        > Verbul are deja persoana în terminație (λέγω „zic”), așa că ἐγώ apare doar când se insistă: ἐγώ εἰμι „**eu** sunt”.
+
+- id: verbul
+  title: "Verbul: timp, aspect, mod, diateză"
+  allow: [λύω, λύομαι]
+  cards:
+    - title: Persoana și numărul
+      body: |
+        Ca în română („zic, zici, zice”), terminația verbului arată **cine** face acțiunea, deci pronumele nu e necesar:
+
+        | | singular | plural |
+        | 1 | λέγω „zic” | λέγομεν „zicem” |
+        | 2 | λέγεις „zici” | λέγετε „ziceți” |
+        | 3 | λέγει „zice” | λέγουσιν „zic” |
+    - title: Timpul și aspectul
+      body: |
+        În greacă, timpul verbului arată mai ales **cum** e privită acțiunea (**aspectul**), și abia apoi când:
+
+        - **continuă**, în desfășurare: prezentul, imperfectul. În română: „citeam”.
+        - **întreagă**, ca un fapt: aoristul. În română: „am citit”.
+        - **încheiată, cu rezultat care rămâne**: perfectul. γέγραπται „este scris” (a fost scris și rămâne scris).
+
+        > Aoristul nu e un „trecut mai vechi”: e trecutul obișnuit al povestirii, privit pe scurt, ca un întreg.
+    - title: Modurile
+      body: |
+        | mod | ce arată | în română |
+        | indicativ | un fapt | „zice” |
+        | conjunctiv | ceva posibil, dorit, un scop | „să zică” |
+        | imperativ | o poruncă | „zi!” |
+        | infinitiv | acțiunea ca nume | „a zice” |
+        | participiu | acțiunea ca adjectiv | „zicând”, „care zice” |
+    - title: Diatezele
+      body: |
+        - **activă**: subiectul face: λύω „dezleg”.
+        - **medie**: subiectul face pentru sine sau asupra sa, ca „se spală” în română.
+        - **pasivă**: subiectul suferă acțiunea: λύομαι „sunt dezlegat”.
+
+        > Unele verbe au doar forme medii, dar sens activ: ἔρχομαι „vin”. Se numesc **deponente**.
+
+- id: timpurile
+  title: Timpurile lui λύω și εἰμί
+  allow: [λύω, λύεις, λύει, λύομεν, λύετε, λύουσιν, ἔλυον, ἔλυες, ἔλυεν, ἐλύομεν, ἐλύετε, λύσω, λύσεις, λύσει, λύσομεν, λύσετε, λύσουσιν, ἔλυσα, ἔλυσας, ἔλυσεν, ἐλύσαμεν, ἐλύσατε, ἔλυσαν, λέλυκα, λέλυκας, λέλυκεν, λελύκαμεν, λελύκατε, λελύκασιν, λύομαι, λύῃ, λύεται, λυόμεθα, λύεσθε, λύονται]
+  cards:
+    - title: λύω, verbul-model
+      body: |
+        λύω „a dezlega” e verbul pe care se învață de obicei terminațiile, pentru că tema lui (λυ-) nu se schimbă. Formele de mai jos sunt modele; nu toate apar în Noul Testament.
+    - title: Prezentul (acțiune continuă, acum)
+      body: |
+        | | singular | plural |
+        | 1 | λύω | λύομεν |
+        | 2 | λύεις | λύετε |
+        | 3 | λύει | λύουσιν |
+    - title: Imperfectul (acțiune continuă, în trecut)
+      body: |
+        Are în față **augmentul** ἐ- (semnul trecutului) și terminațiile prezentului ușor schimbate: „dezlegam, dezlegai...”.
+
+        | | singular | plural |
+        | 1 | ἔλυον | ἐλύομεν |
+        | 2 | ἔλυες | ἐλύετε |
+        | 3 | ἔλυεν | ἔλυον |
+
+        > ἐν ἀρχῇ ἦν ὁ λόγος: ἦν e imperfectul lui εἰμί, „era”.
+    - title: Viitorul
+      body: |
+        Se adaugă **-σ-** după temă: „voi dezlega”.
+
+        | | singular | plural |
+        | 1 | λύσω | λύσομεν |
+        | 2 | λύσεις | λύσετε |
+        | 3 | λύσει | λύσουσιν |
+    - title: Aoristul (acțiunea întreagă)
+      body: |
+        Augmentul ἐ-, apoi **-σα-**: „am dezlegat” (o dată, ca fapt).
+
+        | | singular | plural |
+        | 1 | ἔλυσα | ἐλύσαμεν |
+        | 2 | ἔλυσας | ἐλύσατε |
+        | 3 | ἔλυσεν | ἔλυσαν |
+
+        > Multe verbe foarte folosite au **aorist al doilea**, fără σ, cu altă temă: ἦλθον „am venit” (de la ἔρχομαι), εἶπον „am zis” (de la λέγω), εἶδον „am văzut”.
+    - title: Perfectul (rezultat care rămâne)
+      body: |
+        Prima consoană a temei se **repetă** la început, cu ε (λύω → λε-λυ-) și apare **-κα-**: „am dezlegat (și rămâne dezlegat)”.
+
+        | | singular | plural |
+        | 1 | λέλυκα | λελύκαμεν |
+        | 2 | λέλυκας | λελύκατε |
+        | 3 | λέλυκεν | λελύκασιν |
+
+        > γέγραπται „este scris”, τετέλεσται „s-a sfârșit” (Ioan 19:30) sunt perfecte.
+    - title: Medie și pasivă la prezent
+      body: |
+        | | singular | plural |
+        | 1 | λύομαι | λυόμεθα |
+        | 2 | λύῃ | λύεσθε |
+        | 3 | λύεται | λύονται |
+
+        > Aceleași terminații au verbele deponente: ἔρχομαι „vin”, ἔρχεται „vine”.
+    - title: εἰμί „a fi”
+      body: |
+        | | prezent | imperfect | viitor |
+        | eu | εἰμί | ἤμην | ἔσομαι |
+        | tu | εἶ | ἦς | ἔσῃ |
+        | el, ea | ἐστίν | ἦν | ἔσται |
+        | noi | ἐσμέν | ἦμεν | ἐσόμεθα |
+        | voi | ἐστέ | ἦτε | ἔσεσθε |
+        | ei, ele | εἰσίν | ἦσαν | ἔσονται |

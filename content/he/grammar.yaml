@@ -1,0 +1,205 @@
+# Ghidul de gramatică ebraică (ecranul Gramatică, sus): explicații scurte, cu tabele.
+# Fiecare cuvânt ebraic trebuie să apară în VT (WLC); formele de paradigmă care nu apar se trec la `allow:`.
+# Terminațiile se scriu cu ◌ în față (◌ִים) și nu se verifică.
+
+- id: he-cazuri
+  title: Ebraica nu are cazuri
+  cards:
+    - title: Ce e un caz
+      body: |
+        În română, cuvântul își schimbă forma după rolul lui în propoziție: „casa” (casa e mare), „casei” (ușa casei), „casa” (văd casa) sau „Casă!” (când strigi). Formele acestea se numesc **cazuri**. Greaca și româna au cazuri; ebraica **nu** are.
+
+        Un substantiv ebraic are aceeași formă fie că e cel care face acțiunea, fie că o primește. Rolul lui se vede din alte lucruri: **ordinea cuvintelor**, **prepozițiile**, cuvântul **אֵת** și **starea construită**.
+    - title: Ordinea cuvintelor
+      body: |
+        În proză, ordinea obișnuită e **verbul, subiectul, apoi complementul**:
+
+        | ebraică | se citește | înseamnă |
+        | בָּרָא | bara | a creat (verbul) |
+        | אֱלֹהִים | elohim | Dumnezeu (subiectul) |
+        | אֵת הַשָּׁמַיִם | et hașamaim | cerurile (complementul) |
+
+        > Geneza 1:1: „La început, Dumnezeu a creat cerurile și pământul”. Verbul stă înaintea lui Dumnezeu.
+    - title: אֵת arată complementul
+      body: |
+        **אֵת** (et) nu se traduce. Stă în fața complementului direct când acesta e hotărât (are articol sau e un nume): **אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ** „cerurile și pământul”.
+
+        În română, același rol îl are uneori „pe”: „L-a văzut **pe** David”.
+    - title: Ce înlocuiește cazurile
+      body: |
+        | în română | în ebraică | exemplu |
+        | nominativ (cine?) | locul din propoziție | בָּרָא אֱלֹהִים „Dumnezeu a creat” |
+        | acuzativ (pe cine? ce?) | אֵת înaintea cuvântului | אֵת הָאָרֶץ „pământul” |
+        | genitiv (al cui?) | starea construită | דְּבַר יְהוָה „cuvântul Domnului” |
+        | dativ (cui?) | prepoziția לְ | לְדָוִד „lui David, pentru David” |
+
+- id: he-gen-numar
+  title: Genul și numărul
+  allow: [מִצְוֹת]
+  cards:
+    - title: Masculin și feminin
+      body: |
+        Ca în română, fiecare substantiv e **masculin** sau **feminin**. Cele mai multe feminine se termină în **◌ָה** (-a): תּוֹרָה (tora) „lege, învățătură”, אִשָּׁה (ișa) „femeie”. Masculinele n-au de obicei o terminație anume: דָּבָר (davar) „cuvânt”, מֶלֶךְ (meleh) „rege”.
+    - title: Pluralul
+      body: |
+        | | singular | plural | terminația |
+        | masculin | דָּבָר davar | דְּבָרִים devarim | ◌ִים (-im) |
+        | feminin | מִצְוָה mițva | מִצְוֹת mițvot | ◌וֹת (-ot) |
+
+        > La plural, vocalele de la început se pot scurta: דָּבָר → דְּבָרִים, מֶלֶךְ → מְלָכִים (melahim). Unele cuvinte au plural neregulat: אִישׁ „bărbat” → אֲנָשִׁים, אִשָּׁה „femeie” → נָשִׁים.
+    - title: Dualul
+      body: |
+        Pentru lucrurile care vin în pereche (mâini, ochi, urechi), ebraica are și **dualul**, cu terminația **◌ַיִם** (-aim): יָד (iad) „mână” → יָדַיִם (iadaim) „(două) mâini”.
+
+        Câteva cuvinte au formă de dual fără să fie perechi: הַשָּׁמַיִם (hașamaim) „cerurile”.
+    - title: Adjectivul
+      body: |
+        Adjectivul stă **după** substantiv și ia genul și numărul lui:
+
+        | | singular | plural |
+        | masculin | טוֹב tov | טוֹבִים tovim |
+        | feminin | טוֹבָה tova | טוֹבוֹת tovot |
+
+        Dacă substantivul are articol, îl are și adjectivul: הָאִישׁ הַטּוֹב (haiș hatov) „omul cel bun”.
+
+- id: he-articol
+  title: Articolul și prepozițiile lipite
+  cards:
+    - title: Articolul הַ
+      body: |
+        Articolul hotărât („-ul, -a” din română) e **הַ** (ha), lipit în fața cuvântului; prima literă a cuvântului primește de obicei un dagheș: מֶלֶךְ „rege” → הַמֶּלֶךְ (hameleh) „regele”.
+
+        Înaintea literelor א, ע, ר, articolul devine **הָ**: אֶרֶץ → הָאָרֶץ (haareț) „pământul”, אִישׁ → הָאִישׁ „omul”.
+
+        > Ebraica nu are articol nehotărât („un, o”): מֶלֶךְ înseamnă „un rege” sau „rege”.
+    - title: Prepozițiile lipite
+      body: |
+        Trei prepoziții foarte scurte se lipesc de cuvânt:
+
+        | prepoziție | înseamnă | exemplu |
+        | בְּ (be) | în, cu | בְּרֵאשִׁית „la început” |
+        | לְ (le) | la, pentru, (dativul) | לְדָוִד „lui David” |
+        | כְּ (ke) | ca, precum | כְּאִישׁ „ca un om” |
+
+        **מִן** (min) „din, de la” stă separat sau se lipește scurtat ca מִ, iar litera următoare primește dagheș: מִמִּצְרַיִם „din Egipt”, מִכָּל „din tot”. Înaintea literelor א ה ח ע ר, care nu primesc dagheș, devine מֵ: מֵהָאָרֶץ „de pe pământ”.
+    - title: Prepoziția cu articolul
+      body: |
+        Când prepoziția lipită întâlnește articolul, **ה** dispare și prepoziția îi ia vocala:
+
+        | | fără articol | cu articol |
+        | „la rege / la regele” | לְמֶלֶךְ | לַמֶּלֶךְ (lameleh) |
+        | „în pământ / în pământul” | בְּאֶרֶץ | בָּאָרֶץ (baareț) |
+
+        > Dacă vezi בַּ, לַ, כַּ cu dagheș în litera următoare, cuvântul are articol ascuns.
+  allow: [לְמֶלֶךְ, בְּאֶרֶץ]
+
+- id: he-construita
+  title: "Starea construită („al cui”)"
+  cards:
+    - title: Cum se spune „cuvântul Domnului”
+      body: |
+        Ebraica nu are genitiv. „Cuvântul **Domnului**” se spune punând două substantive unul lângă altul; **primul** își schimbă puțin forma (se scurtează). Forma scurtă se numește **starea construită**.
+
+        | normal | starea construită | exemplu |
+        | דָּבָר davar „cuvânt” | דְּבַר devar | דְּבַר יְהוָה „cuvântul Domnului” |
+        | דְּבָרִים devarim „cuvinte” | דִּבְרֵי divrei | „cuvintele lui...” |
+        | בַּיִת bait „casă” | בֵּית beit | בֵּית־אֵל „casa lui Dumnezeu” (Betel) |
+    - title: Articolul stă la sfârșit
+      body: |
+        Primul cuvânt nu primește niciodată articol; dacă tot grupul e hotărât, articolul îl ia **ultimul** cuvânt: דְּבַר הַמֶּלֶךְ „cuvântul regelui” (literal „cuvânt-al regele”).
+
+        > Româna face la fel cu „-ul”: „cuvânt**ul** regelui” are un singur „-ul” pe primul cuvânt; ebraica îl pune pe ultimul.
+
+- id: he-pronume
+  title: Pronumele și sufixele
+  allow: [קוֹלֵנוּ]
+  cards:
+    - title: Pronumele personale
+      body: |
+        | | singular | plural |
+        | 1 (eu, noi) | אֲנִי ani / אָנֹכִי anohi | אֲנַחְנוּ anahnu |
+        | 2 masculin (tu, voi) | אַתָּה ata | אַתֶּם atem |
+        | 2 feminin | אַתְּ at | |
+        | 3 masculin (el, ei) | הוּא hu | הֵם hem |
+        | 3 feminin (ea, ele) | הִיא hi | הֵן hen |
+    - title: "Sufixele: „al meu”, „al tău”"
+      body: |
+        „Al meu, al tău...” nu sunt cuvinte separate, ci **sufixe** lipite de substantiv. Pe קוֹל (kol) „glas”:
+
+        | sufix | se citește | înseamnă |
+        | קוֹלִי | koli | glasul meu |
+        | קוֹלְךָ | kolha | glasul tău (masculin) |
+        | קוֹלֵךְ | koleh | glasul tău (feminin) |
+        | קוֹלוֹ | kolo | glasul lui |
+        | קוֹלָהּ | kolah | glasul ei |
+        | קוֹלֵנוּ | kolenu | glasul nostru |
+        | קוֹלְכֶם | kolhem | glasul vostru |
+        | קוֹלָם | kolam | glasul lor |
+
+        > Aceleași sufixe merg și pe prepoziții: לִי „mie”, לְךָ „ție”, לוֹ „lui”, לָהּ „ei”, לָנוּ „nouă”, לָהֶם „lor”; בּוֹ „în el”.
+
+- id: he-verb
+  title: Verbul ebraic
+  allow: [שָׁמַרְתְּ, שְׁמַרְתֶּן, תִּשְׁמְרִי]
+  cards:
+    - title: Rădăcina
+      body: |
+        Aproape fiecare verb ebraic are o **rădăcină de trei consoane**, care poartă sensul. Vocalele, prefixele și sufixele arată cine face și cum. Rădăcina ש־מ־ר înseamnă „a păzi”: שָׁמַר (șamar) „a păzit”, אֶשְׁמֹר (eșmor) „voi păzi”.
+
+        > În dicționar, verbul se caută după forma „el a făcut” (persoana a 3-a, masculin, singular): שָׁמַר, nu după un infinitiv ca în română.
+    - title: Două forme, nu trei timpuri
+      body: |
+        Româna are trecut, prezent și viitor. Ebraica biblică are, în primul rând, **două forme** care arată dacă acțiunea e privită ca **încheiată** sau **neîncheiată**:
+
+        - **perfectul** (qatal): acțiune încheiată, de obicei „a făcut”;
+        - **imperfectul** (yiqtol): acțiune neîncheiată: „va face”, „face (de obicei)”, „să facă”.
+
+        Contextul spune timpul exact. Prezentul se spune de obicei cu participiul: שֹׁמֵר „păzind, (cel) care păzește”.
+    - title: "Perfectul (qatal): sufixe"
+      body: |
+        Persoana se arată prin **sufixe**, la sfârșit:
+
+        | persoana | forma | se citește | înseamnă |
+        | eu | שָׁמַרְתִּי | șamarti | am păzit |
+        | tu (m.) | שָׁמַרְתָּ | șamarta | ai păzit |
+        | tu (f.) | שָׁמַרְתְּ | șamart | ai păzit |
+        | el | שָׁמַר | șamar | a păzit |
+        | ea | שָׁמְרָה | șamra | a păzit |
+        | noi | שָׁמַרְנוּ | șamarnu | am păzit |
+        | voi (m.) | שְׁמַרְתֶּם | șemartem | ați păzit |
+        | voi (f.) | שְׁמַרְתֶּן | șemarten | ați păzit |
+        | ei, ele | שָׁמְרוּ | șamru | au păzit |
+    - title: "Imperfectul (yiqtol): prefixe"
+      body: |
+        Aici persoana se arată prin **prefixe** (א, ת, י, נ), uneori și cu un sufix:
+
+        | persoana | forma | se citește | înseamnă |
+        | eu | אֶשְׁמֹר | eșmor | voi păzi |
+        | tu (m.) | תִּשְׁמֹר | tișmor | vei păzi |
+        | tu (f.) | תִּשְׁמְרִי | tișmeri | vei păzi |
+        | el | יִשְׁמֹר | ișmor | va păzi |
+        | ea | תִּשְׁמֹר | tișmor | va păzi |
+        | noi | נִשְׁמֹר | nișmor | vom păzi |
+        | voi (m.) | תִּשְׁמְרוּ | tișmeru | veți păzi |
+        | ei | יִשְׁמְרוּ | ișmeru | vor păzi |
+
+        > Ca să le ții minte: א = eu (אֲנִי), נ = noi (אֲנַחְנוּ), י = el, ת = tu sau ea.
+    - title: "„Și a zis”: vav consecutiv"
+      body: |
+        Povestirile din Biblie folosesc o formă specială: **וַ** + imperfectul înseamnă **trecut**, „și a făcut”. Așa merge firul povestirii:
+
+        | ebraică | se citește | înseamnă |
+        | וַיֹּאמֶר | vaiomer | și a zis |
+        | וַיְהִי | vaihi | și a fost |
+
+        > Geneza 1:3: וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר וַיְהִי־אוֹר „Și a zis Dumnezeu: «Să fie lumină!» Și a fost lumină.”
+    - title: "Binyanim: aceeași rădăcină, alt sens"
+      body: |
+        Aceeași rădăcină se poate pune în mai multe „tipare” (**binyanim**), care schimbă sensul, cam cum româna face „a domni” / „a face pe cineva rege”:
+
+        | tipar | sensul | exemplu |
+        | qal | simplu | מָלַךְ malah „a domnit” |
+        | niphal | pasiv sau reflexiv | „a fost păzit, s-a păzit” |
+        | piel | intensiv | „a vorbi” (דִּבֶּר) |
+        | hiphil | a face pe altul să... | הִמְלִיךְ himlih „a făcut rege” |
+        | hitpael | reflexiv („pe sine”) | „s-a rugat” |

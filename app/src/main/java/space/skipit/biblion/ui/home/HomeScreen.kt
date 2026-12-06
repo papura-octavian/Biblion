@@ -42,7 +42,11 @@ import space.skipit.biblion.ui.common.ScreenTitle
 import space.skipit.biblion.ui.common.SectionLabel
 
 /** `current` = lectia sugerata (prima neterminata). Toate lectiile se pot deschide. */
-data class LessonRow(val meta: LessonMeta, val done: Boolean, val current: Boolean, val roundsDone: Int = 0)
+data class LessonRow(
+    val meta: LessonMeta, val done: Boolean, val current: Boolean, val roundsDone: Int = 0,
+    /** La teste: cea mai buna nota (doar informativ). */
+    val grade: Double? = null,
+)
 
 fun buildRows(lessons: List<LessonMeta>, done: Set<String>): List<LessonRow> {
     val firstNotDone = lessons.indexOfFirst { it.id !in done }
@@ -57,7 +61,14 @@ fun HomeScreen(repo: Repository, onLesson: (String) -> Unit) {
     }
     val progress by progressFlow.collectAsStateWithLifecycle(initialValue = emptyMap())
     val done = progress.values.filter { it.completed }.map { it.lessonId }.toSet()
-    val rows = buildRows(repo.lessons, done).map { it.copy(roundsDone = progress[it.meta.id]?.roundsDone ?: 0) }
+    val rows = buildRows(repo.lessons, done).map { r ->
+        val p = progress[r.meta.id]
+        r.copy(
+            roundsDone = p?.roundsDone ?: 0,
+            grade = p?.takeIf { r.meta.id.endsWith("_test") && it.completed && it.total > 0 }
+                ?.let { space.skipit.biblion.data.Grade.of(it.bestCorrect, it.total) },
+        )
+    }
     val byUnit = rows.groupBy { it.meta.unit }
     var openUnit by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -130,7 +141,11 @@ private fun UnitScreen(u: UnitInfo, number: Int, lessons: List<LessonRow>, onBac
             val inProgress = !r.done && r.roundsDone in 1 until r.meta.rounds
             ListRow(
                 r.meta.title, { onLesson(r.meta.id) },
-                subtitle = if (inProgress) "runda ${r.roundsDone + 1} din ${r.meta.rounds}" else null,
+                subtitle = when {
+                    inProgress -> "runda ${r.roundsDone + 1} din ${r.meta.rounds}"
+                    r.grade != null -> "Cea mai bună notă: ${space.skipit.biblion.data.Grade.label(r.grade)}"
+                    else -> null
+                },
                 chevron = false,
                 bold = r.current,
                 leading = { NumberDot("${r.meta.ord}", current = r.current, done = r.done, size = 28) },

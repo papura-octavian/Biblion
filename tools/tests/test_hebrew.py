@@ -72,6 +72,18 @@ class TestPronounce(unittest.TestCase):
         self.assertEqual(pron_breakdown("שָׁלוֹם"), "שָׁ = șa, לוֹ = lo, ם = m")
 
 
+class TestQamatsBeforeSilentShva(unittest.TestCase):
+    def test_stressed_qamats_reads_a(self):
+        # WLC are meteg/accent pe qamats (הָֽיְתָה, לָ֑יְלָה), dar clean() le scoate: se citesc „a”
+        from hebrew import pronounce_word
+        self.assertEqual(pronounce_word("הָיְתָה"), "haita")
+        self.assertEqual(pronounce_word("לָיְלָה"), "laila")
+
+    def test_qamats_qatan_unchanged(self):
+        from hebrew import pronounce_word
+        self.assertEqual(pronounce_word("חָכְמָה"), "hohma")
+
+
 class TestReviewFixes(unittest.TestCase):
     # gasite la revizia finala: silaba singura cu șva, iod urmat de șuruq, șva final inaintea unui א mut
     def test_lone_letter_shva_is_vocal(self):

@@ -143,6 +143,11 @@ def _units(word):
     return out
 
 
+# Cuvinte in care WLC are meteg sau accent pe qamats inaintea unui sva (הָֽיְתָה, לָ֑יְלָה):
+# clean() scoate semnele, asa ca aici qamats-ul se citeste „a” ca si cum meteg-ul ar fi ramas.
+_QAMATS_A = {nfc("הָיְתָה"), nfc("לָיְלָה")}
+
+
 def _read(word):
     """Citirea cuvantului: (bucati [(text, sunet)], grafeme).
 
@@ -150,6 +155,10 @@ def _read(word):
     w = nfc(word).strip()
     maqaf = w.endswith(MAQAF)
     us = _units(w)
+    if w.rstrip(MAQAF) in _QAMATS_A:
+        for u in us:
+            if u.has(QAMATS):
+                u.meteg = True
     n = len(us)
     base = "".join(u.ch for u in us)
     if base.endswith(_YHWH):

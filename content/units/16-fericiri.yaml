@@ -1,0 +1,103 @@
+# Fericirile (Matei 5) și alte versete cunoscute, citite în original.
+id: u16
+title: Fericirile și alte versete
+subtitle: Matei 5, Romani 6:23, Filipeni 4:4, Matei 11:28
+tag: Textul biblic
+strict_words: true
+lessons:
+  - id: u16l1
+    title: Săracii în duh
+    text: mt 5:3
+    reader: mt 5:3-12
+    theory:
+      - title: Μακάριοι
+        body: |
+          Μακάριοι = „ferice de”, literal „fericiți (sunt)”. Verbul „a fi” lipsește, ca des în greacă: Μακάριοι οἱ πτωχοί = „fericiți (sunt) cei săraci”.
+
+          τῷ πνεύματι = „în duh”: **dativul** arată în ce privință sunt săraci. ὅτι = „căci, pentru că”.
+    exercises:
+      - sentence:
+          gr: ὅτι αὐτῶν ἐστιν ἡ βασιλεία τῶν οὐρανῶν
+          ref: mt 5:3
+          ro: ["căci a lor este Împărăția cerurilor", "pentru că a lor este împărăția cerurilor"]
+          extra: [pământului, lui]
+
+  - id: u16l2
+    title: Cei flămânzi și însetați
+    text: mt 5:6
+    reader: mt 5:3-12
+    theory:
+      - title: Un pasiv la viitor
+        body: |
+          οἱ πεινῶντες καὶ διψῶντες = „cei ce flămânzesc și însetează”: două **participii** cu un singur articol.
+
+          χορτασθήσονται = „vor fi săturați”: **viitorul pasiv**, recunoscut după -θήσ-. Cine îi satură? Dumnezeu, fără să fie numit.
+
+  - id: u16l3
+    title: Cei curați cu inima
+    text: mt 5:8
+    reader: mt 5:3-12
+    theory:
+      - title: Îl vor vedea pe Dumnezeu
+        body: |
+          τῇ καρδίᾳ = „cu inima” (dativ, ca τῷ πνεύματι din 5:3).
+
+          ὄψονται = „vor vedea”: **viitorul** lui ὁράω, cu altă temă (ὀπ-). Are formă medie, dar sens activ.
+    exercises:
+      - sentence:
+          gr: ὅτι αὐτοὶ τὸν Θεὸν ὄψονται
+          ref: mt 5:8
+          ro: ["căci ei vor vedea pe Dumnezeu", "pentru că ei Îl vor vedea pe Dumnezeu"]
+          extra: [împărăția, cerurilor]
+
+  - id: u16l4
+    title: Cei împăciuitori
+    text: mt 5:9
+    reader: mt 5:3-12
+    theory:
+      - title: Fii ai lui Dumnezeu
+        body: |
+          οἱ εἰρηνοποιοί = „cei ce fac pace”: un cuvânt compus din εἰρήνη („pace”) și ποιέω („a face”).
+
+          κληθήσονται = „vor fi chemați”: tot un **viitor pasiv** (-θήσ-), ca χορτασθήσονται.
+
+  - id: u16l5
+    title: Plata păcatului
+    text: rm 6:23
+    reader: rm 6:23
+    theory:
+      - title: Moartea și darul
+        body: |
+          Două propoziții fără verb, legate prin δέ („dar”): „plata păcatului (este) moartea, dar darul lui Dumnezeu (este) viața veșnică”.
+
+          τὸ χάρισμα = „darul (fără plată)”: din aceeași familie cu χάρις, „har”.
+    exercises:
+      - sentence:
+          gr: τὸ δὲ χάρισμα τοῦ Θεοῦ ζωὴ αἰώνιος
+          ref: rm 6:23
+          ro: ["dar darul lui Dumnezeu este viața veșnică", "iar darul lui Dumnezeu este viață veșnică"]
+          extra: [moartea, păcatului]
+
+  - id: u16l6
+    title: Bucurați-vă
+    text: ph 4:4
+    reader: ph 4:4
+    theory:
+      - title: Un imperativ
+        body: |
+          Χαίρετε = „bucurați-vă!”: **imperativul** prezent, la plural. Prezentul arată o acțiune continuă: „bucurați-vă mereu”, nu doar o dată.
+
+          ἐρῶ = „voi zice”: viitorul lui λέγω, cu altă temă.
+
+  - id: u16l7
+    title: Veniți la Mine
+    text: mt 11:28
+    reader: mt 11:28-30
+    theory:
+      - title: Odihna
+        body: |
+          Δεῦτε πρός με = „veniți la Mine!”: δεῦτε e un cuvânt de chemare, ca un imperativ.
+
+          οἱ κοπιῶντες καὶ πεφορτισμένοι = „cei trudiți și împovărați”: un participiu prezent (κοπιῶντες) și unul **perfect** pasiv (πεφορτισμένοι, „care au fost împovărați și sunt încă”).
+
+          ἀναπαύσω ὑμᾶς = „vă voi odihni”: **viitorul**, cu -σ-.

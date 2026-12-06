@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.aspectRatio
@@ -255,18 +256,21 @@ private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer
 
 @Composable
 private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) -> Unit) {
+    // la test sunt mai multe randuri (partile testului): pe ecrane mici se poate derula, altfel ramane centrat
+    BoxWithConstraints(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .heightIn(min = maxHeight).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         val last = s.replay || s.round + 1 >= s.rounds
         val isTest = s.lesson?.isTest == true
+        val grade = space.skipit.biblion.data.Grade.of(s.firstTryCorrect, s.roundSize)
         Text(
             when {
                 s.practice -> "Gata cu greșelile!"
-                isTest && s.passed -> "Test trecut!"
-                isTest -> "Mai încearcă"
+                isTest -> "Nota ${space.skipit.biblion.data.Grade.label(grade)}"
                 s.rounds <= 1 || s.replay -> "Lecție terminată!"
                 last -> "Ai terminat toate rundele!"
                 else -> "Runda ${s.round + 1} din ${s.rounds} gata!"
@@ -276,14 +280,14 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
             textAlign = TextAlign.Center,
         )
         if (isTest) {
-            val need = kotlin.math.ceil((s.lesson?.pass ?: 0.8) * s.roundSize).toInt()
             Text(
-                if (s.passed) "Ai stăpânit această parte a cursului."
-                else "Ai nevoie de cel puțin $need răspunsuri corecte din prima. Recitește lecțiile și reia testul.",
+                "Nota doar îți arată cât știi acum: testul e făcut oricum și poți merge mai departe. " +
+                    "Ce ai greșit găsești în „Greșelile mele”.",
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
+            TestParts(s)
         } else if (s.practice) {
             Text(
                 "Exercițiile la care ai răspuns corect au ieșit din listă; celelalte revin data viitoare.",
@@ -315,6 +319,7 @@ private fun Summary(s: LessonState, onClose: () -> Unit, onOpenReader: (String) 
             Spacer(Modifier.height(8.dp))
         }
         OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Continuă") }
+    }
     }
 }
 
@@ -372,6 +377,29 @@ fun TheoryPictures(pics: List<space.skipit.biblion.data.TheoryPic>) {
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** Partile testului (citirea, sensul, ascultarea...): cate au iesit din prima la fiecare. */
+@Composable
+private fun TestParts(s: LessonState) {
+    val lesson = s.lesson ?: return
+    val parts = space.skipit.biblion.data.Grade.parts(
+        s.firstResults.mapNotNull { (i, ok) -> lesson.exercises.getOrNull(i)?.let { it.kind to ok } },
+    )
+    if (parts.size < 2) return
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (p in parts) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(p.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "${p.correct} din ${p.total}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = if (p.correct * 10 < p.total * 7) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
     }

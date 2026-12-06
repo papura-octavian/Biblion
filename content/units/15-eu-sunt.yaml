@@ -1,0 +1,113 @@
+# „Eu sunt” din Evanghelia după Ioan: șase versete cu ἐγώ εἰμι, citite în original.
+# `text:` generează teoria cuvânt cu cuvânt și exercițiile pe cuvintele pasajului.
+id: u15
+title: „Eu sunt” în Ioan
+subtitle: Șase versete în care Isus spune ἐγώ εἰμι
+tag: Textul biblic
+strict_words: true
+lessons:
+  - id: u15l1
+    title: Pâinea vieții
+    text: jo 6:35
+    reader: jo 6:35
+    theory:
+      - title: Ἐγώ εἰμι
+        body: |
+          Verbul εἰμί înseamnă deja „sunt”; ἐγώ („eu”) se adaugă doar ca să se insiste: „**Eu** sunt”. În Ioan, ἐγώ εἰμι vine cu șapte imagini: pâinea, lumina, ușa, păstorul, învierea, calea, vița.
+
+          ὁ ἄρτος τῆς ζωῆς = „pâinea vieții”: τῆς ζωῆς e **genitiv** („a vieții”), vezi Ghidul de gramatică, „Cazurile”.
+
+          > οὐ μὴ πεινάσῃ = „nu va flămânzi deloc”: οὐ μή împreună e cea mai tare negație din greacă.
+    exercises:
+      - sentence:
+          gr: Ἐγώ εἰμι ὁ ἄρτος τῆς ζωῆς
+          ref: jo 6:35
+          ro: ["Eu sunt pâinea vieții", "Eu sunt Pâinea vieții"]
+          extra: [lumina, calea]
+
+  - id: u15l2
+    title: Lumina lumii
+    text: jo 8:12
+    reader: jo 8:12
+    theory:
+      - title: Lumina și întunericul
+        body: |
+          τὸ φῶς τοῦ κόσμου = „lumina lumii”: φῶς e **neutru** (articolul τό), κόσμου e genitiv.
+
+          ὁ ἀκολουθῶν μοι = „cel ce Mă urmează”: un **participiu** cu articol, „cel care...”. μοι e dativ („Mie”): verbul ἀκολουθέω („a urma”) cere dativul.
+
+          ἕξει = „va avea”: **viitorul** lui ἔχω.
+    exercises:
+      - sentence:
+          gr: Ἐγώ εἰμι τὸ φῶς τοῦ κόσμου
+          ref: jo 8:12
+          ro: ["Eu sunt lumina lumii", "Eu sunt Lumina lumii"]
+          extra: [pâinea, vieții]
+
+  - id: u15l3
+    title: Păstorul cel bun
+    text: jo 10:11
+    reader: jo 10:11
+    theory:
+      - title: ὁ ποιμὴν ὁ καλός
+        body: |
+          ὁ ποιμὴν ὁ καλός = „păstorul cel bun”: când adjectivul vine **după** substantiv, primește și el articolul (vezi Ghidul, „Adjectivul și pronumele”).
+
+          τίθησιν τὴν ψυχὴν αὐτοῦ = „își dă viața”: ψυχή înseamnă aici „viață”. ὑπὲρ τῶν προβάτων = „pentru oi” (ὑπέρ cu genitivul).
+    exercises:
+      - sentence:
+          gr: ἐγώ εἰμι ὁ ποιμὴν ὁ καλός
+          ref: jo 10:11
+          ro: ["Eu sunt păstorul cel bun", "Eu sunt Păstorul cel bun"]
+          extra: [lumina, oile]
+
+  - id: u15l4
+    title: Învierea și viața
+    text: jo 11:25
+    reader: jo 11:25-26
+    theory:
+      - title: Cine crede
+        body: |
+          ὁ πιστεύων εἰς ἐμέ = „cel ce crede în Mine”: participiu cu articol, ca ὁ ἀκολουθῶν din Ioan 8:12. εἰς cu **acuzativul** ἐμέ.
+
+          κἂν ἀποθάνῃ = „chiar dacă moare”: κἄν e καί + ἐάν („și dacă”), cu **conjunctivul** ἀποθάνῃ. ζήσεται = „va trăi”, **viitorul** lui ζάω.
+    exercises:
+      - sentence:
+          gr: Ἐγώ εἰμι ἡ ἀνάστασις καὶ ἡ ζωή
+          ref: jo 11:25
+          ro: ["Eu sunt învierea și viața", "Eu sunt Învierea și Viața"]
+          extra: [calea, moartea]
+
+  - id: u15l5
+    title: Calea, adevărul și viața
+    text: jo 14:6
+    reader: jo 14:6
+    theory:
+      - title: Trei substantive cu articol
+        body: |
+          ἡ ὁδὸς καὶ ἡ ἀλήθεια καὶ ἡ ζωή: toate trei sunt **feminine** (articolul ἡ) și la nominativ, după εἰμί.
+
+          οὐδεὶς ἔρχεται πρὸς τὸν Πατέρα = „nimeni nu vine la Tatăl”: ἔρχεται e **deponent** (formă medie, sens activ: „vine”). εἰ μὴ δι’ ἐμοῦ = „decât prin Mine”: διά cu genitivul înseamnă „prin”.
+    exercises:
+      - sentence:
+          gr: Ἐγώ εἰμι ἡ ὁδὸς καὶ ἡ ἀλήθεια καὶ ἡ ζωή
+          ref: jo 14:6
+          ro: ["Eu sunt calea, adevărul și viața", "Eu sunt calea și adevărul și viața", "Eu sunt Calea, Adevărul și Viața"]
+          extra: [lumina, pâinea]
+
+  - id: u15l6
+    title: Vița și mlădițele
+    text: jo 15:5
+    reader: jo 15:5
+    theory:
+      - title: Rămâneți în Mine
+        body: |
+          ἐγώ εἰμι ἡ ἄμπελος, ὑμεῖς τὰ κλήματα = „Eu sunt vița, voi mlădițele”: în a doua parte, εἰμί („sunteți”) lipsește, dar se înțelege.
+
+          ὁ μένων ἐν ἐμοί = „cel ce rămâne în Mine”: din nou un participiu cu articol. χωρὶς ἐμοῦ = „fără Mine” (χωρίς cu genitivul).
+    exercises:
+      - sentence:
+          gr: ἐγώ εἰμι ἡ ἄμπελος
+          ref: jo 15:5
+          ro: ["Eu sunt vița", "Eu sunt Vița"]
+          extra: [păstorul, lumina]

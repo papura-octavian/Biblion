@@ -37,6 +37,19 @@ data class TheoryPic(val image: String, val greek: String, val meaning: String)
 
 data class TheoryCard(val title: String, val body: String, val isVocab: Boolean, val pics: List<TheoryPic> = emptyList())
 
+/** Un articol din ghidul de gramatica (ex. „Cazurile”): fise cu text si tabele. */
+data class GuideArticle(val id: String, val title: String, val cards: List<TheoryCard>) {
+    companion object {
+        fun fromRow(id: String, title: String, json: String): GuideArticle {
+            val a = org.json.JSONObject(json).getJSONArray("cards")
+            return GuideArticle(id, title, List(a.length()) {
+                val c = a.getJSONObject(it)
+                TheoryCard(c.getString("title"), c.getString("body"), isVocab = false)
+            })
+        }
+    }
+}
+
 /** O varianta intr-un exercitiu „alege poza”: poza si, optional, eticheta greaca. */
 data class PicOption(val image: String, val label: String?)
 
@@ -129,7 +142,7 @@ data class Lesson(
     val reader: String?,
     val rounds: Int,
     val perRound: Int,
-    /** Test final de unitate: trecut doar cu scorul `pass` (ex. 0.8). */
+    /** Test final de unitate: la final arata nota (Grade); `pass` nu mai blocheaza nimic. */
     val isTest: Boolean = false,
     val pass: Double = 0.0,
 ) {

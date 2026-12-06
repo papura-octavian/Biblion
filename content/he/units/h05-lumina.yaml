@@ -1,0 +1,100 @@
+# Geneza 1:2-5: pamantul gol, lumina si prima zi, citite cuvant cu cuvant.
+id: h05
+title: Geneza 1:2–5
+subtitle: Să fie lumină, prima zi a creației
+tag: Texte
+base_level: 0
+typing: true
+rounds: 2
+per_round: 12
+lessons:
+  - id: h05l01
+    title: Pământul era pustiu
+    theory:
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | וְהָאָרֶץ | vehaareț | și pământul (וְ = și, הָ = articolul) |
+          | הָיְתָה | haita | era |
+          | תֹהוּ | tohu | pustiu |
+          | וָבֹהוּ | vavohu | și gol |
+          | וְחֹשֶׁךְ | vehoșeh | și întuneric |
+          | עַל | al | peste |
+          | פְּנֵי | penei | fața (cuiva) |
+          | תְהוֹם | tehom | adâncului |
+          | וְרוּחַ | veruah | și Duhul |
+          | אֱלֹהִים | elohim | lui Dumnezeu |
+          | מְרַחֶפֶת | merahefet | plutea |
+          | הַמָּיִם | hamaim | apelor (הַ = articolul) |
+      - title: Ce observi
+        body: |
+          תֹהוּ וָבֹהוּ („pustiu și gol”) sunt două cuvinte care sună aproape la fel: ebraica iubește astfel de perechi.
+
+          פְּנֵי = „fața (a ceva)”: este **forma construită** a lui „față”, legată de cuvântul următor: „fața adâncului” (vezi Ghidul de gramatică).
+
+          רוּחַ înseamnă și „duh”, și „vânt”, și „suflare”.
+    text: "gn 1:2"
+
+  - id: h05l02
+    title: Să fie lumină
+    theory:
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | וַיֹּאמֶר | vaiomer | și a zis |
+          | אֱלֹהִים | elohim | Dumnezeu |
+          | יְהִי | iehi | să fie |
+          | אוֹר | or | lumină |
+          | וַיְהִי | vaihi | și a fost |
+      - title: Ce observi
+        body: |
+          וַ de la începutul lui וַיֹּאמֶר și וַיְהִי este „și”-ul povestirii: leagă faptele una după alta, ca „și a zis... și a fost...”.
+
+          יְהִי („să fie”) și וַיְהִי („și a fost”) vin din același verb, „a fi”.
+    text: "gn 1:3"
+
+  - id: h05l03
+    title: Lumina era bună
+    theory:
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | וַיַּרְא | vaiar | și a văzut |
+          | אֶת | et | (arată complementul direct) |
+          | הָאוֹר | haor | lumina (הָ = articolul) |
+          | כִּי | ki | că |
+          | טוֹב | tov | bună |
+          | וַיַּבְדֵּל | vaiavdel | și a despărțit |
+          | בֵּין | bein | între |
+          | וּבֵין | uvein | și între |
+          | הַחֹשֶׁךְ | hahoșeh | întunericul |
+      - title: Ce observi
+        body: |
+          „A despărțit între lumină și între întuneric”: ebraica repetă בֵּין („între”) înaintea fiecărui cuvânt.
+
+          וּ este tot „și”, scris altfel înaintea lui ב: וּבֵין.
+    text: "gn 1:4"
+
+  - id: h05l04
+    title: Ziua întâi
+    theory:
+      - title: Cuvânt cu cuvânt
+        body: |
+          | ebraică | se citește | înseamnă |
+          | וַיִּקְרָא | vaikra | și a numit |
+          | לָאוֹר | laor | luminii (לְ + articolul) |
+          | יוֹם | iom | zi |
+          | וְלַחֹשֶׁךְ | velahoșeh | și întunericului |
+          | קָרָא | kara | a numit |
+          | לָיְלָה | laila | noapte |
+          | עֶרֶב | erev | seară |
+          | בֹקֶר | voker | dimineață |
+          | אֶחָד | ehad | unu |
+      - title: Ce observi
+        body: |
+          Ziua începe cu seara: „a fost seară și a fost dimineață”. De aceea și astăzi Sabatul începe vineri seara.
+
+          יוֹם אֶחָד = „ziua unu”, nu „ziua întâi”: textul folosește numărul simplu.
+
+          לָאוֹר = לְ + הָאוֹר: articolul ה dispare, iar לְ îi ia vocala (vezi Ghidul de gramatică, „Prepoziția cu articolul”).
+    text: "gn 1:5"
