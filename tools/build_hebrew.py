@@ -22,6 +22,7 @@ import yaml  # noqa: E402
 
 import hebrew_morph as HM  # noqa: E402
 from hebrew_songs import load_songs, song_unit  # noqa: E402
+from guide import GUIDE_TABLE, check_hebrew, load_guide, write_guide  # noqa: E402
 from content_schema import create  # noqa: E402
 from hebrew import clean_lemma, is_point, pronounce_word, ro_translit  # noqa: E402
 from hebrew_lessons import HebrewCourse, form_audio  # noqa: E402
@@ -131,6 +132,12 @@ def build(out, units_dir=None, audio_list=None, songs=None):
     course = HebrewCourse(db, units_in, stress=stress)
     units, lesson_errors, warnings = course.compile()
     errors += lesson_errors
+    # ghidul de gramatica (ecranul Gramatica, sus); doar la build-ul adevarat (nu la fixture)
+    db.execute(GUIDE_TABLE)
+    if units_dir is None:
+        guide = load_guide(os.path.join(CONTENT, "grammar.yaml"))
+        errors += check_hebrew(course, guide)
+        write_guide(db, guide)
 
     def aud(f):
         return f if os.path.exists(os.path.join(AUDIO, f)) else None

@@ -300,7 +300,7 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
                             onToggleRo = { v -> scope.launch { repo.settings.setCornilescu(v) } },
                             onSong = { nav.navigate("song/$it") },
                         )
-                        Tab.GRAMMAR -> GrammarScreen(repo) { nav.navigate("theory/$it") }
+                        Tab.GRAMMAR -> GrammarScreen(repo, onGuide = { nav.navigate("guide/$it") }) { nav.navigate("theory/$it") }
                         Tab.SETTINGS -> SettingsScreen(
                             s,
                             onTheme = { v -> scope.launch { repo.settings.setTheme(v) } },
@@ -387,6 +387,9 @@ private fun BiblionNav(repo: Repository, s: AppSettings, app: BiblionApp) {
             val id = e.arguments?.getString("id") ?: return@composable
             val vm: SongViewModel = viewModel(key = "song_${lang.code}_$id") { SongViewModel(repo, id) }
             SongScreen(vm, app.audio(repo.language), onBack = { nav.popBackStack() }, onLesson = { nav.navigate("lesson/$it") })
+        }
+        composable("guide/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
+            space.skipit.biblion.ui.grammar.GuideScreen(repo, e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() })
         }
         composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
     }

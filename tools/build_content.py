@@ -38,6 +38,7 @@ def audio_exists(f):
 
 
 def main(check_audio=False):
+    from guide import GUIDE_TABLE, check_greek, load_guide, write_guide
     d = Data()
     course = Course(d).load()
     report = []
@@ -163,6 +164,11 @@ def main(check_audio=False):
             errors.append(f"versetul zilei: referința „{ref}” nu există")
     for i, (k, lid) in enumerate(course.vocab_order):
         db.execute("INSERT OR IGNORE INTO vocab VALUES(?,?,?)", (k, lid, i))
+    # ghidul de gramatica (ecranul Gramatica, sus)
+    db.execute(GUIDE_TABLE)
+    guide = load_guide(os.path.join(ROOT, "content", "grammar.yaml"))
+    errors += check_greek(course, guide)
+    write_guide(db, guide)
     total_ex = sum(len(l["exercises"]) for u in course.units for l in u["lessons"])
     meta = {"version": "1", "lessons": str(g), "exercises": str(total_ex), "source_nt": "Nestle 1904",
             "source_ro": "RCCV (Cornilescu corectat)"}

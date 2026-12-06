@@ -37,9 +37,12 @@ import space.skipit.biblion.ui.theme.Gentium
 
 /** Sectiunea „Gramatica”: toate cardurile de teorie, de recitit oricand. */
 @Composable
-fun GrammarScreen(repo: Repository, onOpen: (String) -> Unit) {
+fun GrammarScreen(repo: Repository, onGuide: (String) -> Unit = {}, onOpen: (String) -> Unit) {
     val lessons by produceState<List<Lesson>>(emptyList(), repo) {
         value = withContext(Dispatchers.IO) { repo.content.allLessons() }
+    }
+    val guide by produceState<List<space.skipit.biblion.data.GuideArticle>>(emptyList(), repo) {
+        value = withContext(Dispatchers.IO) { repo.content.guide() }
     }
     val units = repo.units.associateBy { it.id }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + space.skipit.biblion.ui.common.LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -49,6 +52,39 @@ fun GrammarScreen(repo: Repository, onOpen: (String) -> Unit) {
                 "Toate explicațiile și tabelele din lecții.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        // ghidul: cazurile, timpurile, tabelele, pentru cine nu le stie bine
+        if (guide.isNotEmpty()) {
+            item(key = "guide_h") {
+                Text(
+                    "Ghid de gramatică",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 14.dp),
+                )
+            }
+            items(guide, key = { "g_" + it.id }) { a ->
+                Surface(
+                    onClick = { onGuide(a.id) },
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(space.skipit.biblion.ui.common.mixed(a.title), style = MaterialTheme.typography.titleMedium, fontFamily = Gentium)
+                        Text(a.cards.joinToString(" · ") { it.title }, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                    }
+                }
+            }
+            item(key = "lessons_h") {
+                Text(
+                    "Din lecții",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 20.dp),
+                )
+            }
         }
         var lastUnit = ""
         for (l in lessons) {
@@ -79,6 +115,28 @@ fun GrammarScreen(repo: Repository, onOpen: (String) -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+/** Un articol din ghid: titlul, apoi fisele lui (text si tabele). */
+@Composable
+fun GuideScreen(repo: Repository, id: String, onBack: () -> Unit) {
+    val article by produceState<space.skipit.biblion.data.GuideArticle?>(null, id) {
+        value = withContext(Dispatchers.IO) { repo.content.guide().firstOrNull { it.id == id } }
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        IconButton(onClick = onBack, modifier = Modifier.padding(4.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Înapoi") }
+        val a = article ?: return@Column
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            Text(space.skipit.biblion.ui.common.mixed(a.title), style = MaterialTheme.typography.headlineSmall, fontFamily = Gentium, fontWeight = FontWeight.Bold)
+            for (c in a.cards) {
+                Spacer(Modifier.height(20.dp))
+                Text(space.skipit.biblion.ui.common.mixed(c.title), style = MaterialTheme.typography.titleLarge, fontFamily = Gentium, color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(8.dp))
+                MarkdownText(c.body)
+            }
+            Spacer(Modifier.height(32.dp))
         }
     }
 }
