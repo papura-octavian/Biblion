@@ -5,7 +5,9 @@ greaca koine a Noului Testament și ebraica Vechiului Testament, de la alfabet p
 Limba se alege din titlul ecranului principal (Greacă / Ebraică); progresul fiecărei limbi e separat.
 
 - Lecții scurte, complet în română, fără XP, serii de zile sau alte mecanisme de motivare. Nicio lecție nu e blocată: există un drum sugerat („Continuă”), dar poți deschide orice lecție.
-- 16 unități, 121 de lecții, ~2500 de exerciții, cu propoziții scurte construite din cuvintele învățate, cu buton „De ce?” la fiecare. Fiecare lecție se face în mai multe runde (3 la alfabet și accente, 2 în rest), cu alte exerciții la fiecare rundă. Ultimele unități citesc versete cunoscute în original: „Eu sunt” din Ioan, Fericirile, Romani 6:23, Filipeni 4:4, Matei 11:28.
+- 16 unități, 121 de lecții, ~3000 de exerciții, cu propoziții construite din cuvintele învățate, cu buton „De ce?” la fiecare.
+- **Lecțiile cu cuvinte noi sunt un parcurs** (în greacă; în ebraică deocamdată lecțiile de cuvinte din „Primele cuvinte”, fără propoziții): fiecare cuvânt nou e prezentat pe un panou (cuvântul, cum se citește, ce înseamnă, poza, audio), apoi revine de mai multe ori, de fiecare dată altfel: ce înseamnă, ascultă și alege, cum se spune, poza, scrie-l. Teoria apare pe panouri între exerciții, cuvintele din lecțiile trecute revin, iar spre final vin propoziții din două părți („Ioan îl cheamă pe rob, iar Pavel șade pe drum”). Un parcurs are de obicei 30–40 de exerciții.
+- Celelalte lecții (alfabetul, accentele, textele, gramatica fără cuvinte noi) se fac în runde (2 sau 3), cu alte exerciții la fiecare rundă. Ultimele unități citesc versete cunoscute în original: „Eu sunt” din Ioan, Fericirile, Romani 6:23, Filipeni 4:4, Matei 11:28.
 - **Teste cu notă**: testul de la sfârșitul unității dă o notă de la 1 la 10 și arată pe ce părți ai greșit (citirea, sensul cuvintelor, ascultarea, scrisul, gramatica). Nota doar îți arată cât știi: testul e făcut oricum, nu blochează nimic, iar pe ecranul principal rămâne cea mai bună notă.
 - **Ghid de gramatică** (în greacă și în ebraică): ce sunt cazurile și la ce folosește fiecare, articolul, declinările cu tabele (λόγος, ἔργον, γραφή, πατήρ, ὄνομα...), timpurile verbale explicate pe înțeles, cu tabelele lui λύω și εἰμί; în ebraică genul și numărul, articolul și prefixele, forma construită, sufixele pronominale și verbul (perfect și imperfect).
 - **Pronunția erasmică** (cea predată la ITP București), în lecții și în audio.
@@ -330,7 +332,8 @@ Câmpuri utile la nivel de lecție (sau de unitate, pentru toate lecțiile ei):
 
 | câmp | rol |
 |---|---|
-| `rounds`, `per_round` | de câte ori se face lecția și câte exerciții are o rundă (fiecare rundă ia alte exerciții) |
+| `rounds`, `per_round` | de câte ori se face lecția și câte exerciții are o rundă (fiecare rundă ia alte exerciții); nu se aplică parcursurilor |
+| `flow: false` | lecția cu cuvinte noi nu mai e parcurs (panou pentru fiecare cuvânt, teoria printre exerciții, cuvinte vechi, propoziții compuse), ci runde ca înainte |
 | `letters: [κ, λ]`, `combos: [αι]` | litere/diftongi noi: generează automat exercițiile (sunet, audio, potrivire, majuscule) |
 | `practice: 10` | adaugă 10 cuvinte din NT scrise **doar cu ce s-a învățat până atunci**, cu sensul lor (citește / ascultă și alege) |
 | `teaches_rough`, `teaches_iota` | de la această lecție, cuvintele de exersare pot avea spirit aspru / iota subscris |

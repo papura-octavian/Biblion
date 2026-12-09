@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 import space.skipit.biblion.data.Exercise
 import space.skipit.biblion.data.Lesson
 import space.skipit.biblion.data.Repository
-import kotlin.random.Random
+import space.skipit.biblion.data.RoundPlan
 
 enum class Phase { LOADING, THEORY, EXERCISES, DONE, EMPTY }
 
@@ -85,9 +85,10 @@ class LessonViewModel(
             val done = progress?.roundsDone ?: 0
             val replay = progress?.completed == true
             val round = done % maxOf(lesson.rounds, 1)
-            // teoria se arata doar prima data; in rundele urmatoare se poate reciti din Gramatica
-            val hasTheory = lesson.theory.isNotEmpty() && !startWithExercises && done == 0
-            val queue = roundExercises(lesson, done)
+            // teoria se arata doar prima data; in rundele urmatoare se poate reciti din Gramatica.
+            // In parcurs (flow) teoria e deja printre exercitii, ca panouri.
+            val hasTheory = lesson.theory.isNotEmpty() && !startWithExercises && done == 0 && !lesson.flow
+            val queue = RoundPlan.indices(lesson, done)
             _state.value = LessonState(
                 phase = if (hasTheory) Phase.THEORY else Phase.EXERCISES,
                 lesson = lesson,
@@ -97,7 +98,7 @@ class LessonViewModel(
                 round = round,
                 rounds = lesson.rounds,
                 replay = replay,
-                roundSize = queue.size,
+                roundSize = RoundPlan.graded(lesson, queue),
                 origins = lesson.exercises.indices.map { Origin(lesson.id, it) },
             )
             if (lesson.exercises.isEmpty() && !hasTheory) finish()
@@ -113,6 +114,7 @@ class LessonViewModel(
         for (m in ms) {
             val l = cache.getOrPut(m.lessonId) { repo.content.lesson(m.lessonId) } ?: continue
             val e = l.exercises.getOrNull(m.exIndex) ?: continue
+            if (e.isCard) continue // dupa o actualizare, indicele poate cadea pe un panou
             ex += e
             origins += Origin(m.lessonId, m.exIndex)
         }
@@ -122,36 +124,6 @@ class LessonViewModel(
             vocab = emptyList(), exercises = order.map { ex[it] }, reader = null, rounds = 1, perRound = ex.size,
         )
         return lesson to order.map { origins[it] }
-    }
-
-    /**
-     * Exercitiile unei runde: o felie diferita din lectie la fiecare runda (in total,
-     * dupa toate rundele, fiecare exercitiu apare cel putin o data), in ordine amestecata.
-     */
-    private fun roundExercises(lesson: Lesson, roundsDone: Int): List<Int> {
-        val n = lesson.exercises.size
-        if (n == 0) return emptyList()
-        val per = lesson.perRound.coerceIn(1, n)
-        // fiecare runda ia din fiecare treapta (recunoastere, producere, propozitii) cate o felie,
-        // proportional; in runda, ordinea merge de la usor la greu (ca in Scripturial)
-        val byStage = lesson.exercises.indices.groupBy { stage(lesson.exercises[it].kind) }.toSortedMap()
-        val out = mutableListOf<Int>()
-        for ((st, idx) in byStage) {
-            val share = maxOf(1, Math.round(per * idx.size.toFloat() / n))
-            val order = idx.shuffled(Random(lesson.id.hashCode() + st))
-            val start = (roundsDone * share) % idx.size
-            out += (0 until minOf(share, idx.size)).map { order[(start + it) % idx.size] }
-                .shuffled(Random(lesson.id.hashCode() * 31 + roundsDone + st))
-        }
-        return out.distinct()
-    }
-
-    /** 0 = recunosti, 1 = produci, 2 = propozitii. */
-    private fun stage(kind: String): Int = when (kind) {
-        "sentence", "listen_build", "pic_yesno", "pic_what", "pic_where",
-        "pic_whither", "pic_whoami", "pic_whatdo", "q_who", "q_whose", "q_howmany", "q_when" -> 2
-        "ro_gr", "listen", "type", "pic_listen", "pic_article", "verb", "ending", "hear", "audio_letter" -> 1
-        else -> 0
     }
 
     fun nextTheory() = _state.update {

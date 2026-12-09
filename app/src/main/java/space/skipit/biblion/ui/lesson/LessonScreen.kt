@@ -61,6 +61,8 @@ val BtnShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
 fun LessonScreen(vm: LessonViewModel, audio: AudioPlayer, onClose: () -> Unit, onOpenReader: (String) -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     var confirmExit by remember { mutableStateOf(false) }
+    // si butonul „Înapoi” al telefonului intreaba inainte sa iasa din lectie (parcursurile sunt lungi)
+    androidx.activity.compose.BackHandler(enabled = s.phase == Phase.EXERCISES && !confirmExit) { confirmExit = true }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (s.phase == Phase.EXERCISES) confirmExit = true else onClose() }) {
@@ -148,9 +150,40 @@ private fun TheoryPager(s: LessonState, vm: LessonViewModel) {
     }
 }
 
+/** Panou intre exercitii: un cuvant nou (cu poza, pronuntie, sens si audio) sau o bucata de teorie. */
+@Composable
+private fun CardPage(ex: space.skipit.biblion.data.Exercise, audio: AudioPlayer, attempt: Int, onNext: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.weight(1f).verticalScroll(remember(attempt) { androidx.compose.foundation.ScrollState(0) })
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            horizontalAlignment = if (ex.greek.isNotEmpty()) Alignment.CenterHorizontally else Alignment.Start,
+        ) {
+            if (ex.greek.isNotEmpty()) {
+                ExerciseHeaderContent(ex, audio, autoPlay = true)
+            } else {
+                Text("Teorie", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(mixed(ex.question), style = MaterialTheme.typography.headlineSmall, fontFamily = Gentium, fontWeight = FontWeight.Bold)
+            }
+            if (ex.body.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                MarkdownText(ex.body)
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+        Button(onClick = onNext, shape = BtnShape, modifier = Modifier.fillMaxWidth().padding(16.dp).height(48.dp)) {
+            Text("Continuă", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
 @Composable
 private fun ExercisePage(s: LessonState, vm: LessonViewModel, audio: AudioPlayer) {
     val ex = s.current ?: return
+    if (ex.isCard) {
+        CardPage(ex, audio, s.attempt, vm::next)
+        return
+    }
     val answer = remember(s.attempt) { AnswerState() }
     var showWhy by remember(s.attempt) { mutableStateOf(false) }
     val fb = LocalFeedback.current

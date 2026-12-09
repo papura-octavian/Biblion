@@ -830,6 +830,9 @@ class SentenceMaker:
         return text, tiles, ro_text
 
     def why(self, cand):
+        if cand["kind"] == "both":
+            a, b = (self.why(c)[len("Cuvânt cu cuvânt: "):].rstrip(".") for c in cand["sub"])
+            return f"Cuvânt cu cuvânt: {a}; καί = și (leagă cele două propoziții); {b}."
         bits = []
         for part in cand["parts"]:
             gr = " ".join(part["gr"])
@@ -849,12 +852,74 @@ class SentenceMaker:
         """Ordinea cuvintelor e libera in greaca: orice ordine a partilor e corecta (nu si la „X καὶ Y”)."""
         if cand["kind"] in ("and", "v1and"):
             return [tiles]
+        if cand["kind"] == "both":
+            # fiecare propozitie in orice ordine a partilor ei; καί ramane intre ele
+            c1, c2 = cand["sub"]
+            n1 = sum(self._tiles_of(p) for p in c1["parts"])
+            return [a + [tiles[n1]] + b for a in self.perms(c1, tiles[:n1])
+                    for b in self.perms(c2, tiles[n1 + 1:])][:200]
         groups, i = [], 0
         for part in cand["parts"]:
             n = 2 if part.get("prep") else len(part["split"]) if part.get("split") else 1
             groups.append(tiles[i:i + n])
             i += n
         return [[t for g in order for t in g] for order in itertools.permutations(groups)]
+
+    @staticmethod
+    def _tiles_of(part):
+        return 2 if part.get("prep") else len(part["split"]) if part.get("split") else 1
+
+    @staticmethod
+    def subject(c):
+        """Subiectul scris al propozitiei (cheia substantivului la nominativ), daca are."""
+        for p in c["parts"]:
+            if "verb" not in p and p.get("key") and (p.get("case") == "N" or str(p.get("role", "")).startswith("nominativ")):
+                return p["key"]
+        return None
+
+    def joiner(self, c1, c2):
+        """„, iar” doar cand a doua propozitie are alt subiect, scris („Văd casa, iar omul bea apa”);
+        altfel „și” („Văd casa și beau apa”)."""
+        s2 = self.subject(c2)
+        return ", iar " if s2 and s2 != self.subject(c1) else " și "
+
+    def compound(self, where, known, new, n):
+        """Propozitii din doua parti legate cu καί: „Văd pâinea, iar omul vede apa.”
+        Prima parte foloseste de preferinta cuvintele noi, a doua cuvinte mai vechi."""
+        if n <= 0 or self.kai not in known:
+            return []
+        cands = [c for c in self.candidates(known, new, where)
+                 if c["kind"] not in ("and", "v1and") and any("verb" in p for p in c["parts"])]
+        if len(cands) < 2:
+            return []
+        r = self.c.rng(where, "compound")
+        r.shuffle(cands)
+        firsts = sorted(cands, key=lambda c: (-len(c["uses"] & new), (c["kind"], c["ro"]) in self.used))
+        seconds = sorted(cands, key=lambda c: len(c["uses"] & new))
+        # a doua parte: de preferinta cu alt subiect, scris (atunci merge „iar”)
+        seconds = [c for c in seconds if self.subject(c)] + [c for c in seconds if not self.subject(c)]
+        kai = {"gr": ["καί"], "ro": "și", "word": True}
+        dirs = ["ro_gr", "listen", "gr_ro"]
+        noun_pool = [k for k in self.nouns if k in known]
+        out, taken = [], set()
+        for c1 in firsts:
+            if len(out) >= n:
+                break
+            if c1["ro"] in taken:
+                continue
+            c2 = next((c for c in seconds if not (c["uses"] & c1["uses"]) and c["ro"] not in taken), None)
+            if not c2:
+                continue
+            taken |= {c1["ro"], c2["ro"]}
+            self.used |= {(c1["kind"], c1["ro"]), (c2["kind"], c2["ro"])}
+            c = {"kind": "both", "parts": c1["parts"] + [kai] + c2["parts"], "sub": (c1, c2),
+                 "ro": c1["ro"] + self.joiner(c1, c2) + c2["ro"], "uses": c1["uses"] | c2["uses"] | {self.kai}}
+            text, tiles, ro_text = self.render(c)
+            audio = self.c.add_audio(f"sent_{hashlib.sha1(text.encode()).hexdigest()[:10]}.ogg", text)
+            it = self.item(r, c, text, tiles, ro_text, audio, dirs[len(out) % len(dirs)], noun_pool)
+            it["compound"] = True
+            out.append(it)
+        return out
 
     def item(self, r, c, text, tiles, ro_text, audio, d, noun_pool):
         why = self.why(c)
@@ -865,7 +930,7 @@ class SentenceMaker:
         fb = {"gr": text, "pron": pronounce(text), "mean": ro_text, "audio": audio}
         new_kind = c["kind"] in NEW_KINDS
         if d == "gr_ro":
-            ro_tokens = c["ro"].split()
+            ro_tokens = c["ro"].replace(",", "").split()
             if new_kind:
                 # capcana (ex. „vedeți” lângă „vedem”) + un substantiv cunoscut
                 extra = [t for t in c.get("trap_ro", []) if t and " " not in t and t not in ro_tokens][:1]

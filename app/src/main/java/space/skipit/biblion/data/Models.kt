@@ -90,7 +90,12 @@ data class Exercise(
     val image: String? = null,
     /** Variantele unui exercitiu „alege poza” (tip `pics`). */
     val pics: List<PicOption> = emptyList(),
+    /** Textul unui panou (markdown): teorie sau prezentarea unui cuvant nou. */
+    val body: String = "",
 ) {
+    /** Panou intre exercitii (tip `card`): se citeste, nu se noteaza. */
+    val isCard: Boolean get() = type == "card"
+
     companion object {
         fun fromJson(o: JSONObject) = Exercise(
             kind = o.optString("k"),
@@ -127,6 +132,7 @@ data class Exercise(
             pics = o.optJSONArray("pics")?.let { a ->
                 (0 until a.length()).map { i -> a.getJSONObject(i).let { p -> PicOption(p.getString("img"), p.optStringOrNull("label")) } }
             } ?: emptyList(),
+            body = o.optString("body"),
         )
     }
 }
@@ -145,6 +151,8 @@ data class Lesson(
     /** Test final de unitate: la final arata nota (Grade); `pass` nu mai blocheaza nimic. */
     val isTest: Boolean = false,
     val pass: Double = 0.0,
+    /** Lectia e un parcurs: exercitiile si panourile se fac o data, in ordinea data de pipeline. */
+    val flow: Boolean = false,
 ) {
     companion object {
         fun fromJson(s: String): Lesson {
@@ -176,6 +184,7 @@ data class Lesson(
                 perRound = o.optInt("perRound", 12),
                 isTest = o.optBoolean("test"),
                 pass = o.optDouble("pass", 0.0),
+                flow = o.optBoolean("flow"),
             )
         }
     }

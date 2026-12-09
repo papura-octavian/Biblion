@@ -182,6 +182,7 @@ class Course:
         self.warnings = []
         self.audio = {}          # fisier -> text grecesc (pentru pipeline-ul audio)
         self.vocab_order = []    # (cheie, lectie)
+        self.reviewed = {}       # de cate ori a revenit un cuvant vechi in parcursuri
         self.overrides = {}
         self.notes = {}
         self.words_used = []     # (lectie, forma) pentru validare
@@ -507,7 +508,8 @@ class Course:
         (sensul nu se arata inainte de raspuns). Trecut cu 80% => unitatea e „stapanita”."""
         import copy
         r = self.rng(u["id"], "test")
-        pools = [[e for e in l["exercises"] if e["k"] not in ("mc",)] or l["exercises"] for l in lessons]
+        pools = [[e for e in l["exercises"] if e["k"] not in ("mc", "card")]
+                 or [e for e in l["exercises"] if e["k"] != "card"] for l in lessons]
         pools = [p[:] for p in pools if p]
         for p in pools:
             r.shuffle(p)
@@ -678,10 +680,16 @@ class Course:
                 raise CompileError(f"{where}: `teaches: {t}` necunoscut")
             self.learned.add(t)
         ex += self.alphabet_exercises(where, new_letters, new_combos, l, u)
-        if vocab and l.get("auto_vocab", True):
+        # lectiile cu cuvinte noi sunt un parcurs (issue 4): panou pentru fiecare cuvant, apoi
+        # exercitii de mai multe feluri cu el, teoria intre exercitii, cuvinte vechi, propozitii compuse
+        flow = bool(vocab) and not l.get("text") and not new_letters and not new_combos \
+            and u.get("tag") != "Citirea" and l.get("flow", u.get("flow", True))
+        pics = self.picture_exercises(where, vocab) if vocab else []
+        if vocab and l.get("auto_vocab", True) and not flow:
             ex += self.vocab_exercises(where, vocab, u, l)
-        if vocab:
-            ex += self.picture_exercises(where, vocab)
+        if not flow:
+            ex += pics
+        explicit = []
         for i, spec in enumerate(l.get("exercises", []) or []):
             if not isinstance(spec, dict) or len([k for k in spec if k != "why"]) != 1:
                 raise CompileError(f"{where} ex {i+1}: exercițiu invalid {spec}")
@@ -703,14 +711,21 @@ class Course:
             for it in items:
                 if spec.get("why"):
                     it["why"] = spec["why"].strip()
-            ex += items
+            explicit += items
+        sents = []
         # propozitii din cuvintele predate pana acum, mai ales cu cele noi (vezi tools/sentences.py)
         if not l.get("text") and u.get("sentences", True):
             n_sent = int(l.get("sentences", 6 if vocab else 3))
             if n_sent:
                 known = {k for k, _ in self.vocab_order}
-                ex += self.sentence_maker().make(where, known, set(vocab), n_sent,
-                                                 prefer=tuple(l.get("sentence_kinds") or ()))
+                sents += self.sentence_maker().make(where, known, set(vocab), n_sent,
+                                                    prefer=tuple(l.get("sentence_kinds") or ()))
+                if flow:
+                    sents += self.sentence_maker().compound(where, known, set(vocab), 2)
+        if flow:
+            ex += self.flow(where, l, u, theory, vocab, pics, explicit, sents)
+        else:
+            ex += explicit + sents
         if l.get("practice"):
             ex += self.practice_exercises(where, int(l["practice"]), new_letters, new_combos, l)
         ex += text_ex
@@ -727,11 +742,16 @@ class Course:
         if not ex and not l.get("reader"):
             self.err(where, "lecția nu are exerciții")
         for it in ex:
+            if it["k"] == "card":
+                continue
             self.enrich(it)
             if not vocab and u.get("tag") == "Citirea":
                 it.pop("mean", None)
         per_round = min(int(l.get("per_round", u.get("per_round", 14))), len(ex))
         rounds = l.get("rounds", u.get("rounds"))
+        if flow:
+            # parcursul se face o data, de la cap la coada, in ordinea lui
+            per_round, rounds = len(ex), 1
         if rounds is None:
             # unitatile pe teme: atatea runde cate trebuie ca sa apara fiecare exercitiu (2 sau 3)
             rounds = min(3, max(2, -(-len(ex) // max(per_round, 1)))) if u.get("strict_words") else 2
@@ -741,7 +761,132 @@ class Course:
                "rounds": rounds, "perRound": per_round}
         if l.get("reader"):
             out["reader"] = l["reader"]
+        if flow:
+            out["flow"] = True
         return out
+
+    # ------------------------------------------------------------ lectia ca parcurs (issue 4)
+    REVIEW_WORDS = 4
+
+    def word_card(self, k):
+        """Panoul care prezinta un cuvant nou: cuvantul, cum se citeste, ce inseamna, poza, audio."""
+        w = self.lemma_text(k)
+        shown = self.with_article(k) if self.learned_article else w
+        body = []
+        if self.learned_article and self.d.pos(k) == "N" and "-" in self.dict_entry(k):
+            body.append(f"În dicționar: {self.dict_entry(k)}.")
+        body.append(f"Apare de {self.d.freq[k]} ori în Noul Testament.")
+        return {"k": "card", "t": "card", "q": "Cuvânt nou", "gr": shown, "sub": pronounce_word(shown),
+                "mean": self.gloss(k), "lemma": k, "audio": self.lemma_audio(k), "img": self.image(k),
+                "body": "\n\n".join(body)}
+
+    @staticmethod
+    def theory_card(card):
+        return {"k": "card", "t": "card", "q": card["title"], "body": card["body"]}
+
+    def word_hear(self, where, k):
+        """„Ascultă și alege cuvântul”, cu audio-ul lemei."""
+        audio = self.lemma_audio(k)
+        w = self.lemma_text(k)
+        if not audio or len(bare(w)) < 2:
+            return None
+        pool = [self.lemma_text(o) for o in self.option_keys() if o != k]
+        return self.ex_hear(where, w, pool, audio=audio)
+
+    def review_keys(self, vocab):
+        """Cuvintele vechi care revin: cele repetate cel mai rar, apoi cele mai vechi."""
+        seen, old = set(), []
+        for k, lid in self.vocab_order:
+            if k not in vocab and k not in seen and not self.d.lex(k)["name"]:
+                seen.add(k)
+                old.append(k)
+        old.sort(key=lambda k: self.reviewed.get(k, 0))  # sort stabil: la egalitate, cele vechi intai
+        picked = old[:self.REVIEW_WORDS]
+        for k in picked:
+            self.reviewed[k] = self.reviewed.get(k, 0) + 1
+        return picked
+
+    def flow(self, where, l, u, theory, vocab, pics, explicit, sents):
+        cards = [self.theory_card(c) for c in theory if not c.get("vocab")]
+        by_word = {k: [p for p in pics if p.get("lemma") == k and p["k"] in ("pic_choose", "pic_listen")] for k in vocab}
+        pic_rest = [p for p in pics if not any(p is q for qs in by_word.values() for q in qs)]
+        seq = cards[:1]
+        drill = l.get("auto_vocab", True)
+        later, typed = [], 0
+        # cuvintele noi, cate doua: panou, „ce inseamna?”, apoi auzit sau poza
+        for i in range(0, len(vocab), 2):
+            group = vocab[i:i + 2]
+            for k in group:
+                seq.append(self.word_card(k))
+                if drill:
+                    seq.append(self.ex_gr_ro(f"{where} f", self.lemma_text(k), set(), l, u))
+            if drill:
+                for k in group:
+                    second = by_word[k][:1] or [self.word_hear(f"{where} f {k}", k)]
+                    seq += [e for e in second if e]
+        if drill:
+            # apoi produci: „cum se spune?”, poza auzita sau scrisul
+            for k in vocab:
+                later.append(self.ex_ro_gr(f"{where} f", self.lemma_text(k), set(), l, u))
+            chunk = self.match_chunk(vocab)
+            if len(chunk) >= 3:
+                later.append(self.ex_match(f"{where} f", [self.lemma_text(k) for k in chunk[:5]], set(), l, u))
+            # nu „Scrie în greacă: dacă” cand stii doua cuvinte cu sensul acesta (εἰ, ἐάν)
+            learned = self.learned_keys()
+
+            def clear(k):
+                return not self.d.lex(k)["name"] and not any(o != k and self.same_meaning(k, o) for o in learned)
+
+            def can_hear(k):
+                return self.lemma_audio(k) and len(bare(self.lemma_text(k))) > 1
+
+            for k in vocab:
+                w = self.lemma_text(k)
+                if by_word[k][1:]:
+                    later += by_word[k][1:]
+                elif can_hear(k) and (typed % 2 == 0 or not clear(k)):
+                    later.append(self.ex_listen(f"{where} f", w, set(), l, u))
+                    typed += 1
+                elif clear(k):
+                    later.append(self.ex_type(f"{where} f", w, set(), l, u))
+                    typed += 1
+            # macar un cuvant scris din memorie in fiecare lectie
+            if not any(e["k"] == "type" for e in later):
+                heard = {e["ans"] for e in later if e["k"] == "listen"}
+                k = next((k for k in vocab if clear(k) and self.lemma_text(k) not in heard), None) \
+                    or next((k for k in vocab if clear(k)), None)
+                if k:
+                    w = self.lemma_text(k)
+                    # acelasi cuvant nu se scrie de doua ori: scrisul din memorie ia locul ascultarii
+                    later = [e for e in later if not (e["k"] == "listen" and e["ans"] == w)]
+                    later.append(self.ex_type(f"{where} f", w, set(), l, u))
+        # restul teoriei vine inaintea scrisului (ex. „Tastatura grecească” inainte de primul cuvant scris)
+        seq += cards[1:]
+        seq += later
+        seq += explicit + pic_rest
+        # cuvintele vechi revin printre propozitii
+        r = self.rng(where, "review")
+        review = []
+        for j, k in enumerate(self.review_keys(vocab)):
+            w = self.lemma_text(k)
+            kind = ("gr_ro", "hear", "ro_gr", "pic")[j % 4]
+            pool = self.picture_pool(k) if self.image(k) else []
+            if kind == "pic" and len(pool) >= 2:
+                e = self.ex_pic_listen(f"{where} r {k}", k, pool)
+            elif kind == "hear":
+                e = self.word_hear(f"{where} r {k}", k) or self.ex_gr_ro(f"{where} r", w, set(), l, u)
+            elif kind == "ro_gr":
+                e = self.ex_ro_gr(f"{where} r", w, set(), l, u)
+            else:
+                e = self.ex_gr_ro(f"{where} r", w, set(), l, u)
+            review.append(e)
+        r.shuffle(review)
+        mixed = []
+        for j, e in enumerate(sents):
+            mixed.append(e)
+            if j % 2 == 1 and review:
+                mixed.append(review.pop())
+        return seq + mixed + review
 
     def sentence_maker(self):
         if self._sentences is None:
@@ -896,12 +1041,12 @@ class Course:
                 out.append(self.ex_hear(f"{where} p{i}", w, pool))
         return out
 
-    def ex_hear(self, where, word, pool):
+    def ex_hear(self, where, word, pool, audio=None):
         word = nfc(word)
         r = self.rng(where)
         near = [x for x in pool if x != word and abs(len(x) - len(word)) <= 2]
         opts = self.with_traps(r, word, self.spelling_traps(r, word, audible=True), near if len(near) >= 3 else pool)
-        return {"k": "hear", "t": "mc", "q": "Ascultă și alege cuvântul", "audio": self.word_audio(word),
+        return {"k": "hear", "t": "mc", "q": "Ascultă și alege cuvântul", "audio": audio or self.word_audio(word),
                 "opts": opts, "greekOpts": True, "ans": 0, "form": word,
                 "why": f"Ai auzit „{pronounce_word(word)}”, adică {word}: {pron_breakdown(word)}."}
 

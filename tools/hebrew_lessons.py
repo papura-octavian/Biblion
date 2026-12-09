@@ -122,6 +122,7 @@ class HebrewCourse:
         self.stress = stress or {}
         self.audio = {}          # fisier -> (text afisat, text pentru voce)
         self.vocab_order = []    # (cheie, lectia in care se preda)
+        self.reviewed = {}       # de cate ori a revenit un cuvant vechi in parcursuri
         self.forms = set()       # textele care primesc pronuntie si audio in tabela form
         self.errors, self.warnings = [], []
         self.lex = {k: (clean(lem), gloss, freq) for k, lem, gloss, freq in
@@ -238,7 +239,14 @@ class HebrewCourse:
         if l.get("practice"):
             ex += self.practice(lid, int(l["practice"]), learned, new)
         vocab = [str(k) for k in l.get("vocab") or []]
-        if vocab:
+        # lectiile de cuvinte sunt un parcurs (issue 4): panou pentru fiecare cuvant nou, exercitii
+        # de mai multe feluri cu el, teoria printre exercitii, cuvintele lectiilor trecute revin
+        flow = (bool(vocab) and not l.get("text") and not l.get("song") and not letters
+                and l.get("flow", u.get("flow", True)))
+        per, match = {}, []
+        if vocab and flow:
+            per, match = self.vocab_exercises(lid, vocab, learned, bool(u.get("typing")), split=True)
+        elif vocab:
             ex += self.vocab_exercises(lid, vocab, learned, bool(u.get("typing")))
         if l.get("text"):
             ex += self.text_exercises(lid, str(l["text"]), learned)
@@ -249,11 +257,16 @@ class HebrewCourse:
             vocab += keys
         for item in l.get("exercises") or []:
             ex.append(self.explicit(lid, item, learned))
+        if flow:
+            ex = self.flow(lid, theory, vocab, per, match, ex, learned)
         if not ex:
             raise CompileError(f"{lid}: lecția nu are exerciții")
         les = {"id": lid, "unit": u["id"], "ord": li + 1, "title": l["title"], "base_level": u.get("base_level", 0),
                "theory": theory, "vocab": vocab, "exercises": ex,
                "rounds": int(l.get("rounds", u.get("rounds", 1))), "perRound": int(u.get("per_round", 12))}
+        if flow:
+            # parcursul se face o data, de la cap la coada, in ordinea lui
+            les.update(rounds=1, perRound=len(ex), flow=True)
         if l.get("song"):
             # versurile se invata pe de-a-ntregul: destule runde ca sa apara fiecare rand
             les["rounds"] = rounds_to_show_all(ex, les["perRound"], les["rounds"])
@@ -408,16 +421,19 @@ class HebrewCourse:
                 "why": f"Ai auzit „{p}”, adică {f}: {pron_breakdown(f, ' · ')}.", "fb": self.fb(f, key, pre)}
 
     # ------------------------------------------------------------ vocabular
-    def vocab_exercises(self, lid, keys, learned, typing):
-        out, pairs = [], []
+    def vocab_exercises(self, lid, keys, learned, typing, split=False, record=True):
+        """Exercitiile cuvintelor noi; cu `split`, pe cuvinte ({cheie: [exercitii]}, [potriveste])."""
+        out, pairs, per = [], [], {}
         r = self.rng(lid, "vocab")
         for k in keys:
             if k not in self.lex or not self.lex[k][1]:
                 raise CompileError(f"{lid}: cuvântul {k} nu are sens în română (sau nu există)")
-            self.vocab_order.append((k, lid))
+            if record:
+                self.vocab_order.append((k, lid))
         known = [k for k, _ in self.vocab_order]
         frequent = [k for k, _ in sorted(self.lex.items(), key=lambda kv: -kv[1][2])[:300]]
         for k in keys:
+            start = len(out)
             lem, gloss, freq = self.lex[k]
             p = pronounce_word(lem)
             aud = self.add_audio(f"lemma_{k}.ogg", lem, spoken(stress_like(lem, self.stress.get(k, ""))))
@@ -457,10 +473,62 @@ class HebrewCourse:
                 out.append({"k": "listen", "t": "type", "q": "Ascultă și scrie în ebraică", "audio": aud, "ans": lem,
                             "alts": [], "why": f"Ai auzit „{p}”, care se scrie {lem}.", "fb": fb})
             pairs.append({"l": lem, "r": gloss})
+            per[k] = out[start:]
+        match = []
         if len(pairs) >= 2:
-            out.append({"k": "match", "t": "match", "q": "Potrivește perechile", "pairs": pairs[:5],
-                        "why": "; ".join(f"{p['l']} = {p['r']}" for p in pairs[:5])})
-        return out
+            match.append({"k": "match", "t": "match", "q": "Potrivește perechile", "pairs": pairs[:5],
+                          "why": "; ".join(f"{p['l']} = {p['r']}" for p in pairs[:5])})
+        if split:
+            return per, match
+        return out + match
+
+    # ------------------------------------------------------------ lectia ca parcurs (issue 4)
+    REVIEW_WORDS = 4
+
+    def word_card(self, k):
+        """Panoul care prezinta un cuvant nou: cuvantul, cum se citeste, ce inseamna, audio."""
+        lem, gloss, freq = self.lex[k]
+        aud = self.add_audio(f"lemma_{k}.ogg", lem, spoken(stress_like(lem, self.stress.get(k, ""))))
+        return {"k": "card", "t": "card", "q": "Cuvânt nou", "gr": lem, "sub": pronounce_word(lem), "mean": gloss,
+                "lemma": k, "audio": aud, "body": f"Apare de {freq} ori în Vechiul Testament."}
+
+    def flow(self, lid, theory, vocab, per, match, other, learned):
+        cards = [{"k": "card", "t": "card", "q": c["title"], "body": c["body"]} for c in theory]
+
+        def kind(k, name):
+            return [e for e in per[k] if e["k"] == name][:1]
+
+        seq = cards[:1]
+        # cuvintele noi, cate doua: panou, „ce inseamna?”, apoi auzit
+        for i in range(0, len(vocab), 2):
+            group = vocab[i:i + 2]
+            for k in group:
+                seq += [self.word_card(k)] + kind(k, "gr_ro")
+            for k in group:
+                seq += kind(k, "hear")
+        # apoi produci: „cum se spune?”, perechile, scrisul (pe rand din memorie sau din auz)
+        for k in vocab:
+            seq += kind(k, "ro_gr")
+        seq += match
+        for j, k in enumerate(vocab):
+            first, second = ("type", "listen") if j % 2 == 0 else ("listen", "type")
+            seq += kind(k, first) or kind(k, second)
+        seq += cards[1:] + other
+        # cuvintele lectiilor trecute revin: cele repetate cel mai rar, apoi cele mai vechi
+        old, seen = [], set()
+        for k, l2 in self.vocab_order:
+            if l2 != lid and k not in vocab and k not in seen:
+                seen.add(k)
+                old.append(k)
+        old.sort(key=lambda k: self.reviewed.get(k, 0))
+        old = old[:self.REVIEW_WORDS]
+        if old:
+            per_old, _ = self.vocab_exercises(lid + " r", old, learned, False, split=True, record=False)
+            for j, k in enumerate(old):
+                self.reviewed[k] = self.reviewed.get(k, 0) + 1
+                want = ("gr_ro", "hear", "ro_gr")[j % 3]
+                seq += [e for e in per_old[k] if e["k"] == want][:1] or per_old[k][:1]
+        return seq
 
     # ------------------------------------------------------------ text
     def verse(self, ref):
@@ -619,7 +687,8 @@ class HebrewCourse:
         """Testul final al unitatii: exercitii din toate lectiile ei; trecut cu 80%."""
         import copy
         r = self.rng(u["id"], "test")
-        pools = [[e for e in l["exercises"] if e["k"] != "mc"] or l["exercises"] for l in lessons]
+        pools = [[e for e in l["exercises"] if e["k"] not in ("mc", "card")]
+                 or [e for e in l["exercises"] if e["k"] != "card"] for l in lessons]
         pools = [p[:] for p in pools if p]
         for p in pools:
             r.shuffle(p)
