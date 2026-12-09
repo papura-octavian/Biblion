@@ -4,7 +4,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -400,11 +402,15 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
     }
     val audio = space.skipit.biblion.audio.LocalAudio.current
     fun say(i: Int) { if (ex.greekTokens && (checked || !ex.listening)) audio?.speak(ex.tokens[i]) }
+    // caseta are de la inceput inaltimea bancii (toate cuvintele incap in ea), ca banca sa nu coboare
+    // cand propozitia trece pe randul urmator
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var bankHeight by remember(ex, seed) { mutableStateOf(0.dp) }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = maxOf(72.dp, bankHeight + 20.dp)),
         ) {
             // propozitia ebraica se aseaza de la dreapta la stanga
             CompositionLocalProvider(
@@ -421,12 +427,16 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
                 }
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            Modifier.onSizeChanged { bankHeight = with(density) { it.height.toDp() } },
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             for (i in bank) {
-                if (i in chosen) {
-                    OutlinedButton(onClick = {}, enabled = false) { Text(" ".repeat(ex.tokens[i].length.coerceAtMost(8))) }
-                } else {
-                    TokenChip(ex.tokens[i], ex.greekTokens) { say(i); if (!checked) chosen += i }
+                // cuvantul ales lasa in banca un loc gol de exact aceeasi marime: celelalte nu se misca
+                val taken = i in chosen
+                TokenChip(ex.tokens[i], ex.greekTokens, Modifier.alpha(if (taken) 0f else 1f), enabled = !taken) {
+                    say(i); if (!checked) chosen += i
                 }
             }
         }
@@ -434,8 +444,10 @@ fun WordBank(ex: Exercise, answer: AnswerState, checked: Boolean, seed: Int) {
 }
 
 @Composable
-private fun TokenChip(text: String, greek: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, shape = RoundedCornerShape(12.dp)) {
+private fun TokenChip(
+    text: String, greek: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit,
+) {
+    OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, shape = RoundedCornerShape(12.dp)) {
         Text(
             if (greek) AnnotatedString(text) else mixed(text),
             fontFamily = if (greek) scriptFont() else Gentium,
